@@ -170,6 +170,29 @@ describe('Abgleich', () => {
     expect(await localdb.getRecord('core_weights', 'bbbbbbbbbbbbbbb')).toBeUndefined()
   })
 
+  it('Holen vom Server: was während der Anfrage angelegt und schon abgeglichen wurde, bleibt', async () => {
+    // Die Liste vom Server ist älter als die Neuanlage, die inzwischen abgeglichen ist.
+    let release!: () => void
+    const list = server.list.bind(server)
+    const before = await list('core_weights')
+    server.list = async () => {
+      await new Promise<void>((r) => (release = r))
+      return before
+    }
+    const pulling = engine.pull('core_weights', undefined, () => true)
+    const a = await engine.create('core_weights', { date: '2026-12-14', weight_kg: 77 })
+    await engine.sync()
+    expect(engine.state.pending).toBe(0)
+    release()
+    await pulling
+    expect((await localdb.getRecord('core_weights', a.id))?.weight_kg).toBe(77)
+    // der nächste Abgleich ohne Wettlauf räumt weiter auf
+    server.list = list
+    server.data.delete(`core_weights/${a.id}`)
+    await engine.pull('core_weights', undefined, () => true)
+    expect(await localdb.getRecord('core_weights', a.id)).toBeUndefined()
+  })
+
   it('Abmelden: lokale Daten und Warteschlange sind weg', async () => {
     server.online = false
     await engine.create('core_weights', { date: '2026-12-14', weight_kg: 90 })
