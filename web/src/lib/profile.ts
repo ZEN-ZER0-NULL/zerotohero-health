@@ -20,6 +20,8 @@ export type Profile = {
   modules: string[]
   safety: Record<string, boolean>
   onboarded: boolean
+  /** Haftungshinweis bestätigt (ms); 0 oder fehlend = noch nicht */
+  disclaimer_at?: number
 }
 
 /** Grenzen wie auf dem Server (Migration core_profiles). */

@@ -109,6 +109,10 @@ Danach unter `http://127.0.0.1:8090/_/` anmelden, in der Sammlung `users` ein Ko
 
 **Daten:** Jede Person lädt unter **Konto > Deine Daten** alle eigenen Einträge als JSON herunter und kann ihr Konto samt aller Daten löschen. Auf dem Server liegt alles in `./data`.
 
+## Datenschutz
+
+Die App zeigt unter **Konto > Datenschutz und Hinweise**, wo die Daten liegen und wer sie sieht. Admins tragen unter **Konto > Betreiber** Name und Kontakt ein. Wer die Instanz für andere öffnet, findet in [`docs/betrieb.md`](docs/betrieb.md) eine Vorlage zu Gesundheitsdaten nach DSGVO Art. 9 (keine Rechtsberatung).
+
 ## Erinnerungen
 
 Jede Person schaltet unter **Konto > Erinnerungen** ein, woran die App sie erinnern soll, und erlaubt Mitteilungen auf ihrem Gerät. Eine Erinnerung kommt nur, wenn an dem Tag noch nichts eingetragen ist, höchstens einmal am Tag und nicht im Urlaub.

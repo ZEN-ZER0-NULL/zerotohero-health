@@ -200,6 +200,19 @@ onRecordUpdateRequest((e) => {
 }, "core_vacations")
 
 // ---------------------------------------------------------------------------
+// Datenschutz: Betreiber der Instanz (Name, Kontakt) für alle angemeldeten Personen lesbar.
+// Eintragen dürfen nur Admins (Regeln von core_settings).
+// ---------------------------------------------------------------------------
+routerAdd("GET", "/api/core/operator", (e) => {
+  return e.json(200, require(`${__hooks}/lib/core.js`).operatorInfo(e.app))
+}, $apis.requireAuth("users"))
+
+onRecordUpdateRequest((e) => {
+  require(`${__hooks}/lib/core.js`).checkSetting(e.record)
+  e.next()
+}, "core_settings")
+
+// ---------------------------------------------------------------------------
 // Erinnerungen per Web Push (Entscheidung 39)
 // ---------------------------------------------------------------------------
 // Abo eines Geräts: nur bekannte Push-Dienste. Meldet sich auf dem Gerät eine andere Person an,

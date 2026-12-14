@@ -17,6 +17,9 @@
   import Calendar from './components/Calendar.svelte'
   import { nav } from './lib/nav.svelte'
   import Onboarding from './components/Onboarding.svelte'
+  import Disclaimer from './components/Disclaimer.svelte'
+  import Privacy from './components/Privacy.svelte'
+  import AdminOperator from './components/AdminOperator.svelte'
   import ProfileCard from './components/ProfileCard.svelte'
   import AccountData from './components/AccountData.svelte'
   import { profile, loadProfile, afterSync as profileAfterSync } from './lib/profile.svelte'
@@ -45,6 +48,8 @@
     if (auth.user && !syncState.syncing) void profileAfterSync()
   })
   const needsSetup = $derived(!!auth.user && profile.loaded && (!profile.current?.onboarded || profile.redo))
+  // vor dieser Version eingerichtet: Haftungshinweis einmal bestätigen
+  const needsDisclaimer = $derived(!needsSetup && !!profile.current && !profile.current.disclaimer_at)
 
   // abgeschaltetes Modul offen: zurück zum Start
   $effect(() => {
@@ -99,6 +104,8 @@
       tab = 'start'
     }}
   />
+{:else if needsDisclaimer}
+  <Disclaimer />
 {:else}
   <header class="topbar">
     <div class="brand">
@@ -151,6 +158,8 @@
           {@render tile(t)}
         {/each}
       {/if}
+    {:else if tab === 'privacy'}
+      <Privacy onback={() => go('account')} />
     {:else if tab === 'calendar'}
       <Calendar />
     {:else if tab === 'account'}
@@ -164,7 +173,9 @@
       <VacationCard />
       <ReminderCard />
       <AccountData />
+      <button class="btn big secondary" type="button" onclick={() => go('privacy')}>{T.privacyOpen}</button>
       {#if auth.user.role === 'admin'}
+        <AdminOperator />
         <AdminModules />
         <AdminSignup />
         <AdminAccounts />

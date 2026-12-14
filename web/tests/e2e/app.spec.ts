@@ -4,7 +4,10 @@ const password = 'passwort-12345'
 
 /** Einrichtung nach der ersten Anmeldung durchlaufen (Gewicht 80 kg für heute). */
 async function setup(page: Page) {
-  await expect(page.getByRole('heading', { name: 'Über dich' })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('heading', { name: 'Bevor es losgeht' })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText('kein Medizinprodukt')).toBeVisible()
+  await page.getByRole('button', { name: 'Verstanden' }).click()
+  await expect(page.getByRole('heading', { name: 'Über dich' })).toBeVisible()
   await page.getByLabel('Geburtsjahr').fill('1990')
   await page.getByRole('button', { name: 'männlich' }).click()
   await page.getByLabel('Größe in cm').fill('175')
@@ -275,6 +278,7 @@ test('Einrichtung prüft Eingaben; Profil änderbar; Einrichtung erneut starten'
   await page.getByLabel('E-Mail').fill(email)
   await page.getByLabel(/Passwort/).fill(password)
   await page.getByRole('button', { name: 'Registrieren' }).click()
+  await page.getByRole('button', { name: 'Verstanden' }).click()
 
   // leere Pflichtfelder und Grenzen
   await page.getByRole('button', { name: 'Weiter' }).click()
@@ -356,6 +360,7 @@ test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wi
   await page.getByLabel('E-Mail').fill(email)
   await page.getByLabel(/Passwort/).fill(password)
   await page.getByRole('button', { name: 'Registrieren' }).click()
+  await page.getByRole('button', { name: 'Verstanden' }).click()
   await page.getByLabel('Geburtsjahr').fill('1990')
   await page.getByRole('button', { name: 'weiblich' }).click()
   await page.getByLabel('Größe in cm').fill('168')
@@ -368,7 +373,7 @@ test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wi
 
   // Ernährung wählen: Schritt des Moduls erscheint
   await page.getByRole('button', { name: 'Ernährung: aus' }).click()
-  await expect(page.getByText(/Schritt 4 von 7/)).toBeVisible()
+  await expect(page.getByText(/Schritt 5 von 8/)).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.getByRole('heading', { name: 'Vor dem Start' })).toBeVisible()
   // ohne Antworten geht es nicht weiter
@@ -412,6 +417,7 @@ async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Ge
   await page.getByLabel('E-Mail').fill(email)
   await page.getByLabel(/Passwort/).fill(password)
   await page.getByRole('button', { name: 'Registrieren' }).click()
+  await page.getByRole('button', { name: 'Verstanden' }).click()
   await page.getByLabel('Geburtsjahr').fill('1990')
   await page.getByRole('button', { name: 'männlich' }).click()
   await page.getByLabel('Größe in cm').fill('175')
@@ -711,6 +717,7 @@ test('Bewegung: Sicherheitsfragen, Wochenziel, Kachel, Einstellungen', async ({ 
   await page.getByLabel('E-Mail').fill(email)
   await page.getByLabel(/Passwort/).fill(password)
   await page.getByRole('button', { name: 'Registrieren' }).click()
+  await page.getByRole('button', { name: 'Verstanden' }).click()
   await page.getByLabel('Geburtsjahr').fill('1985')
   await page.getByRole('button', { name: 'weiblich' }).click()
   await page.getByLabel('Größe in cm').fill('170')
@@ -1250,6 +1257,54 @@ test.describe('Erinnerungen', () => {
   })
 })
 
+test('Haftungshinweis: ältere Konten bestätigen einmal; Datenschutzseite mit Betreiber', async ({ page, request }) => {
+  await register(page)
+  // Konto von vor dieser Version: Hinweis nicht bestätigt
+  const su = await (await request.post('/api/collections/_superusers/auth-with-password', {
+    data: { identity: 'admin@example.test', password: 'admin-passwort-123' },
+  })).json()
+  const headers = { Authorization: su.token }
+  const userId = await page.evaluate(() => JSON.parse(localStorage.getItem('pocketbase_auth') || '{}').record.id)
+  const before = await (await request.get(`/api/collections/core_profiles/records/${userId}`, { headers })).json()
+  expect(before.disclaimer_at).toBeGreaterThan(0)
+  const r = await request.patch(`/api/collections/core_profiles/records/${userId}`, { headers, data: { disclaimer_at: 0, changed: Date.now() } })
+  expect(r.ok()).toBeTruthy()
+  // neuerer Stand auf dem Server: das Gerät übernimmt ihn beim Laden
+  await page.reload()
+  const gate = page.getByRole('region', { name: 'Bevor es losgeht' })
+  await expect(gate).toBeVisible({ timeout: 10_000 })
+  await gate.getByRole('button', { name: 'Verstanden' }).click()
+  await expect(nav(page, 'Konto')).toBeVisible()
+  await expect.poll(async () => (await (await request.get(`/api/collections/core_profiles/records/${userId}`, { headers })).json()).disclaimer_at).toBeGreaterThan(0)
+  await page.reload()
+  await expect(nav(page, 'Konto')).toBeVisible()
+  await expect(gate).toHaveCount(0)
+
+  // Datenschutzseite: ohne eingetragenen Betreiber ein Hinweis
+  await nav(page, 'Konto').click()
+  await page.getByRole('button', { name: 'Datenschutz und Hinweise' }).click()
+  await expect(page.getByRole('heading', { name: 'Datenschutz', level: 1 })).toBeVisible()
+  await expect(page.getByTestId('privacy-operator-none')).toBeVisible()
+  await expect(page.getByText('Wer den Server betreibt, hat technisch Zugriff')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Hinweis' })).toContainText('kein Medizinprodukt')
+
+  // als Admin den Betreiber eintragen, dann sichtbar
+  await request.patch(`/api/collections/users/records/${userId}`, { headers, data: { role: 'admin' } })
+  await page.reload()
+  await nav(page, 'Konto').click()
+  const op = page.getByRole('region', { name: 'Betreiber' })
+  await op.getByLabel('Name').fill('Familie Muster')
+  await op.getByLabel('Kontakt (E-Mail oder Adresse)').fill('betrieb@example.test')
+  await op.getByRole('button', { name: 'Speichern' }).click()
+  await expect(op.getByRole('status')).toHaveText('Gespeichert.')
+  await page.getByRole('button', { name: 'Datenschutz und Hinweise' }).click()
+  await expect(page.getByTestId('privacy-operator')).toContainText('Familie Muster')
+  await expect(page.getByTestId('privacy-operator')).toContainText('betrieb@example.test')
+  // für die übrigen Tests wieder leeren
+  const s = (await (await request.get(`/api/collections/core_settings/records?filter=${encodeURIComponent("key = 'operator'")}`, { headers })).json()).items[0]
+  await request.patch(`/api/collections/core_settings/records/${s.id}`, { headers, data: { value: { name: '', contact: '' } } })
+})
+
 test('Einrichtung: Auswahl bleibt, auch wenn die Einstellungen von Ernährung langsam laden', async ({ page }) => {
   // Antwort des Servers verzögern: die Auswahl fällt in die Ladezeit
   await page.route('**/api/collections/ernaehrung_settings/records?*', async (route) => {
@@ -1262,6 +1317,7 @@ test('Einrichtung: Auswahl bleibt, auch wenn die Einstellungen von Ernährung la
   await page.getByLabel('E-Mail').fill(email)
   await page.getByLabel(/Passwort/).fill(password)
   await page.getByRole('button', { name: 'Registrieren' }).click()
+  await page.getByRole('button', { name: 'Verstanden' }).click()
   await page.getByLabel('Geburtsjahr').fill('1990')
   await page.getByRole('button', { name: 'weiblich' }).click()
   await page.getByLabel('Größe in cm').fill('170')

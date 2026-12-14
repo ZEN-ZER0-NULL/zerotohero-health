@@ -32,8 +32,12 @@
 
   const mods = $derived(offered())
   const moduleSteps = $derived(onboardingSteps(mods.filter((m) => chosen.includes(m.id))))
-  type Step = { kind: 'basics' | 'body' | 'goal' | 'modules' | 'install' } | { kind: 'module'; n: number }
+  type Step = { kind: 'disclaimer' | 'basics' | 'body' | 'goal' | 'modules' | 'install' } | { kind: 'module'; n: number }
+  // Haftungshinweis einmal vor dem ersten Eintrag (bei erneuter Einrichtung nicht noch einmal)
+  const confirmed = !!profile.current?.disclaimer_at
+  let disclaimerAt = profile.current?.disclaimer_at ?? 0
   const steps = $derived<Step[]>([
+    ...(confirmed ? [] : [{ kind: 'disclaimer' as const }]),
     { kind: 'basics' },
     { kind: 'body' },
     { kind: 'goal' },
@@ -65,6 +69,7 @@
   async function next(e: SubmitEvent) {
     e.preventDefault()
     if (!(await valid())) return
+    if (step.kind === 'disclaimer') disclaimerAt = Date.now()
     if (!last) {
       stepCheck = null
       index++
@@ -76,7 +81,7 @@
       const { value } = readDraft(draft)
       const kg = parseWeight(weightInput)
       if (kg !== null) await saveWeight(kg)
-      await saveProfile({ ...value, modules: chosen, safety, onboarded: true })
+      await saveProfile({ ...value, modules: chosen, safety, onboarded: true, disclaimer_at: disclaimerAt })
       ondone?.()
     } finally {
       busy = false
@@ -91,7 +96,10 @@
 <main class="setup">
   <p class="small muted">{T.setup} · {T.setupStep(index + 1, steps.length)}</p>
   <form class="card stack" onsubmit={next} novalidate>
-    {#if step.kind === 'basics'}
+    {#if step.kind === 'disclaimer'}
+      <h1>{T.disclaimerTitle}</h1>
+      {#each T.disclaimer as line (line)}<p>{line}</p>{/each}
+    {:else if step.kind === 'basics'}
       <h1>{T.basics}</h1>
       <p class="muted">{T.setupIntro}</p>
       <ProfileFields bind:draft {errors} part="basics" />
@@ -149,7 +157,7 @@
       {#if index > 0}
         <button type="button" class="btn secondary" onclick={() => ((stepCheck = null), (index = Math.max(0, index - 1)))}>{T.back}</button>
       {/if}
-      <button type="submit" class="btn grow" disabled={busy}>{last ? T.finish : T.next}</button>
+      <button type="submit" class="btn grow" disabled={busy}>{last ? T.finish : step.kind === 'disclaimer' ? T.disclaimerOk : T.next}</button>
     </div>
   </form>
 </main>

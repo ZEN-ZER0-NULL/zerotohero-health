@@ -226,9 +226,9 @@ Alles in dieser Etappe gehört zum Kern. Der Kern liest dafür nur Kennzahlen (`
 - [x] Die Einrichtung erklärt das Installieren auf dem Handy, mit dem Hinweis, dass Erinnerungen auf dem iPhone erst ab iOS 16.4 und nur vom Home-Bildschirm ankommen
 
 ### Datenschutz und Hinweise
-- [ ] Haftungshinweis in der App (kein Medizinprodukt, keine Diagnosen, Schätzungen sind Schätzungen) und vor dem ersten Eintrag einmal bestätigt
-- [ ] Seite „Datenschutz“ in der App: welche Daten wo liegen, wer sie sieht (Betreiber der Instanz), Export und Löschen. Der Betreiber kann Name und Kontakt in den Einstellungen eintragen
-- [ ] Vorlage in `docs/betrieb.md` für Betreiber, die eine Instanz für andere öffnen: Gesundheitsdaten nach DSGVO Art. 9, Einwilligung, Auskunft, Löschung, Backups. Ausdrücklich als Vorlage gekennzeichnet, keine Rechtsberatung
+- [x] Haftungshinweis in der App (kein Medizinprodukt, keine Diagnosen, Schätzungen sind Schätzungen) und vor dem ersten Eintrag einmal bestätigt
+- [x] Seite „Datenschutz“ in der App: welche Daten wo liegen, wer sie sieht (Betreiber der Instanz), Export und Löschen. Der Betreiber kann Name und Kontakt in den Einstellungen eintragen
+- [x] Vorlage in `docs/betrieb.md` für Betreiber, die eine Instanz für andere öffnen: Gesundheitsdaten nach DSGVO Art. 9, Einwilligung, Auskunft, Löschung, Backups. Ausdrücklich als Vorlage gekennzeichnet, keine Rechtsberatung
 
 ### Version 1.0
 - [ ] Alle Abnahmekriterien der Etappen 1 bis 5 erfüllt, CI grün, Docker-Image startet frisch und mit Daten aus Etappe 4 (Migrationstest)
