@@ -52,3 +52,4 @@ Vorgänger, nur als Code-Vorlage (nicht weiterentwickeln):
 
 - Web-App (im Ordner `web/`): `npm run dev` (Vite, API über Proxy auf `:8090`), `npm run check` (Typprüfung), `npm test` (Vitest), `PB_BIN=/pfad/zu/pocketbase npm run test:e2e` (Playwright; eigener Chromium über `PW_CHROMIUM=/pfad/zu/chrome`)
 - Icons neu erzeugen: `npm run icons` (aus `web/public/icon.svg`)
+- Modul-Register: `npm run modules` im Ordner `web/` prüft `modules/*/modul.ts` und schreibt `backend/pb_hooks/lib/registry.js` (nach jeder Änderung an einer Beschreibung ausführen und einchecken). Aufbau eines Moduls: [`modules/README.md`](modules/README.md)

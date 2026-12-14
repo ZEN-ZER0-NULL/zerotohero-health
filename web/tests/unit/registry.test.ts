@@ -1,0 +1,97 @@
+import { describe, it, expect } from 'vitest'
+import { join } from 'node:path'
+import { existsSync } from 'node:fs'
+import {
+  validateModules,
+  availableModules,
+  menuEntries,
+  dashboardTiles,
+  metricCatalog,
+  RegistryError,
+  type ModuleDescription,
+} from '../../src/lib/registry'
+import { loadModules, renderCatalog } from '../../scripts/modules'
+import testmodul from '../fixtures/modules/testmodul/modul'
+
+const fixtures = join(__dirname, '../fixtures/modules')
+const hasFile = (folder: string, c: string) => existsSync(join(fixtures, folder, `${c}.svelte`))
+const mod = (over: Partial<ModuleDescription> = {}): ModuleDescription => ({ ...testmodul, ...over })
+
+function problems(fn: () => unknown): string[] {
+  try {
+    fn()
+  } catch (e) {
+    if (e instanceof RegistryError) return e.problems
+    throw e
+  }
+  return []
+}
+
+describe('Modul-Register mit Testmodul', () => {
+  const mods = validateModules([{ folder: 'testmodul', description: testmodul }], hasFile)
+
+  it('erscheint im Menü', () => {
+    expect(menuEntries(mods)).toEqual([{ module: 'testmodul', accent: 'green', label: 'Test', icon: 'M5 12h14', page: 'Seite' }])
+  })
+  it('erscheint auf dem Dashboard', () => {
+    expect(dashboardTiles(mods)).toEqual([{ module: 'testmodul', accent: 'green', tile: { id: 'heute', title: 'Test heute', component: 'Kachel' } }])
+  })
+  it('abgeschaltet: weder im Menü noch auf dem Dashboard', () => {
+    const off = availableModules(mods, new Set(['testmodul']))
+    expect(menuEntries(off)).toEqual([])
+    expect(dashboardTiles(off)).toEqual([])
+  })
+  it('ohne Module: leeres Menü und leeres Dashboard', () => {
+    const none = validateModules([])
+    expect(menuEntries(none)).toEqual([])
+    expect(dashboardTiles(none)).toEqual([])
+  })
+  it('Katalog für den Server', () => {
+    expect(metricCatalog(mods)).toEqual({ testmodul: ['testmodul.wert'] })
+    expect(renderCatalog(mods)).toContain('"testmodul.wert"')
+  })
+})
+
+describe('Prüfung der Beschreibung', () => {
+  it('doppelte id', () => {
+    const p = problems(() => validateModules([{ folder: 'testmodul', description: mod() }, { folder: 'testmodul', description: mod() }]))
+    expect(p.join('\n')).toMatch(/doppelt/)
+  })
+  it('id passt nicht zum Ordner, reservierte id', () => {
+    expect(problems(() => validateModules([{ folder: 'anders', description: mod() }])).join('\n')).toMatch(/Ordnernamen/)
+    expect(problems(() => validateModules([{ folder: 'core', description: mod({ id: 'core' }) }])).join('\n')).toMatch(/reserviert/)
+  })
+  it('Kennzahl ohne eigenen Modulnamen', () => {
+    const p = problems(() => validateModules([{ folder: 'testmodul', description: mod({ provides: [{ key: 'bewegung.x', label: 'x', unit: '' }] }) }]))
+    expect(p.join('\n')).toMatch(/muss mit „testmodul\.“ beginnen/)
+  })
+  it('gelesene Kennzahl, die kein Modul liefert', () => {
+    const p = problems(() => validateModules([{ folder: 'testmodul', description: mod({ reads: ['schlaf.dauer_min'] }) }]))
+    expect(p.join('\n')).toMatch(/liest „schlaf\.dauer_min“/)
+  })
+  it('gelesene Kennzahl eines anderen Moduls ist erlaubt', () => {
+    const b = mod({ id: 'zwei', provides: [], reads: ['testmodul.wert'], menu: undefined, tiles: [] })
+    expect(validateModules([{ folder: 'testmodul', description: mod() }, { folder: 'zwei', description: b }]).map((m) => m.id)).toEqual(['testmodul', 'zwei'])
+  })
+  it('Farbe außerhalb der Palette, falsche Version', () => {
+    const p = problems(() => validateModules([{ folder: 'testmodul', description: mod({ accent: 'pink' as never, version: '1' }) }]))
+    expect(p.join('\n')).toMatch(/Palette/)
+    expect(p.join('\n')).toMatch(/X\.Y\.Z/)
+  })
+})
+
+describe('Prüfung beim Bauen (scripts/modules.ts)', () => {
+  it('lädt die Module aus dem Ordner und meldet alle Fehler', async () => {
+    const loaded = await loadModules(fixtures)
+    expect(loaded.map((m) => m.folder)).toEqual(['kaputt', 'testmodul'])
+    const p = problems(() => validateModules(loaded, hasFile))
+    expect(p).toHaveLength(3)
+    expect(p.join('\n')).toMatch(/GibtEsNicht\.svelte“ fehlt/)
+    expect(p.join('\n')).toMatch(/anderes\.wert/)
+    expect(p.join('\n')).toMatch(/schlaf\.dauer_min/)
+  })
+  it('fehlende Komponente wird erkannt', () => {
+    const p = problems(() => validateModules([{ folder: 'testmodul', description: mod({ menu: { label: 'T', icon: '', page: 'Fehlt' } }) }], hasFile))
+    expect(p.join('\n')).toMatch(/Fehlt\.svelte“ fehlt/)
+  })
+})

@@ -78,3 +78,27 @@ test('Keine Anfragen an fremde Server, keine Cookies von Dritten', async ({ page
   const cookies = await context.cookies()
   expect(cookies.filter((c) => !host.endsWith(c.domain.replace(/^\./, '')))).toEqual([])
 })
+
+test('Admin sieht die Module der Instanz, normale Nutzer nicht', async ({ page, request }) => {
+  const email = await register(page)
+  await nav(page, 'Konto').click()
+  await expect(page.getByRole('region', { name: 'Module dieser Instanz' })).toHaveCount(0)
+
+  // Betreiber macht das Konto zum Admin
+  const su = await (await request.post('/api/collections/_superusers/auth-with-password', {
+    data: { identity: 'admin@example.test', password: 'admin-passwort-123' },
+  })).json()
+  const headers = { Authorization: su.token }
+  const users = await (await request.get(`/api/collections/users/records?filter=${encodeURIComponent(`email="${email}"`)}`, { headers })).json()
+  await request.patch(`/api/collections/users/records/${users.items[0].id}`, { headers, data: { role: 'admin' } })
+
+  // neu anmelden, damit die Rolle im Login steht
+  await page.getByRole('button', { name: 'Abmelden' }).click()
+  await page.getByLabel('E-Mail').fill(email)
+  await page.getByLabel('Passwort').fill(password)
+  await page.getByRole('button', { name: 'Anmelden' }).click()
+  await nav(page, 'Konto').click()
+  const section = page.getByRole('region', { name: 'Module dieser Instanz' })
+  await expect(section).toBeVisible()
+  await expect(section).toContainText('Es sind keine Module eingebaut.')
+})

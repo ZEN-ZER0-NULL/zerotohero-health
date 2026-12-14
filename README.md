@@ -12,7 +12,7 @@ Vision, Anforderungen, Architektur und Fahrplan stehen in [`docs/plan.md`](docs/
 
 ## Stand
 
-Etappe 1 (Gerüst) läuft. Server, Konten, Kennzahlen-Tabelle und die installierbare Web-App mit Anmeldung stehen. Module gibt es noch keine. Was jede Etappe abschließt, steht in [`docs/etappen.md`](docs/etappen.md).
+Etappe 1 (Gerüst) ist abgeschlossen: Server, Konten mit Rollen, Kennzahlen-Tabelle, Modul-Register und die installierbare Web-App mit Anmeldung stehen. Module gibt es noch keine; ihr Aufbau steht in [`modules/README.md`](modules/README.md). Als Nächstes folgt Etappe 2 (Kern). Was jede Etappe abschließt, steht in [`docs/etappen.md`](docs/etappen.md).
 
 ## Selbst hosten
 

@@ -2,10 +2,13 @@
 
 # --- Web-App ------------------------------------------------------------------
 FROM node:22-alpine AS web
-WORKDIR /web
+WORKDIR /app/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
+# Module werden beim Bauen eingebunden und geprüft (Entscheidung 2)
+COPY modules/ /app/modules/
+COPY backend/pb_hooks/lib/registry.js /app/backend/pb_hooks/lib/registry.js
 RUN npm run build
 
 # --- Server -------------------------------------------------------------------
@@ -25,7 +28,7 @@ RUN apk add --no-cache ca-certificates unzip wget \
 WORKDIR /pb
 COPY backend/pb_migrations ./pb_migrations
 COPY backend/pb_hooks ./pb_hooks
-COPY --from=web /web/dist ./pb_public
+COPY --from=web /app/web/dist ./pb_public
 
 USER zth
 EXPOSE 8090

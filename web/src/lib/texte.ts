@@ -21,6 +21,11 @@ export const T = {
   noModules: 'Noch keine Module aktiv.',
   noModulesHint: 'Module wie Ernährung und Bewegung erscheinen hier, sobald sie da sind.',
   account: 'Konto',
+  instanceModules: 'Module dieser Instanz',
+  instanceModulesHint: 'Abgeschaltete Module sind für alle Nutzer ausgeblendet. Ihre Daten bleiben erhalten.',
+  noModulesInstalled: 'Es sind keine Module eingebaut.',
+  moduleOn: 'an',
+  moduleOff: 'aus',
   role: 'Rolle',
   roleAdmin: 'Admin',
   roleUser: 'Nutzer',
@@ -31,5 +36,6 @@ export const T = {
   errSignupClosed: 'Auf dieser Instanz ist die Registrierung geschlossen. Frag den Betreiber nach einem Konto.',
   errOffline: 'Keine Verbindung zum Server.',
   errUnknown: 'Unbekannter Fehler.',
+  errForbidden: 'Dafür fehlt dir die Berechtigung.',
   errSessionExpired: 'Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.',
 } as const

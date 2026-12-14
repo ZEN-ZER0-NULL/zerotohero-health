@@ -1,0 +1,39 @@
+# Module
+
+Jedes Modul ist ein Ordner `modules/<id>/` und wird beim Bauen eingebunden (Entscheidung 2).
+
+```
+modules/<id>/
+  modul.ts         Beschreibung (Pflicht), Standard-Export vom Typ ModuleDescription
+  <Seite>.svelte   Seite für den Menüeintrag (optional)
+  <Kachel>.svelte  Kacheln für das Dashboard (optional)
+```
+
+Beispiel `modul.ts`:
+
+```ts
+import type { ModuleDescription } from '../../web/src/lib/registry.ts'
+
+export default {
+  id: 'bewegung',
+  name: 'Bewegung',
+  version: '0.1.0',
+  accent: 'green',
+  menu: { label: 'Bewegung', icon: 'M13 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', page: 'Seite' },
+  tiles: [{ id: 'heute', title: 'Training heute', component: 'KachelHeute' }],
+  provides: [{ key: 'bewegung.verbrauch_kcal', label: 'Verbrauch', unit: 'kcal' }],
+  reads: [],
+} satisfies ModuleDescription
+```
+
+Regeln, die beim Bauen geprüft werden (`npm run modules` im Ordner `web`):
+
+- `id` entspricht dem Ordnernamen, nur `a-z`, `0-9` und `_`, einmalig; `core` ist reserviert.
+- Version im Format `X.Y.Z`, Akzentfarbe aus der Palette des Kerns.
+- Gelieferte Kennzahlen beginnen mit `<id>.` und sind einmalig.
+- Gelesene Kennzahlen muss ein anderes Modul liefern.
+- Seiten und Kacheln verweisen auf vorhandene `.svelte`-Dateien im Modulordner.
+
+`npm run modules` schreibt danach `backend/pb_hooks/lib/registry.js`. Der Server lehnt Kennzahlen ab, die dort nicht stehen. Die Datei wird mit eingecheckt; die CI prüft, ob sie aktuell ist.
+
+Die Beschreibung wird beim Bauen unter Node ohne Übersetzung geladen. Sie darf deshalb nur Typen importieren (`import type`) und keine Svelte-Komponenten.

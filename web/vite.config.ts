@@ -71,6 +71,8 @@ export default defineConfig({
   build: { sourcemap: false, outDir: 'dist' },
   server: {
     proxy: { '/api': 'http://127.0.0.1:8090', '/_': 'http://127.0.0.1:8090' },
+    // Module liegen außerhalb von web/ (modules/)
+    fs: { allow: ['..'] },
   },
   test: { include: ["tests/unit/**/*.test.ts"] },
 })
