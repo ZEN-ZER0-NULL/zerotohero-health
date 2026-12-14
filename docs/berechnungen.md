@@ -16,6 +16,16 @@ Code: `web/src/lib/weights.ts`, Tests: `web/tests/unit/dates.test.ts`.
 - **Diagramm:** Punkte sind die Einzelwerte der letzten 90 Einträge, die Linie verbindet die Wochenschnitte (in der Wochenmitte gezeichnet). [Festlegung]
 - **Tage in Ortszeit:** Jeder Eintrag hängt am lokalen Kalendertag des Geräts, nie an UTC (Regel 12).
 
+## Kern: Streaks
+
+Code: `web/src/lib/streaks.ts` (Unit-Tests in `web/tests/unit/streaks.test.ts`). Gerechnet aus Kennzahlen, am lokalen Kalendertag (Regel 12). Module melden ihre Streak in der Beschreibungsdatei an.
+
+- **Tages-Streak (Ernährung):** Tage in Folge, an denen es die Kennzahl gibt (`ernaehrung.kcal`, also mindestens ein Eintrag), egal ob über oder unter dem Budget. Der laufende Tag bricht nichts, solange er nicht vorbei ist. Kein Puffer. [Festlegung, Plan] Begründung: Regelmäßiges Protokollieren gehört zu den stärksten Prädiktoren für Gewichtsverlust (Burke et al. 2011). [Trainingswissen]
+- **Wochen-Streak (Bewegung):** Wochen in Folge (Mo–So), in denen die Zahl der Tage mit Training das Wochenziel erreicht. Es gilt das Ziel, das am Sonntag der Woche gesetzt war (Kennzahl `bewegung.wochenziel`); Wochen vor dem ersten Ziel zählen nicht. Joker: Eine Woche mit genau einem Training zu wenig zählt, wenn in den drei Wochen davor kein Joker lag. Die laufende Woche bricht nichts. [Festlegung, Entscheidung 37]
+- **Urlaub:** Urlaubstage zählen weder als Treffer noch als Lücke. Eine Woche mit Urlaub zählt, wenn das Ziel trotzdem erreicht ist, sonst ist sie neutral. [Festlegung, Entscheidung 37]
+- **Längste Streak:** größter Wert seit dem ersten Eintrag, nach denselben Regeln.
+- Hintergrund: Gamification steigert die körperliche Aktivität laut Meta-Analyse randomisierter Studien (Mazeas et al. 2022). Zu Streaks selbst gibt es kaum gute Studien. [Belegt: Meta-Analyse; zu Streaks: Nicht verifizierbar]
+
 ## Kern: Profil aus der Einrichtung
 
 Code: `web/src/lib/profile.ts`, Tests: `web/tests/unit/profile.test.ts`, `tests/core.test.mjs`. Der Kern speichert nur Angaben; gerechnet wird in den Modulen (Entscheidung 15).
@@ -103,6 +113,11 @@ Code: `burnedKcal` in `modules/bewegung/training.ts` (Unit-Tests in `modules/bew
 ## Bewegung: Trinken beim Training
 
 - Das Wasserziel steigt nach einem Training nicht. Die App zeigt nur den Hinweis, nach dem Training mehr zu trinken (Entscheidung 33). [Trainingswissen] Die Stellungnahme des ACSM zum Flüssigkeitsersatz beim Sport (Sawka et al. 2007) nennt stark schwankende Schweißraten und empfiehlt, den eigenen Verlust durch Wiegen vor und nach dem Training zu ermitteln, statt einer festen Formel.
+
+## Quellen (Kern)
+
+- Mazeas A et al. (2022), Meta-Analyse randomisierter Studien zu Gamification und körperlicher Aktivität. J Med Internet Res. DOI 10.2196/26779 [Fundstelle aus dem Plan, hier nicht erneut geprüft]
+- Burke LE et al. (2011): Self-monitoring in weight loss: a systematic review of the literature. J Am Diet Assoc 111(1):92–102. DOI 10.1016/j.jada.2010.10.008 [Trainingswissen]
 
 ## Quellen (Ernährung)
 

@@ -78,6 +78,16 @@ describe('Prüfung der Beschreibung', () => {
     const p = problems(() => validateModules([{ folder: 'testmodul', description: mod({ provides: [{ key: 'bewegung.x', label: 'x', unit: '' }] }) }]))
     expect(p.join('\n')).toMatch(/muss mit „testmodul\.“ beginnen/)
   })
+  it('Streak: nur eigene Kennzahlen, gültiger Zeitraum und Joker', () => {
+    const own = mod().provides[0].key
+    const ok = (streak: ModuleDescription['streak']) => problems(() => validateModules([{ folder: 'testmodul', description: mod({ streak }) }]))
+    expect(ok({ label: 'Tage', key: own, period: 'day' })).toEqual([])
+    expect(ok({ label: 'Wochen', key: own, period: 'week', goalKey: own, joker: { short: 1, every: 4 } })).toEqual([])
+    expect(ok({ label: 'x', key: 'bewegung.minuten', period: 'day' }).join('\n')).toMatch(/nicht liefert/)
+    expect(ok({ label: 'x', key: own, period: 'week', goalKey: 'x.y' }).join('\n')).toMatch(/Wochenziel/)
+    expect(ok({ label: 'x', key: own, period: 'week', goalKey: own, joker: { short: 0, every: 4 } }).join('\n')).toMatch(/Joker/)
+    expect(ok({ label: '', key: own, period: 'month' } as never).join('\n')).toMatch(/Bezeichnung[\s\S]*Zeitraum/)
+  })
   it('gelesene Kennzahl, die kein Modul liefert', () => {
     // Kennzahlen des Kerns darf jedes Modul lesen
     expect(problems(() => validateModules([{ folder: 'testmodul', description: mod({ reads: ['core.gewicht_kg'] }) }]))).toEqual([])

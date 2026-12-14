@@ -558,3 +558,27 @@ test("Datensicherung: S3 über ZTH_BACKUP_S3_*; Zugangsdaten gehen nicht an die 
     await inst.stop()
   }
 })
+
+test("Urlaub: nur für die eigene Person, Ende nicht vor Beginn, höchstens ein Jahr", async () => {
+  const V = "/api/collections/core_vacations/records"
+  const a = client(pb.url)
+  const ua = (await a.signup("urlaub-a@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("urlaub-b@example.test")).user
+  const v = (over = {}) => ({ user: ua.id, from: "2026-12-20", to: "2026-12-27", changed: 1, ...over })
+
+  const ok = await a.req("POST", V, v())
+  assert.equal(ok.status, 200, JSON.stringify(ok.json))
+  assert.equal((await a.req("POST", V, v({ from: "2026-12-20", to: "2026-12-20" }))).status, 200)
+  assert.equal((await a.req("POST", V, v({ to: "2026-12-19" }))).status, 400)
+  assert.equal((await a.req("POST", V, v({ to: "2027-12-21" }))).status, 400)
+  assert.equal((await a.req("POST", V, v({ from: "20.12.2026" }))).status, 400)
+  assert.notEqual((await a.req("POST", V, v({ user: ub.id }))).status, 200)
+  assert.equal((await a.req("PATCH", `${V}/${ok.json.id}`, { to: "2026-12-01", changed: 2 })).status, 400)
+  assert.equal((await a.req("PATCH", `${V}/${ok.json.id}`, { to: "2026-12-30", changed: 2 })).status, 200)
+  assert.equal((await b.req("GET", V)).json.items.length, 0)
+  assert.equal((await b.req("GET", `${V}/${ok.json.id}`)).status, 404)
+  assert.equal((await b.req("PATCH", `${V}/${ok.json.id}`, { to: "2026-12-31" })).status, 404)
+  assert.equal((await b.req("DELETE", `${V}/${ok.json.id}`)).status, 404)
+  assert.equal((await a.req("DELETE", `${V}/${ok.json.id}`)).status, 204)
+})

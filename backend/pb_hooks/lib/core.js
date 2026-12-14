@@ -228,4 +228,13 @@ function backupStatus(app) {
   }
 }
 
-module.exports = { applyBackupEnv, backupStatus, userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, setMetric, mirrorWeight, CORE_METRICS }
+/** Urlaub: Ende nicht vor dem Beginn, höchstens 366 Tage (Daten als YYYY-MM-DD, lokal). */
+function checkVacation(record) {
+  const from = record.getString("from")
+  const to = record.getString("to")
+  const days = (Date.parse(to + "T12:00:00Z") - Date.parse(from + "T12:00:00Z")) / 86400000
+  if (!(days >= 0)) throw new BadRequestError("Das Ende des Urlaubs liegt vor dem Beginn.", { to: new ValidationError("before_from", "Ende vor Beginn.") })
+  if (days > 365) throw new BadRequestError("Ein Urlaub dauert höchstens ein Jahr.", { to: new ValidationError("too_long", "Höchstens ein Jahr.") })
+}
+
+module.exports = { checkVacation, applyBackupEnv, backupStatus, userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, setMetric, mirrorWeight, CORE_METRICS }

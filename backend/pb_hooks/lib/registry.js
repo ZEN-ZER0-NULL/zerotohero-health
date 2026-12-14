@@ -3,7 +3,8 @@
 module.exports = { metrics: {
   "bewegung": [
     "bewegung.verbrauch_kcal",
-    "bewegung.minuten"
+    "bewegung.minuten",
+    "bewegung.wochenziel"
   ],
   "ernaehrung": [
     "ernaehrung.kcal",

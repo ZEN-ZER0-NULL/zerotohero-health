@@ -19,8 +19,11 @@ export default {
   provides: [
     { key: 'bewegung.verbrauch_kcal', label: 'Verbrauch durch Training', unit: 'kcal' },
     { key: 'bewegung.minuten', label: 'Trainingszeit', unit: 'min' },
+    { key: 'bewegung.wochenziel', label: 'Wochenziel', unit: 'Trainings' },
   ],
   reads: ['core.gewicht_kg'],
+  // Wochen in Folge mit erreichtem Wochenziel, ein Training zu wenig zählt einmal in vier Wochen (Entscheidung 37)
+  streak: { label: 'Wochenziel erreicht', key: 'bewegung.minuten', period: 'week', goalKey: 'bewegung.wochenziel', joker: { short: 1, every: 4 } },
   onboarding: [
     {
       id: 'sicherheit',

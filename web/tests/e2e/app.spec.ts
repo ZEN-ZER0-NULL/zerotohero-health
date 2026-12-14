@@ -865,7 +865,7 @@ test('Training frei erfassen: eintragen, ändern, offline, Kennzahlen für Ernä
       const a = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
       const items = (await (await fetch('/api/collections/core_metrics/records?perPage=200', { headers: { Authorization: a.token } })).json()).items
       return Object.fromEntries(
-        items.filter((m: { key: string }) => m.key.startsWith('bewegung.')).map((m: { key: string; value: number }) => [m.key, m.value]),
+        items.filter((m: { key: string }) => m.key.startsWith('bewegung.') && m.key !== 'bewegung.wochenziel').map((m: { key: string; value: number }) => [m.key, m.value]),
       )
     })
 
@@ -1028,4 +1028,74 @@ test('Ablauf mit Timer: anlegen, sortieren, kopieren, Timer mit künstlicher Uhr
   await nav(page, 'Bewegung').click()
   await expect(page.getByRole('region', { name: 'Abläufe' })).toContainText('Kurz')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('Streaks aus Kennzahlen, Urlaub pausiert sie', async ({ page }) => {
+  await registerWithNutrition(page, { bewegung: true })
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const day = (offset: number) => {
+    const d = new Date()
+    d.setHours(12, 0, 0, 0)
+    d.setDate(d.getDate() + offset)
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  }
+  // Montag dieser Woche
+  const dow = (new Date().getDay() + 6) % 7
+  const metric = (date: string, key: string, value: number, unit: string) =>
+    page.evaluate(
+      async ([date, key, value, unit]) => {
+        const a = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
+        const r = await fetch('/api/collections/core_metrics/records', {
+          method: 'POST',
+          headers: { Authorization: a.token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user: a.record.id, date, key, value, unit, source_module: String(key).split('.')[0] }),
+        })
+        if (!r.ok && r.status !== 400) throw new Error(await r.text())
+      },
+      [date, key, value, unit] as const,
+    )
+  // Ernährung: getrackt vor 1, 2 und 4 Tagen; vor 3 Tagen nicht
+  for (const o of [-1, -2, -4]) await metric(day(o), 'ernaehrung.kcal', 1800, 'kcal')
+  // Bewegung: Ziel 3 seit drei Wochen, Woche −2 erreicht, Woche −1 mit einem Training zu wenig (Joker)
+  await metric(day(-dow - 21), 'bewegung.wochenziel', 3, 'Trainings')
+  for (const o of [0, 1, 2]) await metric(day(-dow - 14 + o), 'bewegung.minuten', 30, 'min')
+  for (const o of [0, 2]) await metric(day(-dow - 7 + o), 'bewegung.minuten', 30, 'min')
+
+  await page.reload()
+  const card = page.getByRole('region', { name: 'Streaks' })
+  await expect(card.getByTestId('streak-ernaehrung-current')).toHaveText('2 Tage')
+  await expect(card.getByTestId('streak-ernaehrung')).toContainText('Kalorien getrackt')
+  await expect(card.getByTestId('streak-bewegung-current')).toHaveText('2 Wochen')
+  await expect(card.getByTestId('streak-bewegung')).toContainText('Joker genutzt')
+
+  // Urlaub vor 3 Tagen überbrückt die Lücke
+  await nav(page, 'Konto').click()
+  const vac = page.getByRole('region', { name: 'Urlaub' })
+  await vac.getByLabel('Von').fill(day(-3))
+  await vac.getByLabel('Bis').fill(day(-3))
+  await vac.getByRole('button', { name: 'Urlaub eintragen' }).click()
+  await expect(vac.getByRole('list', { name: 'Urlaub' }).getByRole('listitem')).toHaveCount(1)
+  // Ende vor Beginn wird abgelehnt
+  await vac.getByLabel('Von').fill(day(2))
+  await vac.getByLabel('Bis').fill(day(1))
+  await vac.getByRole('button', { name: 'Urlaub eintragen' }).click()
+  await expect(vac.getByRole('alert')).toContainText('Das Ende darf nicht vor dem Beginn liegen')
+  await nav(page, 'Start').click()
+  await expect(card.getByTestId('streak-ernaehrung-current')).toHaveText('3 Tage')
+  await expect(card.getByTestId('streak-vacation')).toHaveCount(0)
+
+  // Urlaub ab heute: Hinweis; nach dem Löschen weg
+  await nav(page, 'Konto').click()
+  await vac.getByLabel('Von').fill(day(0))
+  await vac.getByLabel('Bis').fill(day(3))
+  await vac.getByRole('button', { name: 'Urlaub eintragen' }).click()
+  await nav(page, 'Start').click()
+  await expect(card.getByTestId('streak-vacation')).toHaveText('Urlaub: Streaks pausieren.')
+
+  // Modul abwählen: Streak verschwindet
+  await nav(page, 'Konto').click()
+  await page.getByRole('region', { name: 'Meine Module' }).getByRole('button', { name: 'Bewegung: an' }).click()
+  await nav(page, 'Start').click()
+  await expect(card.getByTestId('streak-bewegung')).toHaveCount(0)
+  await expect(card.getByTestId('streak-ernaehrung')).toBeVisible()
 })
