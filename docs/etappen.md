@@ -114,6 +114,7 @@ Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfi
 - [x] Barcode-Scan mit der Kamera; unbekannter Barcode wird über den eigenen Server bei Open Food Facts nachgeschlagen und im Katalog gespeichert. Das Gerät spricht nie direkt mit Open Food Facts (Regel 6, Browser-Test ohne fremde Anfragen)
 - [x] Open Food Facts bekommt einen eindeutigen User-Agent (`ZTH_OFF_USER_AGENT`, mit Standardwert)
 - [x] USDA FoodData Central: Import-Skript, das der Betreiber mit einer selbst geladenen Datei ausführt; die Daten kommen nicht ins Repo
+- [ ] Bundeslebensmittelschlüssel (BLS) 4.0: Import-Skript wie bei USDA, mit Quellenangabe des MRI; die Daten kommen nicht ins Repo (`docs/datenquellen.md`)
 - [x] Eigene Lebensmittel anlegen und korrigieren; Korrektur eines Katalog-Eintrags legt eine eigene Fassung an
 - [x] Kalorien, Eiweiß, Fett, Kohlenhydrate, Ballaststoffe, Zucker und Salz je 100 g oder ml; offizieller Nutri-Score für Packungsware aus Open Food Facts
 - [x] `docs/datenquellen.md` aus NutriFree übernommen und angepasst (Regel 15)
