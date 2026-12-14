@@ -140,7 +140,7 @@ Das Modul übernimmt fast alles rund ums Essen aus NutriFree. Neu in der ersten 
 | Fasten | bleibt im Modul, optional, standardmäßig aus. Wird als Werkzeug zum Durchhalten beschrieben, nicht als Beschleuniger |
 | Wasser | bleibt im Modul, standardmäßig an. Tagesziel nach EFSA statt 35 ml je kg; ein Training aus dem Bewegungsmodul hebt das Ziel etwas an |
 | Plan-Check | bleibt im Modul. Schlägt alle 14 Tage ein neues Kalorienziel vor (höchstens ±200 kcal), der Nutzer bestätigt. Rechnet mit dem Trend über alle Wiegewerte, nicht mit einzelnen Werten |
-| Blutzucker | wird ein eigenes Modul, aber nicht in der ersten Version. Später Vorbild für medizinische Module: nur erfassen und anzeigen, keine Dosis- oder Therapiehinweise |
+| Blutzucker | vorerst gestrichen, kein Modul geplant (Entscheidung 32) |
 
 Begründung:
 
@@ -250,7 +250,7 @@ Gebaut wird in sechs Etappen; jede endet mit einem lauffähigen Stand und grüne
 5. **Motivation und Alltag:** Streaks mit Joker-Tag, Kalender, Wochenbericht, Urlaubsmodus, Push-Erinnerungen. Ergebnis: Version 1.0; NutriFree und STRIKES werden archiviert.
 6. **Ergänzungen:** (BLS-Import ist mit Etappe 3 vorgezogen, Entscheidung 31.)
 
-Nach Version 1.0, ohne feste Reihenfolge: Rezepte, Einkaufsliste und Meal Prep, Blutzucker-Modul, Mikronährstoffe, Vorlagen, Mehrsprachigkeit.
+Nach Version 1.0, ohne feste Reihenfolge: Rezepte, Einkaufsliste und Meal Prep, Mikronährstoffe, Vorlagen, Mehrsprachigkeit.
 
 Jede Etappe bekommt vor dem Start Abnahmekriterien in `docs/etappen.md` im Repo; die für Etappe 1 stehen fest. Regeln fürs Bauen stehen in `CLAUDE.md` im Repo.
 
