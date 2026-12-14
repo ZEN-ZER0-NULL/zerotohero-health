@@ -106,7 +106,7 @@ Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfi
 - [x] Einrichtungsschritte können eine eigene Komponente des Moduls zeigen (für Tempo, Ernährungsform, Unverträglichkeiten), nicht nur Sicherheitsfragen (Unit-Test mit dem Testmodul)
 - [x] Das Modul liest Körperdaten nur über `getProfile('ernaehrung')` und das Gewicht nur als Kennzahl `core.gewicht_kg` (Entscheidung 12)
 - [x] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen aus Etappe 2 erfassen sie ohne Zusatzcode (Test)
-- [x] Oberflächentexte des Moduls an einer Stelle (Regel 14): `texte.ts`, dazu Menü, Kacheln und Sicherheitsfragen in `modul.ts` (Test `tests/texte.test.ts`)
+- [x] Oberflächentexte des Moduls an einer Stelle (Regel 14): `texte.ts`, dazu Menü, Kacheln und Sicherheitsfragen in `modul.ts` (Test `web/tests/unit/texte.test.ts`)
 
 ### Lebensmittel
 - [x] Gemeinsamer Katalog `ernaehrung_foods`: Einträge mit leerem `user` sind für alle lesbar, eigene Lebensmittel nur für die eigene Person (Test mit zwei Nutzern, Entscheidung 16)
@@ -146,16 +146,16 @@ Grundlage sind Plan, Abschnitt „Anforderungen an das Modul Bewegung“, und di
 Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix `bewegung_`. Vom Timer aus STRIKES wird nur die Idee übernommen (Plan, „Aus STRIKES nicht übernommen“).
 
 ### Modul und Kern
-- [ ] Beschreibungsdatei mit Menüeintrag „Bewegung“, Kachel „Training“ unter „Heute“, gelieferten und gelesenen Kennzahlen, Einrichtungsschritten
+- [x] Beschreibungsdatei mit Menüeintrag „Bewegung“, Kachel „Training“ unter „Heute“, gelieferten und gelesenen Kennzahlen, Einrichtungsschritten
 - [ ] Liest das Gewicht nur als Kennzahl `core.gewicht_kg` und Körperdaten nur über `getProfile('bewegung')` (Entscheidung 12)
 - [ ] Kein Zugriff auf Tabellen von Ernährung und umgekehrt; Austausch nur über Kennzahlen (Regel 3, Test des Registers)
 - [ ] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen erfassen sie ohne Zusatzcode (Test über alle Tabellen `bewegung_*`, wie bei Ernährung)
 - [ ] Geschrieben wird nur über die Warteschlange des Kerns, auch offline (Regel 5, Browser-Test)
-- [ ] Oberflächentexte in `modules/bewegung/texte.ts` (Regel 14, Test wie bei Ernährung)
+- [x] Oberflächentexte in `modules/bewegung/texte.ts` (Regel 14, Test wie bei Ernährung)
 
 ### Einrichtung
-- [ ] Wochenziel selbst gesetzt (Trainings pro Woche, Vorschlag 3, änderbar); keine Vorgabe, keine Bewertung
-- [ ] Sicherheitsfragen des Moduls über den Rahmen des Kerns, in eigenen Worten nach dem Vorbild des PAR-Q+ (Herz, Brustschmerz, Schwindel, Gelenke, ärztliche Vorgabe). Bei „Ja“ nur der Hinweis, das Training mit Ärztin oder Arzt abzusprechen, keine Sperre, keine Therapiehinweise (Regel 8). Der PAR-Q+ selbst wird nicht übernommen, weil er nur unverändert und vollständig genutzt werden darf (`docs/datenquellen.md`)
+- [x] Wochenziel selbst gesetzt (Trainings pro Woche, Vorschlag 3, änderbar); keine Vorgabe, keine Bewertung
+- [x] Sicherheitsfragen des Moduls über den Rahmen des Kerns, in eigenen Worten nach dem Vorbild des PAR-Q+ (Herz, Brustschmerz, Schwindel, Gelenke, ärztliche Vorgabe). Bei „Ja“ nur der Hinweis, das Training mit Ärztin oder Arzt abzusprechen, keine Sperre, keine Therapiehinweise (Regel 8). Der PAR-Q+ selbst wird nicht übernommen, weil er nur unverändert und vollständig genutzt werden darf (`docs/datenquellen.md`)
 
 ### Übungskatalog
 - [ ] Gemeinsamer Katalog `bewegung_exercises` wie bei Lebensmitteln: Einträge mit leerem `user` für alle lesbar, eigene Übungen nur für die eigene Person (Test mit zwei Nutzern)
