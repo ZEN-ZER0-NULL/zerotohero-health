@@ -20,5 +20,6 @@ export default {
         { id: 'gelenke', question: 'Hast du Gelenkbeschwerden?', hint: 'Fang langsam an.' },
       ],
     },
+    { id: 'ziel', title: 'Dein Testziel', component: 'Schritt' },
   ],
 } satisfies ModuleDescription

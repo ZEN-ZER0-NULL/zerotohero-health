@@ -78,6 +78,8 @@ describe('Prüfung der Beschreibung', () => {
     expect(p.join('\n')).toMatch(/muss mit „testmodul\.“ beginnen/)
   })
   it('gelesene Kennzahl, die kein Modul liefert', () => {
+    // Kennzahlen des Kerns darf jedes Modul lesen
+    expect(problems(() => validateModules([{ folder: 'testmodul', description: mod({ reads: ['core.gewicht_kg'] }) }]))).toEqual([])
     const p = problems(() => validateModules([{ folder: 'testmodul', description: mod({ reads: ['schlaf.dauer_min'] }) }]))
     expect(p.join('\n')).toMatch(/liest „schlaf\.dauer_min“/)
   })
