@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZEN-ZER0-NULL/zerotohero-health/actions/workflows/ci.yml"><img src="https://github.com/ZEN-ZER0-NULL/zerotohero-health/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/ZEN-ZER0-NULL/zerotohero-health/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/ZEN-ZER0-NULL/zerotohero-health/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="Tests"></a>
   <img src="https://img.shields.io/badge/Etappe_4_von_6-Bewegung_fertig-a6e3a1?labelColor=2a2a2a" alt="Etappe 4 von 6: Bewegung fertig">
   <img src="https://img.shields.io/badge/geplant-Version_1.0_mit_Etappe_5-f9e2af?labelColor=2a2a2a" alt="Geplant: Version 1.0 mit Etappe 5">
   <img src="https://img.shields.io/badge/kostenlos-ohne_Abo_und_Tracking-cba6f7?labelColor=2a2a2a" alt="Kostenlos, ohne Abo und Tracking">
