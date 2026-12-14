@@ -1170,11 +1170,15 @@ test('Wochenbericht unter Heute und Kalender mit Tagesdetails', async ({ page })
 test.describe('Erinnerungen', () => {
   test.use({ timezoneId: 'Europe/Berlin' })
 
-  test('einschalten, Uhrzeit ändern, Versand mit künstlicher Uhr, Abmelden entfernt das Abo', async ({ page, context, request, baseURL }) => {
+  test('einschalten, Uhrzeit ändern, Versand mit künstlicher Uhr, Abmelden entfernt das Abo', async ({ page, request, baseURL }) => {
     const pushOrigin = baseURL!.replace(/:(\d+)$/, (_, p) => `:${Number(p) + 1}`)
     const endpoint = `${pushOrigin}/push/${Date.now()}`
-    // Headless-Chromium hat keinen Push-Dienst: Abo im Browser nachbilden, Adresse zeigt auf den Test-Push-Dienst
+    // Headless-Chromium hat keinen Push-Dienst und meldet Mitteilungen je nach Build als blockiert:
+    // Erlaubnis und Abo im Browser nachbilden, die Adresse zeigt auf den Test-Push-Dienst
     await page.addInitScript((endpoint) => {
+      let perm: NotificationPermission = 'default'
+      Object.defineProperty(Notification, 'permission', { get: () => perm, configurable: true })
+      Notification.requestPermission = async () => (perm = 'granted')
       let sub: unknown = null
       PushManager.prototype.getSubscription = async () => sub as PushSubscription | null
       PushManager.prototype.subscribe = async (opts?: PushSubscriptionOptionsInit) => {
@@ -1182,7 +1186,6 @@ test.describe('Erinnerungen', () => {
         return sub as PushSubscription
       }
     }, endpoint)
-    await context.grantPermissions(['notifications'])
     await registerWithNutrition(page, { bewegung: true })
 
     await nav(page, 'Konto').click()
