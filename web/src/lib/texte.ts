@@ -208,6 +208,7 @@ export const T = {
     'Hast du Beschwerden oder eine Erkrankung, oder planst du große Änderungen, sprich vorher mit deiner Ärztin oder deinem Arzt.',
   ],
   disclaimerOk: 'Verstanden',
+  appVersion: (v: string) => `Zero to Hero Health ${v}`,
   privacyOpen: 'Datenschutz und Hinweise',
   privacyTitle: 'Datenschutz',
   privacyHintTitle: 'Hinweis',
