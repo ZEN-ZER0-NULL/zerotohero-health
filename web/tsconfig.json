@@ -9,7 +9,11 @@
     "checkJs": true,
     "strict": true,
     "moduleDetection": "force",
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@zxing/*": ["./node_modules/@zxing/*"],
+      "vitest": ["./node_modules/vitest"]
+    }
   },
   "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte", "../modules/**/*.ts", "../modules/**/*.svelte", "scripts/**/*.ts"]
 }

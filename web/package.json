@@ -15,6 +15,8 @@
     "modules": "node scripts/modules.ts"
   },
   "dependencies": {
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "pocketbase": "^0.29.0"
   },
   "devDependencies": {

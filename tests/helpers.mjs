@@ -1,9 +1,10 @@
 // Startet eine frische PocketBase-Instanz mit Migrationen und Hooks.
 import { spawn, execFileSync } from "node:child_process"
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
+import { assembleServer } from "../scripts/server-dirs.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 export const PB_BIN = process.env.PB_BIN || "pocketbase"
@@ -22,11 +23,10 @@ export const TEST_CATALOG = {
 export async function startPocketBase({ env = {}, port, catalog = TEST_CATALOG, dir } = {}) {
   dir = dir || mkdtempSync(join(tmpdir(), "zth-pb-"))
   const runEnv = { ...process.env, ...env }
-  // Hooks kopieren und den Kennzahlen-Katalog durch den der Tests ersetzen
-  const hooks = join(dir, "hooks")
-  cpSync(join(root, "backend/pb_hooks"), hooks, { recursive: true })
+  // Kern und Module zusammenstellen; Kennzahlen-Katalog durch den der Tests ersetzen
+  const { migrations, hooks } = assembleServer(join(dir, "server"), root)
   writeFileSync(join(hooks, "lib/registry.js"), `module.exports = { metrics: ${JSON.stringify(catalog)} }\n`)
-  const args = ["--dir", join(dir, "data"), "--migrationsDir", join(root, "backend/pb_migrations"), "--hooksDir", hooks]
+  const args = ["--dir", join(dir, "data"), "--migrationsDir", migrations, "--hooksDir", hooks]
   execFileSync(PB_BIN, ["migrate", "up", ...args], { stdio: "ignore", env: runEnv })
   execFileSync(PB_BIN, ["superuser", "upsert", SUPERUSER.email, SUPERUSER.password, ...args], { stdio: "ignore", env: runEnv })
   port = port || 18000 + Math.floor(Math.random() * 2000)

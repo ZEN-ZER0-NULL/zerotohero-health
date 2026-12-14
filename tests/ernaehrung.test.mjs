@@ -1,0 +1,188 @@
+// Backend-Tests des Moduls Ernährung gegen eine echte PocketBase (PB_BIN).
+// Open Food Facts wird durch einen lokalen Testserver ersetzt (ZTH_OFF_URL).
+import { test, before, after } from "node:test"
+import assert from "node:assert/strict"
+import { createServer } from "node:http"
+import { execFile } from "node:child_process"
+import { mkdtempSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { promisify } from "node:util"
+import { startPocketBase, client, SUPERUSER } from "./helpers.mjs"
+import { mapFdcFood } from "../modules/ernaehrung/scripts/usda-map.mjs"
+
+const PRODUCT = {
+  status: 1,
+  product: {
+    product_name_de: "Haferdrink",
+    brands: "Testmarke, Andere",
+    quantity: "1 l",
+    nutriments: { "energy-kcal_100g": 46, proteins_100g: 1, fat_100g: 1.5, carbohydrates_100g: 6.7, sugars_100g: 3.3, fiber_100g: 0.8, salt_100g: 0.1 },
+    allergens_tags: ["en:gluten"],
+    ingredients_analysis_tags: ["en:vegan", "en:vegetarian"],
+    nutriscore_grade: "b",
+  },
+}
+
+let off, offUrl, pb
+const calls = []
+before(async () => {
+  off = createServer((req, res) => {
+    calls.push({ url: req.url, ua: req.headers["user-agent"] })
+    const code = (req.url.match(/product\/(\d+)\.json/) || [])[1]
+    res.setHeader("Content-Type", "application/json")
+    if (code === "4000000000001") return res.end(JSON.stringify(PRODUCT))
+    if (code === "4000000000002") return res.end(JSON.stringify({ status: 1, product: { product_name: "Ohne Werte", nutriments: {} } }))
+    res.statusCode = 404
+    res.end(JSON.stringify({ status: 0 }))
+  })
+  await new Promise((r) => off.listen(0, "127.0.0.1", r))
+  offUrl = `http://127.0.0.1:${off.address().port}`
+  pb = await startPocketBase({ env: { ZTH_OPEN_SIGNUP: "true", ZTH_OFF_URL: offUrl, ZTH_OFF_USER_AGENT: "ZTH-Test/1.0" } })
+})
+after(async () => {
+  await pb?.stop()
+  off?.close()
+})
+
+const F = "/api/collections/ernaehrung_foods/records"
+const own = (user, over = {}) => ({ user, name: "Mein Müsli", source: "custom", unit: "g", kcal: 380, protein: 10, fat: 8, carbs: 60, changed: 1, ...over })
+
+test("Katalog für alle lesbar, eigene Lebensmittel nur für die eigene Person", async () => {
+  const su = client(pb.url)
+  await su.superuser()
+  assert.equal((await su.req("POST", F, { user: "", name: "Apfel, roh", source: "usda", source_ref: "1", unit: "g", kcal: 52 })).status, 200)
+
+  const a = client(pb.url)
+  const ua = (await a.signup("food-a@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("food-b@example.test")).user
+
+  const mine = await a.req("POST", F, own(ua.id))
+  assert.equal(mine.status, 200)
+  // Katalog-Einträge legt nur der Server an
+  assert.notEqual((await a.req("POST", F, own("", { source: "usda" }))).status, 200)
+  assert.notEqual((await a.req("POST", F, own(ua.id, { source: "off" }))).status, 200)
+  assert.notEqual((await a.req("POST", F, own(ub.id))).status, 200)
+
+  const listA = (await a.req("GET", `${F}?perPage=200`)).json.items.map((f) => f.name).sort()
+  const listB = (await b.req("GET", `${F}?perPage=200`)).json.items.map((f) => f.name)
+  assert.ok(listA.includes("Apfel, roh") && listA.includes("Mein Müsli"))
+  assert.ok(listB.includes("Apfel, roh"))
+  assert.ok(!listB.includes("Mein Müsli"))
+  assert.equal((await b.req("GET", `${F}/${mine.json.id}`)).status, 404)
+  assert.equal((await b.req("PATCH", `${F}/${mine.json.id}`, { name: "x" })).status, 404)
+  assert.equal((await b.req("DELETE", `${F}/${mine.json.id}`)).status, 404)
+
+  // Katalog ist für Nutzer schreibgeschützt
+  const apple = (await a.req("GET", `${F}?filter=${encodeURIComponent('name="Apfel, roh"')}`)).json.items[0]
+  assert.notEqual((await a.req("PATCH", `${F}/${apple.id}`, { kcal: 1 })).status, 200)
+  assert.notEqual((await a.req("DELETE", `${F}/${apple.id}`)).status, 204)
+  // eigene Fassung des Katalog-Eintrags
+  const copy = await a.req("POST", F, own(ua.id, { name: "Apfel, roh", kcal: 50, based_on: apple.id }))
+  assert.equal(copy.status, 200)
+  // Grenzen
+  assert.equal((await a.req("POST", F, own(ua.id, { kcal: 1001 }))).status, 400)
+  assert.equal((await a.req("POST", F, own(ua.id, { barcode: "12ab" }))).status, 400)
+
+  // Export enthält eigene Lebensmittel, nicht den Katalog
+  const ex = (await a.req("GET", "/api/core/export")).json
+  assert.deepEqual(ex.tables.ernaehrung_foods.map((f) => f.name).sort(), ["Apfel, roh", "Mein Müsli"])
+  assert.ok(ex.tables.ernaehrung_foods.every((f) => f.user === ua.id))
+})
+
+test("Barcode: über den eigenen Server zu Open Food Facts, Ergebnis landet im Katalog", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("scan-a@example.test")).user
+  assert.equal((await client(pb.url).req("GET", "/api/ernaehrung/barcode/4000000000001")).status, 401)
+  assert.equal((await a.req("GET", "/api/ernaehrung/barcode/12ab")).status, 400)
+
+  calls.length = 0
+  const r = await a.req("GET", "/api/ernaehrung/barcode/4000000000001")
+  assert.equal(r.status, 200)
+  assert.equal(r.json.name, "Haferdrink")
+  assert.equal(r.json.brand, "Testmarke")
+  assert.equal(r.json.unit, "ml")
+  assert.equal(r.json.kcal, 46)
+  assert.equal(r.json.user, "")
+  assert.equal(r.json.source, "off")
+  assert.equal(r.json.veg, "vegan")
+  assert.deepEqual(r.json.allergens, ["gluten"])
+  assert.equal(r.json.nutriscore, "b")
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].ua, "ZTH-Test/1.0")
+
+  // zweiter Abruf kommt aus dem Katalog
+  const b = client(pb.url)
+  await b.signup("scan-b@example.test")
+  assert.equal((await b.req("GET", "/api/ernaehrung/barcode/4000000000001")).json.id, r.json.id)
+  assert.equal(calls.length, 1)
+
+  // eigenes Lebensmittel mit demselben Barcode hat Vorrang
+  const mine = await a.req("POST", F, own(ua.id, { name: "Mein Haferdrink", barcode: "4000000000001" }))
+  assert.equal(mine.status, 200)
+  assert.equal((await a.req("GET", "/api/ernaehrung/barcode/4000000000001")).json.name, "Mein Haferdrink")
+  assert.equal((await b.req("GET", "/api/ernaehrung/barcode/4000000000001")).json.name, "Haferdrink")
+
+  assert.equal((await a.req("GET", "/api/ernaehrung/barcode/4000000000009")).status, 404)
+  assert.equal((await a.req("GET", "/api/ernaehrung/barcode/4000000000002")).status, 404)
+})
+
+test("Barcode: Modul abgeschaltet heißt keine Anfrage an Open Food Facts", async () => {
+  const su = client(pb.url)
+  await su.superuser()
+  const on = await su.req("POST", "/api/collections/core_modules/records", { module: "ernaehrung", enabled: false })
+  assert.equal(on.status, 200)
+  const a = client(pb.url)
+  await a.signup("scan-off@example.test")
+  calls.length = 0
+  assert.equal((await a.req("GET", "/api/ernaehrung/barcode/4000000000003")).status, 403)
+  assert.equal(calls.length, 0)
+  await su.req("DELETE", `/api/collections/core_modules/records/${on.json.id}`)
+})
+
+test("USDA: Umrechnung (Salz aus Natrium, kJ ignoriert, ohne Energie übersprungen)", () => {
+  const food = mapFdcFood({
+    fdcId: 123,
+    description: "Apples, raw",
+    foodNutrients: [
+      { nutrient: { number: "208", unitName: "kJ" }, amount: 218 },
+      { nutrient: { number: "208", unitName: "kcal" }, amount: 52.4 },
+      { nutrient: { number: "203" }, amount: 0.26 },
+      { nutrient: { number: "307" }, amount: 1 },
+    ],
+  })
+  assert.equal(food.kcal, 52)
+  assert.equal(food.protein, 0.26)
+  assert.equal(food.salt, 0) // 1 mg Natrium × 2,5 = 0,0025 g
+  assert.equal(food.source, "usda")
+  assert.equal(food.source_ref, "123")
+  assert.equal(food.user, "")
+  assert.equal(mapFdcFood({ fdcId: 1, description: "Ohne Energie", foodNutrients: [] }), null)
+})
+
+test("USDA: Import-Skript legt Katalog-Einträge an und aktualisiert sie beim zweiten Lauf", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "zth-usda-"))
+  const file = join(dir, "fdc.json")
+  const data = (kcal) => ({
+    FoundationFoods: [
+      { fdcId: 900001, description: "Lentils, dry", foodNutrients: [{ nutrient: { number: "208", unitName: "kcal" }, amount: kcal }, { nutrient: { number: "203" }, amount: 24.6 }] },
+      { fdcId: 900002, description: "No energy", foodNutrients: [] },
+    ],
+  })
+  const script = new URL("../modules/ernaehrung/scripts/import-usda.mjs", import.meta.url).pathname
+  const env = { ...process.env, ZTH_URL: pb.url, ZTH_SUPERUSER_EMAIL: SUPERUSER.email, ZTH_SUPERUSER_PASSWORD: SUPERUSER.password }
+  writeFileSync(file, JSON.stringify(data(352)))
+  const first = await promisify(execFile)("node", [script, file], { env })
+  assert.match(first.stdout, /1 neu, 0 aktualisiert, 1 ohne Energieangabe/)
+  writeFileSync(file, JSON.stringify(data(353)))
+  const second = await promisify(execFile)("node", [script, file], { env })
+  assert.match(second.stdout, /0 neu, 1 aktualisiert/)
+
+  const u = client(pb.url)
+  await u.signup("usda-reader@example.test")
+  const items = (await u.req("GET", `${F}?filter=${encodeURIComponent('source_ref="900001"')}`)).json.items
+  assert.equal(items.length, 1)
+  assert.equal(items[0].kcal, 353)
+  assert.equal(items[0].user, "")
+})

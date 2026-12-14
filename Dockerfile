@@ -8,8 +8,10 @@ RUN npm ci --no-audit --no-fund
 COPY web/ ./
 # Module werden beim Bauen eingebunden und geprüft (Entscheidung 2)
 COPY modules/ /app/modules/
-COPY backend/pb_hooks/lib/registry.js /app/backend/pb_hooks/lib/registry.js
-RUN npm run build
+COPY backend/ /app/backend/
+COPY scripts/ /app/scripts/
+RUN npm run build \
+ && node /app/scripts/server-dirs.mjs /app/server
 
 # --- Server -------------------------------------------------------------------
 FROM alpine:3.21
@@ -26,8 +28,9 @@ RUN apk add --no-cache ca-certificates unzip wget \
  && mkdir -p /pb/pb_data && chown zth /pb/pb_data
 
 WORKDIR /pb
-COPY backend/pb_migrations ./pb_migrations
-COPY backend/pb_hooks ./pb_hooks
+# Kern und Server-Teile der Module, zusammengestellt von scripts/server-dirs.mjs
+COPY --from=web /app/server/migrations ./pb_migrations
+COPY --from=web /app/server/hooks ./pb_hooks
 COPY --from=web /app/web/dist ./pb_public
 
 USER zth
