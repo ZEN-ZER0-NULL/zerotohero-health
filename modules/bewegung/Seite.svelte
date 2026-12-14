@@ -1,19 +1,37 @@
 <script lang="ts">
-  // Seite des Moduls Bewegung (Etappe 4, Schritt 1: Wochenziel und Einstellungen).
+  // Seite des Moduls Bewegung: Übungen, Wochenziel, Einstellungen.
   import { onMount } from 'svelte'
   import { TB } from './texte'
   import Wochenziel from './Wochenziel.svelte'
+  import UebungenListe from './UebungenListe.svelte'
+  import UebungForm from './UebungForm.svelte'
+  import type { Exercise } from './katalog'
   import { afterSync, einstellungen, loadEinstellungen, saveEinstellungen } from './einstellungen.svelte'
+  import { loadUebungen, afterSync as uebungenAfterSync } from './uebungen.svelte'
   import { syncState } from '../../web/src/lib/sync.svelte'
 
-  onMount(() => void loadEinstellungen())
+  let form = $state<{ exercise: Exercise | null; preset: string } | null>(null)
+
+  onMount(() => {
+    void loadEinstellungen()
+    void loadUebungen()
+  })
   $effect(() => {
-    if (!syncState.syncing) void afterSync()
+    if (!syncState.syncing) {
+      void afterSync()
+      void uebungenAfterSync()
+    }
   })
 </script>
 
 <h1>{TB.pageTitle}</h1>
 <p class="muted">{TB.intro}</p>
+
+<section class="card stack" aria-labelledby="bew-uebungen">
+  <h2 id="bew-uebungen">{TB.exercisesTitle}</h2>
+  <p class="small muted">{TB.exercisesHint}</p>
+  <UebungenListe onpick={(e) => e.own && (form = { exercise: e, preset: '' })} onnew={(name) => (form = { exercise: null, preset: name })} />
+</section>
 
 <section class="card stack" aria-labelledby="bew-ziel">
   <h2 id="bew-ziel">{TB.goalTitle}</h2>
@@ -27,6 +45,8 @@
     {TB.beepToggle}
   </label>
 </section>
+
+{#if form}<UebungForm exercise={form.exercise} preset={form.preset} onclose={() => (form = null)} />{/if}
 
 <style>
   .toggle { display: flex; gap: 10px; align-items: center; min-height: 44px; }

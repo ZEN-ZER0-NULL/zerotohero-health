@@ -64,6 +64,8 @@ Geprüft am 14.12.2026 an der Primärquelle [pacompendium.com](https://pacompend
 
 Folge: Der Startkatalog von Bewegung (Etappe 4) darf mit MET-Werten aus dem Compendium im Repo liegen, mit Code, unverändertem Wert und Quellenangabe.
 
+- Umgesetzt in `modules/bewegung/katalog.ts`: 47 Aktivitäten, 34 Übungen. Alle Codes und Werte am 14.12.2026 gegen die Wertetabelle geprüft: [`docs/nachweise/2026-12-14_compendium-2024-wertetabelle.pdf`](nachweise/2026-12-14_compendium-2024-wertetabelle.pdf) (Adult Compendium 2024, 28 Seiten). Die Beschreibungen sind eigene Worte. Die App zeigt die Quellenangabe unter dem Katalog.
+
 ## wger (Übungen)
 
 Geprüft am 14.12.2026 an der Primärquelle ([README des Projekts](https://github.com/wger-project/wger)).
