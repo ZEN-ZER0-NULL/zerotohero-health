@@ -138,7 +138,7 @@ Das Modul übernimmt fast alles rund ums Essen aus NutriFree. Neu in der ersten 
 | Funktion | Entscheidung |
 | --- | --- |
 | Fasten | bleibt im Modul, optional, standardmäßig aus. Wird als Werkzeug zum Durchhalten beschrieben, nicht als Beschleuniger |
-| Wasser | bleibt im Modul, standardmäßig an. Tagesziel nach EFSA statt 35 ml je kg; ein Training aus dem Bewegungsmodul hebt das Ziel etwas an |
+| Wasser | bleibt im Modul, standardmäßig an. Tagesziel nach EFSA statt 35 ml je kg; nach einem Training nur ein Hinweis, mehr zu trinken (Entscheidung 33) |
 | Plan-Check | bleibt im Modul. Schlägt alle 14 Tage ein neues Kalorienziel vor (höchstens ±200 kcal), der Nutzer bestätigt. Rechnet mit dem Trend über alle Wiegewerte, nicht mit einzelnen Werten |
 | Blutzucker | vorerst gestrichen, kein Modul geplant (Entscheidung 32) |
 
