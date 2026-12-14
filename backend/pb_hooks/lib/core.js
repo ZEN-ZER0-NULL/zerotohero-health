@@ -174,4 +174,49 @@ function exportUser(app, user) {
   return tables
 }
 
-module.exports = { userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, mirrorWeight, CORE_METRICS }
+// ---------------------------------------------------------------------------
+// Datensicherung
+// ---------------------------------------------------------------------------
+
+/** ZTH_BACKUP_S3_* in die Einstellungen übernehmen, wenn ein Bucket gesetzt ist. */
+function applyBackupEnv(app) {
+  const env = (k) => String($os.getenv("ZTH_BACKUP_S3_" + k) || "").trim()
+  const bucket = env("BUCKET")
+  if (!bucket) return
+  const settings = app.settings()
+  const s3 = settings.backups.s3
+  s3.enabled = true
+  s3.bucket = bucket
+  s3.region = env("REGION")
+  s3.endpoint = env("ENDPOINT")
+  s3.accessKey = env("ACCESS_KEY")
+  s3.secret = env("SECRET")
+  s3.forcePathStyle = env("FORCE_PATH_STYLE").toLowerCase() === "true"
+  app.save(settings)
+}
+
+/** Letztes Backup und Einstellungen, ohne Zugangsdaten. */
+function backupStatus(app) {
+  const settings = app.settings()
+  const fsys = app.newBackupsFilesystem()
+  let files = []
+  try {
+    files = fsys.list("")
+  } finally {
+    fsys.close()
+  }
+  let last = null
+  for (const f of files) {
+    const t = f.modTime.unixMilli()
+    if (!last || t > last.t) last = { t, name: f.key, size: f.size }
+  }
+  return {
+    cron: settings.backups.cron,
+    keep: settings.backups.cronMaxKeep,
+    s3: !!settings.backups.s3.enabled,
+    count: files.length,
+    last: last ? { name: last.name, time: new Date(last.t).toISOString(), size: last.size } : null,
+  }
+}
+
+module.exports = { applyBackupEnv, backupStatus, userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, mirrorWeight, CORE_METRICS }

@@ -507,3 +507,53 @@ test("Jede Tabelle mit Feld user hat dort cascadeDelete", async () => {
     assert.equal(f.cascadeDelete, true, `${c.name}.user braucht cascadeDelete`)
   }
 })
+
+test("Datensicherung: nächtlich 03:00 UTC, 7 bleiben; Stand nur für Admins", async () => {
+  const su = client(pb.url)
+  await su.superuser()
+  const settings = (await su.req("GET", "/api/settings")).json
+  assert.equal(settings.backups.cron, "0 3 * * *")
+  assert.equal(settings.backups.cronMaxKeep, 7)
+
+  const { c: admin, user: ua } = await userViaSuperuser(pb.url, "backup-admin@example.test")
+  const { c: user } = await userViaSuperuser(pb.url, "backup-user@example.test")
+  await su.req("PATCH", `/api/collections/users/records/${ua.id}`, { role: "admin" })
+  await admin.req("POST", "/api/collections/users/auth-refresh")
+  assert.equal((await user.req("GET", "/api/core/backups")).status, 403)
+  assert.equal((await client(pb.url).req("GET", "/api/core/backups")).status, 401)
+
+  assert.equal((await su.req("POST", "/api/backups", { name: "zth_test_backup.zip" })).status, 204)
+  const st = await admin.req("GET", "/api/core/backups")
+  assert.equal(st.status, 200)
+  assert.equal(st.json.cron, "0 3 * * *")
+  assert.equal(st.json.s3, false)
+  assert.ok(st.json.count >= 1)
+  assert.equal(st.json.last.name, "zth_test_backup.zip")
+  assert.ok(Math.abs(Date.parse(st.json.last.time) - Date.now()) < 60_000)
+  assert.equal((await su.req("DELETE", "/api/backups/zth_test_backup.zip")).status, 204)
+})
+
+test("Datensicherung: S3 über ZTH_BACKUP_S3_*; Zugangsdaten gehen nicht an die App", async () => {
+  const env = {
+    ZTH_BACKUP_S3_BUCKET: "zth-backups",
+    ZTH_BACKUP_S3_REGION: "eu-central-1",
+    ZTH_BACKUP_S3_ENDPOINT: "https://s3.example.test",
+    ZTH_BACKUP_S3_ACCESS_KEY: "AKIA-TEST",
+    ZTH_BACKUP_S3_SECRET: "geheim-123",
+    ZTH_BACKUP_S3_FORCE_PATH_STYLE: "true",
+  }
+  const inst = await startPocketBase({ env })
+  try {
+    const su = client(inst.url)
+    await su.superuser()
+    const s3 = (await su.req("GET", "/api/settings")).json.backups.s3
+    assert.equal(s3.enabled, true)
+    assert.equal(s3.bucket, "zth-backups")
+    assert.equal(s3.region, "eu-central-1")
+    assert.equal(s3.endpoint, "https://s3.example.test")
+    assert.equal(s3.accessKey, "AKIA-TEST")
+    assert.equal(s3.forcePathStyle, true)
+  } finally {
+    await inst.stop()
+  }
+})

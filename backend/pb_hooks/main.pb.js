@@ -170,3 +170,18 @@ routerAdd("GET", "/api/core/export", (e) => {
     tables,
   })
 }, $apis.requireAuth("users"))
+
+// ---------------------------------------------------------------------------
+// Datensicherung: optional Upload auf S3 über ZTH_BACKUP_S3_* (bei jedem Start übernommen).
+// Ohne ZTH_BACKUP_S3_BUCKET bleibt die Einstellung, wie sie ist (auch aus /_/).
+// ---------------------------------------------------------------------------
+onBootstrap((e) => {
+  e.next()
+  require(`${__hooks}/lib/core.js`).applyBackupEnv(e.app)
+})
+
+// Stand der Backups für Admins in der App: letztes Backup, Anzahl, Zeitplan, S3 an/aus
+routerAdd("GET", "/api/core/backups", (e) => {
+  if (e.auth.getString("role") !== "admin") throw new ForbiddenError("Nur für Admins.")
+  return e.json(200, require(`${__hooks}/lib/core.js`).backupStatus(e.app))
+}, $apis.requireAuth("users"))

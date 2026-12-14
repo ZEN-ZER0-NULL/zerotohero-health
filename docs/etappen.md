@@ -70,7 +70,7 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 - [x] Offline eingetragenes Gewicht erscheint sofort und wird nach dem Abgleich auf dem Server gespeichert (Browser-Test)
 
 ### Dashboard
-- [ ] Oben „Heute“, darunter „Fortschritt“ mit Gewichtsverlauf und Wochenschnitt, danach die Kacheln der Module (Reihenfolge nach Plan)
+- [x] Oben „Heute“, darunter „Fortschritt“ mit Gewichtsverlauf und Wochenschnitt, danach die Kacheln der Module (Reihenfolge nach Plan)
 - [x] Ohne Gewichtseinträge zeigt „Fortschritt“ einen Hinweis zum ersten Eintrag
 
 ### Export und Löschen
@@ -81,10 +81,10 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 - [x] Prüfung in den Backend-Tests: Jede Tabelle mit Feld `user` hat dort `cascadeDelete` (Test)
 
 ### Datensicherung
-- [ ] Nächtliche Backups der ganzen Instanz sind ab der ersten Migration an (PocketBase-Backups, Zeitplan `0 3 * * *`, die letzten 7 bleiben). Ob PocketBase den Zeitplan in UTC oder Ortszeit ausführt, wird geprüft und in der README genannt
-- [ ] Optional Upload auf S3, über Einstellungen in `.env` (`ZTH_BACKUP_S3_*`)
-- [ ] Admin-Bereich der App zeigt das letzte Backup und den Hinweis, dass mindestens eine Kopie außerhalb des Servers liegen muss
-- [ ] README beschreibt, wie man ein Backup wiederherstellt
+- [x] Nächtliche Backups der ganzen Instanz sind ab der ersten Migration an (PocketBase-Backups, Zeitplan `0 3 * * *`, die letzten 7 bleiben). Ob PocketBase den Zeitplan in UTC oder Ortszeit ausführt, wird geprüft und in der README genannt
+- [x] Optional Upload auf S3, über Einstellungen in `.env` (`ZTH_BACKUP_S3_*`)
+- [x] Admin-Bereich der App zeigt das letzte Backup und den Hinweis, dass mindestens eine Kopie außerhalb des Servers liegen muss
+- [x] README beschreibt, wie man ein Backup wiederherstellt
 
 ### Offline
 - [x] Warteschlange im Kern: Änderungen landen in IndexedDB und werden in der richtigen Reihenfolge abgeglichen; Status in der Kopfzeile („Synchron“, „n wartend“, „Offline“)

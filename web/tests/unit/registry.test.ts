@@ -6,6 +6,7 @@ import {
   availableModules,
   menuEntries,
   dashboardTiles,
+  tilesIn,
   metricCatalog,
   RegistryError,
   type ModuleDescription,
@@ -35,6 +36,17 @@ describe('Modul-Register mit Testmodul', () => {
   })
   it('erscheint auf dem Dashboard', () => {
     expect(dashboardTiles(mods)).toEqual([{ module: 'testmodul', accent: 'green', tile: { id: 'heute', title: 'Test heute', component: 'Kachel' } }])
+  })
+  it('Kacheln nach Bereich: „today“ oben, sonst nach „Fortschritt“ (Plan: Dashboard)', () => {
+    const tiles = dashboardTiles([
+      mod({ id: 'a', tiles: [{ id: 'budget', title: 'Budget', component: 'Kachel', area: 'today' }, { id: 'woche', title: 'Woche', component: 'Kachel' }] }),
+      mod({ id: 'b', tiles: [{ id: 'training', title: 'Training', component: 'Kachel', area: 'today' }] }),
+    ])
+    expect(tilesIn(tiles, 'today').map((t) => t.tile.id)).toEqual(['budget', 'training'])
+    expect(tilesIn(tiles, 'more').map((t) => t.tile.id)).toEqual(['woche'])
+    expect(problems(() => validateModules([{ folder: 'testmodul', description: mod({ tiles: [{ id: 'x', title: 'X', component: 'Kachel', area: 'oben' as 'today' }] }) }]))).toEqual([
+      'Modul „testmodul“: Kachel „x“ hat einen unbekannten Bereich „oben“.',
+    ])
   })
   it('abgeschaltet: weder im Menü noch auf dem Dashboard', () => {
     const off = availableModules(mods, new Set(['testmodul']))
