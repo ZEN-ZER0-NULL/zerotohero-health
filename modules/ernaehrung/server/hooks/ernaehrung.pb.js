@@ -64,3 +64,31 @@ routerAdd("GET", "/api/ernaehrung/barcode/{code}", (e) => {
   }
   return e.json(200, record)
 }, $apis.requireAuth("users"))
+
+// ---------------------------------------------------------------------------
+// Einträge: nur bei eingeschaltetem Modul. Jede Änderung aktualisiert die Kennzahl
+// ernaehrung.kcal des Tages (Summe aller Einträge; Regel 3). Nur bei API-Anfragen,
+// damit das Löschen eines Kontos (cascadeDelete) keine Kennzahlen neu anlegt.
+// ---------------------------------------------------------------------------
+onRecordCreateRequest((e) => {
+  const core = require(`${__hooks}/lib/core.js`)
+  if (!core.moduleEnabled(e.app, "ernaehrung")) throw new ForbiddenError("Das Modul Ernährung ist auf dieser Instanz abgeschaltet.")
+  e.next()
+  require(`${__hooks}/ernaehrung/metrics.js`).updateDay(e.app, e.record.getString("user"), e.record.getString("date"))
+}, "ernaehrung_entries")
+
+onRecordUpdateRequest((e) => {
+  const core = require(`${__hooks}/lib/core.js`)
+  if (!core.moduleEnabled(e.app, "ernaehrung")) throw new ForbiddenError("Das Modul Ernährung ist auf dieser Instanz abgeschaltet.")
+  const before = e.record.original().getString("date")
+  e.next()
+  const m = require(`${__hooks}/ernaehrung/metrics.js`)
+  const u = e.record.getString("user")
+  m.updateDay(e.app, u, e.record.getString("date"))
+  if (before !== e.record.getString("date")) m.updateDay(e.app, u, before)
+}, "ernaehrung_entries")
+
+onRecordDeleteRequest((e) => {
+  e.next()
+  require(`${__hooks}/ernaehrung/metrics.js`).updateDay(e.app, e.record.getString("user"), e.record.getString("date"))
+}, "ernaehrung_entries")

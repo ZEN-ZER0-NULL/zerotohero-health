@@ -74,15 +74,16 @@ function moduleEnabled(app, id) {
 }
 
 /**
- * Gewicht als Kennzahl core.gewicht_kg spiegeln (Entscheidung 12), damit Module neu rechnen
- * können, ohne die Tabelle des Kerns zu lesen. weight = null entfernt die Kennzahl des Tages.
+ * Kennzahl eines Tages setzen (Entscheidung 3). value = null entfernt sie.
+ * Für Hooks im Kern und in Modulen; die Prüfung in checkMetric gilt auch hier.
  */
-function mirrorWeight(app, userId, date, weight) {
+function setMetric(app, userId, date, key, sourceModule, unit, value) {
   let rec = null
   try {
-    rec = app.findFirstRecordByFilter("core_metrics", "user = {:u} && date = {:d} && key = 'core.gewicht_kg'", { u: userId, d: date })
+    rec = app.findFirstRecordByFilter("core_metrics", "user = {:u} && date = {:d} && key = {:k}", { u: userId, d: date, k: key })
   } catch (_) {}
-  if (weight === null) {
+  // value ist ein Pflichtfeld; 0 gilt in PocketBase als leer, deshalb wie „keine Kennzahl“
+  if (value === null || value === 0) {
     if (rec) app.delete(rec)
     return
   }
@@ -90,12 +91,20 @@ function mirrorWeight(app, userId, date, weight) {
     rec = new Record(app.findCollectionByNameOrId("core_metrics"))
     rec.set("user", userId)
     rec.set("date", date)
-    rec.set("key", "core.gewicht_kg")
-    rec.set("source_module", "core")
-    rec.set("unit", "kg")
+    rec.set("key", key)
+    rec.set("source_module", sourceModule)
+    rec.set("unit", unit)
   }
-  rec.set("value", weight)
+  rec.set("value", value)
   app.save(rec)
+}
+
+/**
+ * Gewicht als Kennzahl core.gewicht_kg spiegeln (Entscheidung 12), damit Module neu rechnen
+ * können, ohne die Tabelle des Kerns zu lesen. weight = null entfernt die Kennzahl des Tages.
+ */
+function mirrorWeight(app, userId, date, weight) {
+  setMetric(app, userId, date, "core.gewicht_kg", "core", "kg", weight)
 }
 
 // ---------------------------------------------------------------------------
@@ -219,4 +228,4 @@ function backupStatus(app) {
   }
 }
 
-module.exports = { applyBackupEnv, backupStatus, userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, mirrorWeight, CORE_METRICS }
+module.exports = { applyBackupEnv, backupStatus, userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, setMetric, mirrorWeight, CORE_METRICS }

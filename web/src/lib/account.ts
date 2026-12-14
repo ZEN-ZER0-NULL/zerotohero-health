@@ -1,5 +1,6 @@
 // Eigene Daten exportieren und Konto löschen (Entscheidung 16).
 import { pb } from './pb'
+import { clearUserStorage } from './userstorage'
 import { engine } from './sync.svelte'
 import { localDate } from './dates'
 
@@ -35,5 +36,6 @@ export function confirmMatches(input: string, email: string): boolean {
 export async function deleteAccount(id: string): Promise<void> {
   await pb.collection('users').delete(id)
   await engine.clear()
+  clearUserStorage()
   pb.authStore.clear()
 }
