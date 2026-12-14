@@ -7,7 +7,7 @@ const base: Profile = {
   id: 'u1',
   user: 'u1',
   birth_year: 1990,
-  sex: 'unspecified',
+  sex: 'female',
   height_cm: 175,
   activity: 2,
   goal: 'lose',
@@ -31,6 +31,7 @@ describe('Profil prüfen', () => {
     expect(Object.keys(checkProfile({ ...base, height_cm: 251 }, 2026))).toEqual(['height_cm'])
     expect(Object.keys(checkProfile({ ...base, activity: 6 }, 2026))).toEqual(['activity'])
     expect(Object.keys(checkProfile({ ...base, sex: '' }, 2026))).toEqual(['sex'])
+    expect(Object.keys(checkProfile({ ...base, sex: 'unspecified' as 'female' }, 2026))).toEqual(['sex'])
     expect(Object.keys(checkProfile({ ...base, goal: '' }, 2026))).toEqual(['goal'])
     expect(Object.keys(checkProfile({ ...base, target_weight_kg: 19 }, 2026))).toEqual(['target_weight_kg'])
   })
@@ -46,7 +47,7 @@ describe('Profil prüfen', () => {
   it('Formular hin und zurück, Prüfung nur für die Felder eines Schritts', () => {
     const d = draftFrom({ ...base, height_cm: 175.5 })
     expect(d.height_cm).toBe('175,5')
-    expect(readDraft(d, undefined, 2026)).toEqual({ value: { birth_year: 1990, sex: 'unspecified', height_cm: 175.5, activity: 2, goal: 'lose', target_weight_kg: 0 }, errors: {} })
+    expect(readDraft(d, undefined, 2026)).toEqual({ value: { birth_year: 1990, sex: 'female', height_cm: 175.5, activity: 2, goal: 'lose', target_weight_kg: 0 }, errors: {} })
     const empty = draftFrom(null)
     expect(Object.keys(readDraft(empty, ['birth_year', 'sex', 'height_cm'], 2026).errors)).toEqual(['birth_year', 'sex', 'height_cm'])
   })
@@ -56,7 +57,7 @@ describe('Lese-Funktion für Module (Entscheidung 12)', () => {
   it('liefert Grunddaten und nur die eigenen Sicherheitsantworten', () => {
     expect(profileFor(base, testmodul.id)).toEqual({
       birthYear: 1990,
-      sex: 'unspecified',
+      sex: 'female',
       heightCm: 175,
       activity: 2,
       goal: 'lose',

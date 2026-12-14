@@ -383,7 +383,7 @@ test("Profil: nur für die eigene Person, ID ist die Person, Grenzen geprüft", 
   const b = client(pb.url)
   const ub = (await b.signup("arne@example.test")).user
   const P = "/api/collections/core_profiles/records"
-  const good = { id: ua.id, user: ua.id, birth_year: 1990, sex: "unspecified", height_cm: 175, activity: 2, goal: "lose", target_weight_kg: 80, modules: ["testmodul"], safety: { "testmodul.frage": false }, onboarded: true, changed: 1 }
+  const good = { id: ua.id, user: ua.id, birth_year: 1990, sex: "male", height_cm: 175, activity: 2, goal: "lose", target_weight_kg: 80, modules: ["testmodul"], safety: { "testmodul.frage": false }, onboarded: true, changed: 1 }
 
   // ID muss die Person sein
   assert.equal((await a.req("POST", P, { ...good, id: "abcdefghijklmno" })).status, 400)
@@ -408,6 +408,7 @@ test("Profil: nur für die eigene Person, ID ist die Person, Grenzen geprüft", 
     { birth_year: new Date().getFullYear() - 15 },
     { birth_year: 1990.5 },
     { sex: "anders" },
+    { sex: "unspecified" },
     { height_cm: 99 },
     { height_cm: 251 },
     { activity: -1 },
