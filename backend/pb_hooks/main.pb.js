@@ -71,6 +71,16 @@ onRecordUpdateRequest((e) => {
   return e.next()
 }, "users")
 
+// Der letzte Admin kann sein Konto nicht löschen (erst einen anderen Admin ernennen)
+onRecordDeleteRequest((e) => {
+  if (e.record.getString("role") === "admin" && !e.hasSuperuserAuth()) {
+    if (require(`${__hooks}/lib/core.js`).adminCount(e.app) <= 1) {
+      throw new BadRequestError("Der letzte Admin kann sein Konto nicht löschen. Ernenne vorher einen anderen Admin.")
+    }
+  }
+  return e.next()
+}, "users")
+
 // Neue Konten bekommen die Rolle "user", wenn keine gesetzt ist.
 onRecordCreate((e) => {
   if (!e.record.getString("role")) e.record.set("role", "user")
@@ -143,3 +153,20 @@ onRecordUpdateRequest((e) => {
   require(`${__hooks}/lib/core.js`).checkProfile(e.record, false)
   return e.next()
 }, "core_profiles")
+
+// ---------------------------------------------------------------------------
+// Export: alle eigenen Daten als JSON (Entscheidung 16). Erfasst jede Tabelle mit
+// Feld `user` (Verknüpfung zu users), auch die der Module. Nur Zeilen mit der eigenen ID;
+// Katalog-Einträge (leeres `user`) und Daten anderer bleiben draußen. Keine Passwort-Hashes.
+// ---------------------------------------------------------------------------
+routerAdd("GET", "/api/core/export", (e) => {
+  const tables = require(`${__hooks}/lib/core.js`).exportUser(e.app, e.auth)
+  const me = e.auth
+  return e.json(200, {
+    format: "zerotohero-health-export",
+    version: 1,
+    exported: new Date().toISOString(),
+    account: { id: me.id, email: me.email(), name: me.getString("name"), role: me.getString("role"), created: me.getString("created") },
+    tables,
+  })
+}, $apis.requireAuth("users"))

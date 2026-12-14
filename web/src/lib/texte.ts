@@ -129,5 +129,15 @@ export const T = {
   profileSaved: 'Gespeichert.',
   setupAgain: 'Einrichtung erneut starten',
   myModules: 'Meine Module',
+  // Export und Löschen
+  myData: 'Deine Daten',
+  exportHint: 'Lade alle deine Einträge als JSON-Datei herunter: Profil, Gewicht und die Daten aller Module.',
+  exportButton: 'Alle Daten herunterladen',
+  deleteAccount: 'Konto löschen',
+  deleteHint: 'Löscht dein Konto und alle deine Daten auf dem Server und diesem Gerät. Das lässt sich nicht rückgängig machen. Lade vorher deine Daten herunter, wenn du sie behalten willst.',
+  deleteConfirm: 'Zum Bestätigen deine E-Mail eingeben',
+  deleteFinal: 'Konto endgültig löschen',
+  cancel: 'Abbrechen',
+  accountDeleted: 'Dein Konto und alle Daten sind gelöscht.',
   errSessionExpired: 'Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.',
 } as const

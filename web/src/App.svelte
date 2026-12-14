@@ -11,6 +11,7 @@
   import WeightCard from './components/WeightCard.svelte'
   import Onboarding from './components/Onboarding.svelte'
   import ProfileCard from './components/ProfileCard.svelte'
+  import AccountData from './components/AccountData.svelte'
   import { profile, loadProfile, afterSync as profileAfterSync } from './lib/profile.svelte'
   import { localDate, shortDate } from './lib/dates'
 
@@ -25,6 +26,10 @@
 
   // Profil laden, sobald jemand angemeldet ist (auch offline aus dem Gerät)
   const uid = $derived(auth.user?.id)
+  // abgemeldet oder Konto gelöscht: nächste Anmeldung beginnt auf der Startseite
+  $effect(() => {
+    if (!uid) tab = 'start'
+  })
   $effect(() => {
     if (uid) void loadProfile()
   })
@@ -127,6 +132,7 @@
         <button class="btn big secondary" onclick={async () => { if (await logout()) tab = 'start' }}>{T.logout}</button>
       </section>
       {#if profile.current}<ProfileCard />{/if}
+      <AccountData />
       {#if auth.user.role === 'admin'}
         <AdminModules />
         <AdminSignup />

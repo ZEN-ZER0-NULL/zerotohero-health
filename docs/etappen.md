@@ -74,11 +74,11 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 - [x] Ohne Gewichtseinträge zeigt „Fortschritt“ einen Hinweis zum ersten Eintrag
 
 ### Export und Löschen
-- [ ] Nutzer laden alle eigenen Daten als JSON herunter: Profil und alle Tabellen mit Feld `user`, auch die von Modulen (Test mit einer Modul-Tabelle, Entscheidung 16)
-- [ ] Gemeinsame Kataloge (Einträge mit leerem `user`, etwa Lebensmittel oder Übungen) landen nicht im Export; Export und Löschen fassen nur Zeilen mit der eigenen ID an (Test)
-- [ ] Der Export enthält keine Daten anderer Nutzer und keine Passwort-Hashes (Test)
-- [ ] Konto löschen mit Bestätigung entfernt alle Daten der Person in allen Tabellen, über `cascadeDelete` an der Verknüpfung zum Nutzer, nicht über eigene Schleifen. Test mit zwei Nutzern: Die Daten der anderen Person und Katalog-Einträge bleiben
-- [ ] Prüfung in den Backend-Tests: Jede Tabelle mit Feld `user` hat dort `cascadeDelete` (Test)
+- [x] Nutzer laden alle eigenen Daten als JSON herunter: Profil und alle Tabellen mit Feld `user`, auch die von Modulen (Test mit einer Modul-Tabelle, Entscheidung 16)
+- [x] Gemeinsame Kataloge (Einträge mit leerem `user`, etwa Lebensmittel oder Übungen) landen nicht im Export; Export und Löschen fassen nur Zeilen mit der eigenen ID an (Test)
+- [x] Der Export enthält keine Daten anderer Nutzer und keine Passwort-Hashes (Test)
+- [x] Konto löschen mit Bestätigung entfernt alle Daten der Person in allen Tabellen, über `cascadeDelete` an der Verknüpfung zum Nutzer, nicht über eigene Schleifen. Test mit zwei Nutzern: Die Daten der anderen Person und Katalog-Einträge bleiben
+- [x] Prüfung in den Backend-Tests: Jede Tabelle mit Feld `user` hat dort `cascadeDelete` (Test)
 
 ### Datensicherung
 - [ ] Nächtliche Backups der ganzen Instanz sind ab der ersten Migration an (PocketBase-Backups, Zeitplan `0 3 * * *`, die letzten 7 bleiben). Ob PocketBase den Zeitplan in UTC oder Ortszeit ausführt, wird geprüft und in der README genannt

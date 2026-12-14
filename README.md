@@ -36,7 +36,7 @@ docker compose exec zth pocketbase superuser upsert du@example.org EIN-LANGES-PA
 
 Danach unter `http://127.0.0.1:8090/_/` anmelden, in der Sammlung `users` ein Konto anlegen und `role` auf `admin` setzen. Alles Weitere geht in der App unter **Konto**: freie Registrierung an- und abschalten, Einladungslinks erstellen (7 Tage gültig, einmal nutzbar, widerrufbar) und Rollen vergeben. `ZTH_OPEN_SIGNUP` wirkt nur beim allerersten Start; danach zählt der Schalter in der App.
 
-**Daten:** Alles liegt in `./data`. Mindestens eine Kopie davon gehört außerhalb des Servers.
+**Daten:** Jede Person lädt unter **Konto > Deine Daten** alle eigenen Einträge als JSON herunter und kann ihr Konto samt aller Daten löschen. Auf dem Server liegt alles in `./data`. Mindestens eine Kopie davon gehört außerhalb des Servers.
 
 ## Entwicklung
 
