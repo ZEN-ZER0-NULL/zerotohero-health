@@ -450,6 +450,7 @@ test('Lebensmittel: Barcode über den eigenen Server, eigene Fassung, eigenes Le
   await scan.getByRole('button', { name: 'Suchen' }).click()
   const details = page.getByRole('dialog', { name: 'Haferdrink' })
   await expect(details).toContainText('Open Food Facts')
+  await expect(details.getByTestId('citation')).toContainText('ODbL')
   await expect(details.getByRole('button', { name: 'Eintragen' })).toBeVisible()
   await expect(details.getByLabel('Nutri-Score B')).toBeVisible()
   await expect(details.getByRole('row', { name: /Energie/ })).toContainText('46')
