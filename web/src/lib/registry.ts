@@ -78,6 +78,12 @@ export type StreakDef =
   | { label: string; key: string; period: 'day' }
   | { label: string; key: string; period: 'week'; goalKey: string; joker?: { short: number; every: number } }
 
+/**
+ * Zeile im Wochenbericht des Kerns, aus einer eigenen Kennzahl über die Tage Mo–So.
+ * agg "days": Tage mit Wert (mit goalKey: „x von Ziel“), "avg": Mittel der Tage mit Wert, "sum": Summe.
+ */
+export type ReportLine = { label: string; key: string; agg: 'days' | 'avg' | 'sum'; unit?: string; goalKey?: string }
+
 /** Beschreibungsdatei eines Moduls: modules/<id>/modul.ts, Standard-Export. */
 export type ModuleDescription = {
   id: string
@@ -93,6 +99,8 @@ export type ModuleDescription = {
   onboarding?: OnboardingStep[]
   /** Streak des Moduls, aus eigenen Kennzahlen */
   streak?: StreakDef
+  /** Zeilen im Wochenbericht, aus eigenen Kennzahlen */
+  report?: ReportLine[]
 }
 
 /** Kennzahlen, die der Kern selbst liefert (Entscheidung 12). Module dürfen sie lesen. */
@@ -178,6 +186,13 @@ export function validateModules(
         if (j && !(Number.isInteger(j.short) && j.short >= 1 && Number.isInteger(j.every) && j.every >= 1)) problems.push(`${at}: Joker der Streak ist ungültig.`)
       } else if (st.period !== 'day') problems.push(`${at}: Streak mit unbekanntem Zeitraum „${(st as { period: string }).period}“.`)
     }
+    for (const r of m.report ?? []) {
+      const own = (k: string) => (m.provides ?? []).some((p) => p.key === k)
+      if (!r.label?.trim()) problems.push(`${at}: Zeile im Wochenbericht ohne Bezeichnung.`)
+      if (!own(r.key)) problems.push(`${at}: Wochenbericht nutzt „${r.key}“, das das Modul nicht liefert.`)
+      if (r.goalKey && !own(r.goalKey)) problems.push(`${at}: Wochenbericht nutzt Ziel „${r.goalKey}“, das das Modul nicht liefert.`)
+      if (!['days', 'avg', 'sum'].includes(r.agg)) problems.push(`${at}: Wochenbericht mit unbekannter Rechnung „${r.agg}“.`)
+    }
     for (const k of m.provides ?? []) {
       if (!KEY_PATTERN.test(k.key)) problems.push(`${at}: Kennzahl „${k.key}“ ist ungültig (modul.kennzahl).`)
       else if (k.key.split('.')[0] !== m.id) problems.push(`${at}: Kennzahl „${k.key}“ muss mit „${m.id}.“ beginnen.`)
@@ -237,4 +252,14 @@ export function onboardingSteps(mods: ModuleDescription[]): { module: string; ac
 /** Streaks der Module, in Modul-Reihenfolge. */
 export function streakDefs(mods: ModuleDescription[]): { module: string; accent: Accent; streak: StreakDef }[] {
   return mods.flatMap((m) => (m.streak ? [{ module: m.id, accent: m.accent, streak: m.streak }] : []))
+}
+
+/** Zeilen des Wochenberichts der Module, in Modul-Reihenfolge. */
+export function reportLines(mods: ModuleDescription[]): { module: string; accent: Accent; line: ReportLine }[] {
+  return mods.flatMap((m) => (m.report ?? []).map((line) => ({ module: m.id, accent: m.accent, line })))
+}
+
+/** Bezeichnung und Einheit einer Kennzahl (Kern oder Modul), für Kalender und Bericht. */
+export function metricLabel(mods: ModuleDescription[], key: string): MetricDef | null {
+  return [...CORE_METRICS, ...mods.flatMap((m) => m.provides)].find((d) => d.key === key) ?? null
 }

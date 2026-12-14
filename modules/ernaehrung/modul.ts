@@ -24,6 +24,11 @@ export default {
   reads: ['core.gewicht_kg', 'bewegung.verbrauch_kcal'],
   // Tage in Folge mit getrackten Kalorien, egal ob über oder unter dem Budget; kein Puffer
   streak: { label: 'Kalorien getrackt', key: 'ernaehrung.kcal', period: 'day' },
+  report: [
+    { label: 'Getrackte Tage', key: 'ernaehrung.kcal', agg: 'days' },
+    { label: 'Gegessen im Schnitt der getrackten Tage', key: 'ernaehrung.kcal', agg: 'avg', unit: 'kcal' },
+    { label: 'Getrunken im Schnitt', key: 'ernaehrung.wasser_ml', agg: 'avg', unit: 'ml' },
+  ],
   onboarding: [
     {
       id: 'sicherheit',

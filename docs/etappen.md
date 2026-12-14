@@ -208,14 +208,14 @@ Alles in dieser Etappe gehört zum Kern. Der Kern liest dafür nur Kennzahlen (`
 - [ ] Während des Urlaubs keine Erinnerungen
 
 ### Kalender
-- [ ] Monatsansicht im Kern: je Tag Markierungen aus den Kennzahlen der genutzten Module (getrackt, Training, Gewicht) und Urlaubstage; Wochen beginnen am Montag
-- [ ] Antippen eines Tages zeigt die Kennzahlen dieses Tages; Module können auf ihre eigene Tagesansicht verlinken
-- [ ] Ohne Netz zeigt der Kalender den Stand auf dem Gerät
+- [x] Monatsansicht im Kern: je Tag Markierungen aus den Kennzahlen der genutzten Module (getrackt, Training, Gewicht) und Urlaubstage; Wochen beginnen am Montag
+- [x] Antippen eines Tages zeigt die Kennzahlen dieses Tages; Module können auf ihre eigene Tagesansicht verlinken
+- [x] Ohne Netz zeigt der Kalender den Stand auf dem Gerät
 
 ### Wochenbericht
-- [ ] Je Kalenderwoche (Mo–So): Wochenschnitt Gewicht und Veränderung zur Vorwoche, getrackte Tage, Wochenschnitt gegessen gegen Budget, Trainings gegen Wochenziel, Trainingsminuten. Alles aus Kennzahlen; Formeln mit Quelle in `docs/berechnungen.md` (Regel 9)
-- [ ] Beschreibend, nicht wertend: keine Noten, keine Empfehlungen (Regel 8)
-- [ ] Ab Montag ist der Bericht der Vorwoche unter „Heute“ einmal sichtbar und danach im Kalender abrufbar
+- [x] Je Kalenderwoche (Mo–So): Wochenschnitt Gewicht und Veränderung zur Vorwoche, getrackte Tage, Schnitt gegessen an getrackten Tagen (ohne Budget, Entscheidung 38), Trainings gegen Wochenziel, Trainingsminuten. Alles aus Kennzahlen; Formeln mit Quelle in `docs/berechnungen.md` (Regel 9)
+- [x] Beschreibend, nicht wertend: keine Noten, keine Empfehlungen (Regel 8)
+- [x] Ab Montag ist der Bericht der Vorwoche unter „Heute“ einmal sichtbar und danach im Kalender abrufbar
 
 ### Erinnerungen
 - [ ] Push auch bei geschlossener App über Web Push mit VAPID; Schlüssel erzeugt der Server beim ersten Start und speichert sie in der Instanz. Keine Drittanbieter außer dem Push-Dienst des Browsers (Regel 6; Eintrag in `docs/entscheidungen.md`, wie der Server ohne Zusatzdienst signiert)

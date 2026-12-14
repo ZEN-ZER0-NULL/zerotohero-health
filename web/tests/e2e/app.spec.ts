@@ -1099,3 +1099,70 @@ test('Streaks aus Kennzahlen, Urlaub pausiert sie', async ({ page }) => {
   await expect(card.getByTestId('streak-bewegung')).toHaveCount(0)
   await expect(card.getByTestId('streak-ernaehrung')).toBeVisible()
 })
+
+test('Wochenbericht unter Heute und Kalender mit Tagesdetails', async ({ page }) => {
+  await registerWithNutrition(page, { bewegung: true })
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const day = (offset: number) => {
+    const d = new Date()
+    d.setHours(12, 0, 0, 0)
+    d.setDate(d.getDate() + offset)
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  }
+  const short = (s: string) => {
+    const [y, m, d] = s.split('-').map(Number)
+    const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(y, m - 1, d, 12).getDay()]
+    return `${wd}, ${pad(d)}.${pad(m)}.`
+  }
+  const dow = (new Date().getDay() + 6) % 7
+  const mon = -dow - 7 // Montag der Vorwoche
+  const metric = (date: string, key: string, value: number, unit: string) =>
+    page.evaluate(
+      async ([date, key, value, unit]) => {
+        const a = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
+        const r = await fetch('/api/collections/core_metrics/records', {
+          method: 'POST',
+          headers: { Authorization: a.token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user: a.record.id, date, key, value, unit, source_module: String(key).split('.')[0] }),
+        })
+        if (!r.ok) throw new Error(await r.text())
+      },
+      [date, key, value, unit] as const,
+    )
+  await metric(day(mon - 7), 'core.gewicht_kg', 82, 'kg')
+  await metric(day(mon), 'core.gewicht_kg', 81, 'kg')
+  await metric(day(mon + 2), 'core.gewicht_kg', 80.6, 'kg')
+  await metric(day(mon), 'ernaehrung.kcal', 1800, 'kcal')
+  await metric(day(mon + 1), 'ernaehrung.kcal', 2200, 'kcal')
+  await metric(day(mon + 1), 'bewegung.minuten', 30, 'min')
+  await metric(day(mon + 3), 'bewegung.minuten', 45, 'min')
+  await metric(day(mon - 14), 'bewegung.wochenziel', 3, 'Trainings')
+
+  await page.reload()
+  const report = page.getByRole('region', { name: 'Wochenbericht' })
+  await expect(report.getByTestId('report-week')).toHaveText(`Woche ${short(day(mon))} bis ${short(day(mon + 6))}`)
+  await expect(report.getByTestId('report-weight')).toContainText('80,8 kg')
+  await expect(report.getByTestId('report-weight')).toContainText('-1,2 kg zur Vorwoche')
+  await expect(report).toContainText('Getrackte Tage')
+  await expect(report).toContainText('2.000 kcal')
+  await expect(report).toContainText('2 von 3')
+  await expect(report).toContainText('75 min')
+  await report.getByRole('button', { name: 'Gelesen' }).click()
+  await expect(report).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Wochenbericht' })).toHaveCount(0)
+
+  // Kalender: Markierungen, Tagesdetails, Bericht der Woche, Sprung ins Modul
+  await nav(page, 'Kalender').click()
+  if (day(mon + 1).slice(0, 7) !== day(0).slice(0, 7)) await page.getByRole('button', { name: 'Monat davor' }).click()
+  const cell = page.getByTestId(`day-${day(mon + 1)}`)
+  await expect(cell.locator('i')).toHaveCount(2)
+  await cell.click()
+  const details = page.getByTestId('calendar-day')
+  await expect(details).toContainText('Gegessen')
+  await expect(details).toContainText('2.200 kcal')
+  await expect(details).toContainText('Trainingszeit')
+  await expect(page.getByRole('region', { name: 'Wochenbericht' })).toContainText('2 von 3')
+  await details.getByRole('button', { name: 'Ernährung an diesem Tag öffnen' }).click()
+  await expect(page.getByRole('heading', { name: short(day(mon + 1)) })).toBeVisible()
+})

@@ -24,6 +24,10 @@ export default {
   reads: ['core.gewicht_kg'],
   // Wochen in Folge mit erreichtem Wochenziel, ein Training zu wenig zählt einmal in vier Wochen (Entscheidung 37)
   streak: { label: 'Wochenziel erreicht', key: 'bewegung.minuten', period: 'week', goalKey: 'bewegung.wochenziel', joker: { short: 1, every: 4 } },
+  report: [
+    { label: 'Trainings', key: 'bewegung.minuten', agg: 'days', goalKey: 'bewegung.wochenziel' },
+    { label: 'Trainingszeit', key: 'bewegung.minuten', agg: 'sum', unit: 'min' },
+  ],
   onboarding: [
     {
       id: 'sicherheit',

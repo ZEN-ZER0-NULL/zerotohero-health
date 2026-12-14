@@ -12,6 +12,9 @@
   import WeightCard from './components/WeightCard.svelte'
   import StreakCard from './components/StreakCard.svelte'
   import VacationCard from './components/VacationCard.svelte'
+  import ReportCard from './components/ReportCard.svelte'
+  import Calendar from './components/Calendar.svelte'
+  import { nav } from './lib/nav.svelte'
   import Onboarding from './components/Onboarding.svelte'
   import ProfileCard from './components/ProfileCard.svelte'
   import AccountData from './components/AccountData.svelte'
@@ -52,10 +55,20 @@
     window.scrollTo(0, 0)
   }
 
+  // Kalender und andere Teile des Kerns können eine Seite anfordern
+  $effect(() => {
+    if (nav.request) {
+      go(nav.request)
+      nav.request = ''
+    }
+  })
+
   const HOME = 'M3 11l9-8 9 8M5 10v10h14V10'
+  const CALENDAR = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'
   const PERSON = 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z'
   const tabs = $derived([
     { id: 'start', label: T.navStart, icon: HOME, accent: 'mauve' },
+    { id: 'calendar', label: T.navCalendar, icon: CALENDAR, accent: 'mauve' },
     ...view.menu.map((m) => ({ id: 'mod:' + m.module, label: m.label, icon: m.icon, accent: m.accent as string })),
     { id: 'account', label: T.navAccount, icon: PERSON, accent: 'mauve' },
   ])
@@ -125,6 +138,7 @@
         {@render tile(t)}
       {/each}
       <StreakCard />
+      <ReportCard />
       <WeightCard />
       {#if view.tiles.length === 0}
         <section class="card" aria-label="Dashboard" data-testid="dashboard-empty">
@@ -136,6 +150,8 @@
           {@render tile(t)}
         {/each}
       {/if}
+    {:else if tab === 'calendar'}
+      <Calendar />
     {:else if tab === 'account'}
       <h1>{T.account}</h1>
       <section class="card stack" aria-label={T.account}>

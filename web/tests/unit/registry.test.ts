@@ -88,6 +88,13 @@ describe('Prüfung der Beschreibung', () => {
     expect(ok({ label: 'x', key: own, period: 'week', goalKey: own, joker: { short: 0, every: 4 } }).join('\n')).toMatch(/Joker/)
     expect(ok({ label: '', key: own, period: 'month' } as never).join('\n')).toMatch(/Bezeichnung[\s\S]*Zeitraum/)
   })
+  it('Wochenbericht: nur eigene Kennzahlen, bekannte Rechnung', () => {
+    const own = mod().provides[0].key
+    const p = (report: ModuleDescription['report']) => problems(() => validateModules([{ folder: 'testmodul', description: mod({ report }) }])).join('\n')
+    expect(p([{ label: 'Tage', key: own, agg: 'days', goalKey: own }, { label: 'Schnitt', key: own, agg: 'avg', unit: 'x' }])).toBe('')
+    expect(p([{ label: 'x', key: 'ernaehrung.kcal', agg: 'sum' }])).toMatch(/nicht liefert/)
+    expect(p([{ label: 'x', key: own, agg: 'max' } as never])).toMatch(/unbekannter Rechnung/)
+  })
   it('gelesene Kennzahl, die kein Modul liefert', () => {
     // Kennzahlen des Kerns darf jedes Modul lesen
     expect(problems(() => validateModules([{ folder: 'testmodul', description: mod({ reads: ['core.gewicht_kg'] }) }]))).toEqual([])
