@@ -28,13 +28,13 @@ docker compose up -d --build
 
 Die App läuft dann auf `http://127.0.0.1:8090`, nur lokal erreichbar. Von anderen Geräten aus empfiehlt sich Tailscale (HTTPS über die Tailscale-Zertifikate), sonst ein Reverse Proxy mit HTTPS.
 
-**Erstes Konto:** Die freie Registrierung ist standardmäßig aus (`ZTH_OPEN_SIGNUP=false`). Lege zuerst ein Betreiber-Konto an und darin dein App-Konto:
+**Erstes Konto:** Die freie Registrierung ist beim ersten Start standardmäßig aus (`ZTH_OPEN_SIGNUP=false`). Lege zuerst ein Betreiber-Konto an und darin dein App-Konto:
 
 ```sh
 docker compose exec zth pocketbase superuser upsert du@example.org EIN-LANGES-PASSWORT --dir=/pb/pb_data
 ```
 
-Danach unter `http://127.0.0.1:8090/_/` anmelden, in der Sammlung `users` ein Konto anlegen und bei Bedarf `role` auf `admin` setzen.
+Danach unter `http://127.0.0.1:8090/_/` anmelden, in der Sammlung `users` ein Konto anlegen und `role` auf `admin` setzen. Alles Weitere geht in der App unter **Konto**: freie Registrierung an- und abschalten, Einladungslinks erstellen (7 Tage gültig, einmal nutzbar, widerrufbar) und Rollen vergeben. `ZTH_OPEN_SIGNUP` wirkt nur beim allerersten Start; danach zählt der Schalter in der App.
 
 **Daten:** Alles liegt in `./data`. Mindestens eine Kopie davon gehört außerhalb des Servers.
 

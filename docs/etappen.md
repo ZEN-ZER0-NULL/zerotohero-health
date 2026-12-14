@@ -46,11 +46,11 @@ Etappe 2 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist. Ergebn
 Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 
 ### Konten und Einladungen
-- [ ] Admin schaltet in der App zwischen freier Registrierung und nur auf Einladung um; der Server hält sich daran (Test)
-- [ ] `ZTH_OPEN_SIGNUP` gilt nur beim allerersten Start einer Instanz. Danach zählt allein der Schalter in der App; eine spätere Änderung der Umgebungsvariable ändert nichts (Test, Entscheidung 11)
-- [ ] Admin erstellt Einladungslinks: einmalig nutzbar, mit Ablaufdatum (Standard 7 Tage), widerrufbar
-- [ ] Mit gültiger Einladung ist die Registrierung auch bei geschlossener Anmeldung möglich; abgelaufene, benutzte oder widerrufene Einladungen werden abgelehnt (Test)
-- [ ] Admin sieht die Konten der Instanz und ändert Rollen in der App. Der letzte Admin kann sich die Rolle nicht selbst nehmen (Test)
+- [x] Admin schaltet in der App zwischen freier Registrierung und nur auf Einladung um; der Server hält sich daran (Test)
+- [x] `ZTH_OPEN_SIGNUP` gilt nur beim allerersten Start einer Instanz. Danach zählt allein der Schalter in der App; eine spätere Änderung der Umgebungsvariable ändert nichts (Test, Entscheidung 11)
+- [x] Admin erstellt Einladungslinks: einmalig nutzbar, mit Ablaufdatum (Standard 7 Tage), widerrufbar
+- [x] Mit gültiger Einladung ist die Registrierung auch bei geschlossener Anmeldung möglich; abgelaufene, benutzte oder widerrufene Einladungen werden abgelehnt (Test)
+- [x] Admin sieht die Konten der Instanz und ändert Rollen in der App. Der letzte Admin kann sich die Rolle nicht selbst nehmen (Test)
 
 ### Einrichtung und Profil
 - [ ] Nach der ersten Anmeldung führt die Einrichtung durch: Geburtsjahr (Entscheidung 13), „Geschlecht für die Berechnung“ (weiblich, männlich, keine Angabe) mit kurzer Erklärung, dass die Formeln nach Körperbau unterscheiden und nicht nach Identität (Entscheidung 14), Größe, aktuelles Gewicht, Aktivitätsniveau in Beruf und Alltag (ohne Training), Ziel (abnehmen, halten, zunehmen; Zielgewicht optional)

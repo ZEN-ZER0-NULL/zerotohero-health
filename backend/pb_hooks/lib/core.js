@@ -5,9 +5,36 @@
 /** Kennzahlen, die der Kern selbst liefert (Entscheidung 12). */
 const CORE_METRICS = ["core.gewicht_kg"]
 
-/** Freie Registrierung erlaubt? Standard: nein (siehe .env.example). */
-function openSignup() {
-  return String($os.getenv("ZTH_OPEN_SIGNUP") || "false").toLowerCase() === "true"
+/**
+ * Freie Registrierung erlaubt? Allein der Schalter in der App zählt (Entscheidung 11).
+ * ZTH_OPEN_SIGNUP setzt nur beim allerersten Start den Anfangswert (Migration).
+ */
+function openSignup(app) {
+  try {
+    return app.findFirstRecordByFilter("core_settings", "key = 'open_signup'").getString("value") === "true"
+  } catch (_) {
+    return false
+  }
+}
+
+const INVITE_DAYS = 7
+
+/** Gültige Einladung zum Code finden, sonst null. */
+function findInvite(app, code) {
+  if (!code || typeof code !== "string") return null
+  try {
+    const inv = app.findFirstRecordByFilter("core_invites", "code = {:c}", { c: code })
+    if (inv.getBool("revoked") || inv.getString("used_by")) return null
+    if (inv.getDateTime("expires").time().unix() < new Date().getTime() / 1000) return null
+    return inv
+  } catch (_) {
+    return null
+  }
+}
+
+/** Anzahl der Konten mit Rolle admin. */
+function adminCount(app) {
+  return app.countRecords("users", $dbx.hashExp({ role: "admin" }))
 }
 
 /**
@@ -71,4 +98,4 @@ function mirrorWeight(app, userId, date, weight) {
   app.save(rec)
 }
 
-module.exports = { openSignup, checkMetric, moduleEnabled, mirrorWeight, CORE_METRICS }
+module.exports = { openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, mirrorWeight, CORE_METRICS }

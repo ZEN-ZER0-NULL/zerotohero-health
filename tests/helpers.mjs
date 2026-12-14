@@ -15,19 +15,24 @@ export const TEST_CATALOG = {
   ernaehrung: ["ernaehrung.kcal"],
 }
 
-export async function startPocketBase({ env = {}, port, catalog = TEST_CATALOG } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "zth-pb-"))
+/**
+ * dir: vorhandenes Verzeichnis einer früheren Instanz weiterverwenden (Neustart).
+ * env gilt auch für die Migrationen, wie beim ersten Start im Container.
+ */
+export async function startPocketBase({ env = {}, port, catalog = TEST_CATALOG, dir } = {}) {
+  dir = dir || mkdtempSync(join(tmpdir(), "zth-pb-"))
+  const runEnv = { ...process.env, ...env }
   // Hooks kopieren und den Kennzahlen-Katalog durch den der Tests ersetzen
   const hooks = join(dir, "hooks")
   cpSync(join(root, "backend/pb_hooks"), hooks, { recursive: true })
   writeFileSync(join(hooks, "lib/registry.js"), `module.exports = { metrics: ${JSON.stringify(catalog)} }\n`)
   const args = ["--dir", join(dir, "data"), "--migrationsDir", join(root, "backend/pb_migrations"), "--hooksDir", hooks]
-  execFileSync(PB_BIN, ["migrate", "up", ...args], { stdio: "ignore" })
-  execFileSync(PB_BIN, ["superuser", "upsert", SUPERUSER.email, SUPERUSER.password, ...args], { stdio: "ignore" })
+  execFileSync(PB_BIN, ["migrate", "up", ...args], { stdio: "ignore", env: runEnv })
+  execFileSync(PB_BIN, ["superuser", "upsert", SUPERUSER.email, SUPERUSER.password, ...args], { stdio: "ignore", env: runEnv })
   port = port || 18000 + Math.floor(Math.random() * 2000)
   const url = `http://127.0.0.1:${port}`
   const proc = spawn(PB_BIN, ["serve", "--http", `127.0.0.1:${port}`, ...args], {
-    env: { ...process.env, ...env },
+    env: runEnv,
     stdio: ["ignore", "pipe", "pipe"],
   })
   let log = ""
@@ -43,11 +48,13 @@ export async function startPocketBase({ env = {}, port, catalog = TEST_CATALOG }
   }
   return {
     url,
+    dir,
     log: () => log,
-    async stop() {
+    /** keep: Daten behalten, um die Instanz neu zu starten */
+    async stop({ keep = false } = {}) {
       proc.kill()
       await new Promise((r) => proc.once("exit", r))
-      rmSync(dir, { recursive: true, force: true })
+      if (!keep) rmSync(dir, { recursive: true, force: true })
     },
   }
 }

@@ -175,3 +175,66 @@ test('Gewicht offline eintragen, später abgleichen; Abmelden warnt bei wartende
   )
   expect(left).toBe(0)
 })
+
+test('Admin schließt die Registrierung, lädt ein, vergibt Rollen', async ({ page, request, browser }) => {
+  const email = await register(page)
+  const su = await (await request.post('/api/collections/_superusers/auth-with-password', {
+    data: { identity: 'admin@example.test', password: 'admin-passwort-123' },
+  })).json()
+  const headers = { Authorization: su.token }
+  const users = await (await request.get(`/api/collections/users/records?filter=${encodeURIComponent(`email="${email}"`)}`, { headers })).json()
+  await request.patch(`/api/collections/users/records/${users.items[0].id}`, { headers, data: { role: 'admin' } })
+  await nav(page, 'Konto').click()
+  await page.getByRole('button', { name: 'Abmelden' }).click()
+  await page.getByLabel('E-Mail').fill(email)
+  await page.getByLabel('Passwort').fill(password)
+  await page.getByRole('button', { name: 'Anmelden' }).click()
+  await nav(page, 'Konto').click()
+
+  const signup = page.getByRole('region', { name: 'Registrierung' })
+  try {
+    await signup.getByRole('button', { name: 'Freie Registrierung: an' }).click()
+    await expect(signup.getByRole('button', { name: 'Freie Registrierung: aus' })).toBeVisible()
+
+    await signup.getByLabel('Notiz (z. B. für wen)').fill('Für Ben')
+    await signup.getByRole('button', { name: 'Einladung erstellen' }).click()
+    const link = await signup.getByRole('textbox', { name: 'Link kopieren' }).inputValue()
+    expect(link).toMatch(/#einladung=[A-Za-z0-9]{32}$/)
+
+    // ohne Einladung: kein Registrieren-Knopf
+    const other = await browser.newContext()
+    const guest = await other.newPage()
+    await guest.goto('/')
+    await expect(guest.getByTestId('invite-only')).toBeVisible()
+    await expect(guest.getByRole('button', { name: 'Noch kein Konto? Registrieren' })).toHaveCount(0)
+
+    // mit Einladung
+    const ben = `ben-${Date.now()}@example.test`
+    await guest.goto(link)
+    await expect(guest.getByTestId('invited')).toBeVisible()
+    await guest.getByLabel('E-Mail').fill(ben)
+    await guest.getByLabel(/Passwort/).fill(password)
+    await guest.getByRole('button', { name: 'Registrieren' }).click()
+    await expect(guest.getByTestId('dashboard-empty')).toBeVisible({ timeout: 10_000 })
+    expect(new URL(guest.url()).hash).toBe('')
+
+    // derselbe Link ein zweites Mal
+    const third = await (await browser.newContext()).newPage()
+    await third.goto(link)
+    await expect(third.getByRole('alert')).toHaveText('Diese Einladung ist ungültig, abgelaufen oder schon benutzt. Frag nach einer neuen.')
+    await other.close()
+    await third.context().close()
+
+    // Admin sieht: benutzt, neues Konto, Rolle vergeben
+    await page.reload()
+    await nav(page, 'Konto').click()
+    await expect(page.getByTestId('invites')).toContainText('benutzt')
+    const accounts = page.getByRole('region', { name: 'Konten' })
+    await accounts.getByRole('button', { name: `Rolle von ${ben}: Nutzer` }).click()
+    await expect(accounts.getByRole('button', { name: `Rolle von ${ben}: Admin` })).toBeVisible()
+  } finally {
+    // andere Tests registrieren frei
+    const s = await (await request.get('/api/collections/core_settings/records', { headers })).json()
+    await request.patch(`/api/collections/core_settings/records/${s.items[0].id}`, { headers, data: { value: true } })
+  }
+})
