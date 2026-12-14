@@ -11,6 +11,8 @@ import {
   mayReadMetric,
   RegistryError,
   type ModuleDescription,
+  reminderDefs,
+  reminderCatalog,
 } from '../../src/lib/registry'
 import { loadModules, renderCatalog } from '../../scripts/modules'
 import testmodul from '../fixtures/modules/testmodul/modul'
@@ -87,6 +89,30 @@ describe('Prüfung der Beschreibung', () => {
     expect(ok({ label: 'x', key: own, period: 'week', goalKey: 'x.y' }).join('\n')).toMatch(/Wochenziel/)
     expect(ok({ label: 'x', key: own, period: 'week', goalKey: own, joker: { short: 0, every: 4 } }).join('\n')).toMatch(/Joker/)
     expect(ok({ label: '', key: own, period: 'month' } as never).join('\n')).toMatch(/Bezeichnung[\s\S]*Zeitraum/)
+  })
+  it('Wochenbericht: nur eigene Kennzahlen, bekannte Rechnung', () => {
+    const own = mod().provides[0].key
+    const p = (report: ModuleDescription['report']) => problems(() => validateModules([{ folder: 'testmodul', description: mod({ report }) }])).join('\n')
+    expect(p([{ label: 'Tage', key: own, agg: 'days', goalKey: own }, { label: 'Schnitt', key: own, agg: 'avg', unit: 'x' }])).toBe('')
+    expect(p([{ label: 'x', key: 'ernaehrung.kcal', agg: 'sum' }])).toMatch(/nicht liefert/)
+    expect(p([{ label: 'x', key: own, agg: 'max' } as never])).toMatch(/unbekannter Rechnung/)
+  })
+  it('Erinnerungen: eigene Kennzahl, Uhrzeit HH:MM, Titel und Text, Schlüssel modul.id', () => {
+    const own = mod().provides[0].key
+    const r = (over = {}) => ({ id: 'abend', title: 'Abend', text: 'Noch nichts eingetragen.', time: '19:00', unless: own, ...over })
+    const p = (reminders: ModuleDescription['reminders']) => problems(() => validateModules([{ folder: 'testmodul', description: mod({ reminders }) }])).join('\n')
+    expect(p([r()])).toBe('')
+    expect(p([r({ unless: 'ernaehrung.kcal' })])).toMatch(/nicht liefert/)
+    expect(p([r({ time: '7:00' })])).toMatch(/HH:MM/)
+    expect(p([r({ time: '24:00' })])).toMatch(/HH:MM/)
+    expect(p([r({ text: '' })])).toMatch(/Titel und Text/)
+    expect(p([r({ text: 'x'.repeat(161) })])).toMatch(/höchstens 160/)
+    expect(p([r(), r()])).toMatch(/doppelt/)
+    expect(p([r({ id: 'Abend!' })])).toMatch(/ungültig/)
+    const mods = validateModules([{ folder: 'testmodul', description: mod({ reminders: [r()] }) }])
+    expect(reminderDefs(mods).map((d) => d.key)).toEqual(['testmodul.abend'])
+    expect(reminderCatalog(mods)).toEqual({ 'testmodul.abend': { module: 'testmodul', title: 'Abend', text: 'Noch nichts eingetragen.', time: '19:00', unless: own } })
+    expect(renderCatalog(mods)).toContain('"testmodul.abend"')
   })
   it('gelesene Kennzahl, die kein Modul liefert', () => {
     // Kennzahlen des Kerns darf jedes Modul lesen

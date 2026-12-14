@@ -198,3 +198,61 @@ onRecordUpdateRequest((e) => {
   require(`${__hooks}/lib/core.js`).checkVacation(e.record)
   e.next()
 }, "core_vacations")
+
+// ---------------------------------------------------------------------------
+// Erinnerungen per Web Push (Entscheidung 39)
+// ---------------------------------------------------------------------------
+// Abo eines Geräts: nur bekannte Push-Dienste. Meldet sich auf dem Gerät eine andere Person an,
+// geht das Abo (gleiche Adresse) auf sie über.
+onRecordCreateRequest((e) => {
+  const push = require(`${__hooks}/lib/push.js`)
+  push.checkSubscription(e.record)
+  const endpoint = e.record.getString("endpoint")
+  for (const old of e.app.findRecordsByFilter("core_push", "endpoint = {:e}", "", 0, 0, { e: endpoint })) e.app.delete(old)
+  e.next()
+}, "core_push")
+
+onRecordCreateRequest((e) => {
+  require(`${__hooks}/lib/push.js`).checkReminders(e.record, true)
+  e.next()
+}, "core_reminders")
+
+onRecordUpdateRequest((e) => {
+  require(`${__hooks}/lib/push.js`).checkReminders(e.record, false)
+  e.next()
+}, "core_reminders")
+
+// Öffentlicher VAPID-Schlüssel für pushManager.subscribe
+routerAdd("GET", "/api/core/push/key", (e) => {
+  return e.json(200, { key: require(`${__hooks}/lib/push.js`).vapidKeys(e.app).pub })
+}, $apis.requireAuth("users"))
+
+// Der Service Worker holt die Texte mit der Adresse seines Abos ab (Push kommt ohne Inhalt).
+routerAdd("POST", "/api/core/push/inbox", (e) => {
+  const body = e.requestInfo().body
+  return e.json(200, { messages: require(`${__hooks}/lib/push.js`).takeInbox(e.app, body["endpoint"]) })
+})
+
+// Durchlauf von Hand mit vorgegebener Zeit, nur für den Betreiber (Tests mit künstlicher Uhr)
+routerAdd("POST", "/api/core/push/run", (e) => {
+  const now = e.requestInfo().body["now"]
+  return e.json(200, require(`${__hooks}/lib/push.js`).run(e.app, typeof now === "string" && now ? now : null))
+}, $apis.requireSuperuserAuth())
+
+// Jede Minute: fällige Erinnerungen verschicken. Tests mit künstlicher Uhr schalten das ab
+// (ZTH_PUSH_CRON=off), damit die echte Uhr nicht dazwischenfunkt.
+if (String($os.getenv("ZTH_PUSH_CRON") || "").toLowerCase() !== "off") {
+  cronAdd("zth_push", "* * * * *", () => {
+    require(`${__hooks}/lib/push.js`).run($app, null)
+  })
+}
+
+// Schlüssel gleich beim Start erzeugen, nicht erst beim ersten Abo
+onBootstrap((e) => {
+  e.next()
+  try {
+    require(`${__hooks}/lib/push.js`).vapidKeys(e.app)
+  } catch (err) {
+    e.app.logger().error("VAPID-Schlüssel fehlen", "error", String(err))
+  }
+})

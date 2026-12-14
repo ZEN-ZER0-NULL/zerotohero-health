@@ -31,6 +31,10 @@ export default {
   // optional: Streak aus eigenen Kennzahlen; ein Tag zählt, wenn es für `key` einen Wert gibt.
   // period 'day': Tage in Folge. period 'week': Wochen in Folge mit Ziel aus goalKey, optional Joker.
   streak: { label: 'Wochenziel erreicht', key: 'bewegung.minuten', period: 'week', goalKey: 'bewegung.wochenziel', joker: { short: 1, every: 4 } },
+  // optional: Zeilen im Wochenbericht des Kerns; agg 'days' | 'avg' | 'sum', optional mit Ziel
+  report: [{ label: 'Trainings', key: 'bewegung.minuten', agg: 'days', goalKey: 'bewegung.wochenziel' }],
+  // optional: Erinnerungen per Push; kommt um `time` (Ortszeit), wenn `unless` am Tag noch fehlt. Standardmäßig aus
+  reminders: [{ id: 'training', title: 'Training', text: 'Heute ist noch kein Training eingetragen.', time: '18:00', unless: 'bewegung.minuten' }],
   // optional: eigene Schritte in der Einrichtung, nach denen des Kerns
   onboarding: [
     {
@@ -49,11 +53,13 @@ Regeln, die beim Bauen geprüft werden (`npm run modules` im Ordner `web`):
 - Gelieferte Kennzahlen beginnen mit `<id>.` und sind einmalig.
 - Gelesene Kennzahlen muss ein anderes Modul oder der Kern liefern (`core.gewicht_kg`).
 - Eine Streak zählt nur eigene Kennzahlen (`key`, bei Wochen auch `goalKey`); der Joker hat ganze Zahlen ab 1. Gerechnet wird im Kern (`web/src/lib/streaks.ts`), Urlaubstage sind neutral.
+- Zeilen im Wochenbericht nutzen nur eigene Kennzahlen. Der Kalender öffnet die Seite eines Moduls an einem Tag; die Seite holt ihn mit `takeFocusDate()` aus `web/src/lib/nav.svelte.ts` ab.
+- Erinnerungen prüfen nur eigene Kennzahlen (`unless`), haben eine Uhrzeit `HH:MM`, Titel (höchstens 60 Zeichen) und Text (höchstens 160). Ihr Schlüssel ist `<id>.<erinnerung>`. Verschickt wird im Kern (`backend/pb_hooks/lib/push.js`): nicht im Urlaub, nicht bei abgewähltem Modul, höchstens einmal pro Tag.
 - Seiten und Kacheln verweisen auf vorhandene `.svelte`-Dateien im Modulordner.
 - Einrichtungsschritte und Sicherheitsfragen haben gültige, einmalige IDs; jede Frage hat einen Hinweis, der bei „Ja“ erscheint.
 - Ein Einrichtungsschritt kann eine eigene Komponente zeigen (`component`). Sie bekommt die Props `onvalidate` und `goal` (Ziel aus dem vorigen Schritt) und meldet mit `onvalidate` eine Funktion an, die vor „Weiter“ prüft, die Angaben des Moduls über die Warteschlange speichert und `true` zurückgibt, wenn es weitergehen darf (Typ `OnboardingStepProps`).
 
-`npm run modules` schreibt danach `backend/pb_hooks/lib/registry.js`. Der Server lehnt Kennzahlen ab, die dort nicht stehen. Die Datei wird mit eingecheckt; die CI prüft, ob sie aktuell ist.
+`npm run modules` schreibt danach `backend/pb_hooks/lib/registry.js`. Der Server lehnt Kennzahlen ab, die dort nicht stehen, und verschickt nur Erinnerungen, die dort stehen. Die Datei wird mit eingecheckt; die CI prüft, ob sie aktuell ist.
 
 Die Beschreibung wird beim Bauen unter Node ohne Übersetzung geladen. Sie darf deshalb nur Typen importieren (`import type`) und keine Svelte-Komponenten.
 

@@ -1,5 +1,6 @@
 // Anmeldung und Sitzung. Offline zuerst (Regel 5): Ein gespeichertes Login gilt auch ohne Netz;
 // abgeglichen wird, sobald der Server erreichbar ist.
+import { removeDevicePush } from './push.svelte'
 import { pb } from './pb'
 import { clearUserStorage } from './userstorage'
 import { isOffline } from './errors'
@@ -65,6 +66,8 @@ export async function register(email: string, password: string, invite = ''): Pr
  */
 export async function logout(confirmLoss: (pending: number) => boolean = (n) => window.confirm(T.confirmLogoutPending(n))): Promise<boolean> {
   if (syncState.pending > 0 && !confirmLoss(syncState.pending)) return false
+  // Erinnerungen gehören zur Person, nicht zum Gerät
+  await removeDevicePush()
   await engine.clear()
   clearUserStorage()
   pb.authStore.clear()

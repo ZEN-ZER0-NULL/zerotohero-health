@@ -109,6 +109,14 @@ Danach unter `http://127.0.0.1:8090/_/` anmelden, in der Sammlung `users` ein Ko
 
 **Daten:** Jede Person lädt unter **Konto > Deine Daten** alle eigenen Einträge als JSON herunter und kann ihr Konto samt aller Daten löschen. Auf dem Server liegt alles in `./data`.
 
+## Erinnerungen
+
+Jede Person schaltet unter **Konto > Erinnerungen** ein, woran die App sie erinnern soll, und erlaubt Mitteilungen auf ihrem Gerät. Eine Erinnerung kommt nur, wenn an dem Tag noch nichts eingetragen ist, höchstens einmal am Tag und nicht im Urlaub.
+
+- Der Server signiert die Push-Nachrichten selbst und schickt sie ohne Inhalt an den Push-Dienst des Browsers. Den Text holt das Gerät danach vom eigenen Server.
+- Push braucht HTTPS (Tailscale oder Reverse Proxy). Auf dem iPhone kommen Erinnerungen ab iOS 16.4 an, und nur, wenn die App auf dem Home-Bildschirm liegt.
+- Optional in `.env`: `ZTH_PUSH_CONTACT` (Kontakt für die Push-Dienste, `mailto:` oder `https:`).
+
 ## Datensicherung
 
 Die Instanz sichert sich jede Nacht selbst (PocketBase-Backups). Admins sehen in der App unter **Konto > Datensicherung** das letzte Backup.

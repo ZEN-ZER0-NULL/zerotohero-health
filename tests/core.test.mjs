@@ -582,3 +582,11 @@ test("Urlaub: nur für die eigene Person, Ende nicht vor Beginn, höchstens ein 
   assert.equal((await b.req("DELETE", `${V}/${ok.json.id}`)).status, 404)
   assert.equal((await a.req("DELETE", `${V}/${ok.json.id}`)).status, 204)
 })
+
+test("Erinnerungen: Versand läuft jede Minute als Cron-Job", async () => {
+  const su = client(pb.url)
+  await su.superuser()
+  const r = await su.req("GET", "/api/crons")
+  assert.equal(r.status, 200)
+  assert.deepEqual(r.json.find((j) => j.id === "zth_push"), { id: "zth_push", expression: "* * * * *" })
+})

@@ -1,13 +1,15 @@
 <script lang="ts">
   // Trainings eines Tages mit Dauer und geschätztem Verbrauch, dazu der Wochenstand.
   import { addDays, localDate, shortDate } from '../../web/src/lib/dates'
+  import { takeFocusDate } from '../../web/src/lib/nav.svelte'
   import TrainingForm from './TrainingForm.svelte'
   import { training, weightOn } from './training.svelte'
   import { daySum, volume, weekTrainings, type Entry } from './training'
   import { einstellungen } from './einstellungen.svelte'
   import { TB } from './texte'
 
-  let day = $state(localDate())
+  // Tag aus dem Kalender des Kerns, sonst heute
+  let day = $state(takeFocusDate() || localDate())
   let form = $state<{ entry: Entry | null } | null>(null)
 
   const today = localDate()

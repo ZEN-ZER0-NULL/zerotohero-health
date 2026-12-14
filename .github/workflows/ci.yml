@@ -45,6 +45,8 @@ jobs:
       - run: npm ci
       - name: Modul-Register prüfen (Beschreibungen gültig, registry.js aktuell)
         run: node scripts/modules.ts --check
+      - name: Signatur-Bibliothek prüfen (vapid.js aktuell)
+        run: npm run vapid -- --check
       - name: Typprüfung
         run: npm run check
       - name: Unit-Tests
@@ -84,6 +86,8 @@ jobs:
           curl -sf http://127.0.0.1:8090/manifest.webmanifest | grep -q '"name": "Zero to Hero Health"'
           test "$(docker compose exec -T zth id -u)" != "0"
           test -f data/data.db
+          # Zeitzonen für Erinnerungen in Ortszeit (Entscheidung 39)
+          docker compose exec -T zth test -f /usr/share/zoneinfo/Europe/Berlin
       - name: Protokoll bei Fehler
         if: failure()
         run: docker compose logs

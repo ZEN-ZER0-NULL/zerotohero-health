@@ -24,6 +24,16 @@ export default {
   reads: ['core.gewicht_kg', 'bewegung.verbrauch_kcal'],
   // Tage in Folge mit getrackten Kalorien, egal ob über oder unter dem Budget; kein Puffer
   streak: { label: 'Kalorien getrackt', key: 'ernaehrung.kcal', period: 'day' },
+  report: [
+    { label: 'Getrackte Tage', key: 'ernaehrung.kcal', agg: 'days' },
+    { label: 'Gegessen im Schnitt der getrackten Tage', key: 'ernaehrung.kcal', agg: 'avg', unit: 'kcal' },
+    { label: 'Getrunken im Schnitt', key: 'ernaehrung.wasser_ml', agg: 'avg', unit: 'ml' },
+  ],
+  // Erinnerungen per Push, standardmäßig aus; nur wenn am Tag noch nichts eingetragen ist
+  reminders: [
+    { id: 'tracken', title: 'Kalorien tracken', text: 'Heute ist noch nichts getrackt. Magst du dein Essen eintragen?', time: '19:00', unless: 'ernaehrung.kcal' },
+    { id: 'wasser', title: 'Wasser', text: 'Heute ist noch kein Wasser eingetragen.', time: '15:00', unless: 'ernaehrung.wasser_ml' },
+  ],
   onboarding: [
     {
       id: 'sicherheit',

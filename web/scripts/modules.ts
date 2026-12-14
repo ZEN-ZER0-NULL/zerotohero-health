@@ -6,7 +6,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { validateModules, metricCatalog, RegistryError, type ModuleDescription } from '../src/lib/registry.ts'
+import { validateModules, metricCatalog, reminderCatalog, RegistryError, type ModuleDescription } from '../src/lib/registry.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const modulesDir = join(root, 'modules')
@@ -27,8 +27,12 @@ export async function loadModules(dir: string): Promise<{ folder: string; descri
 
 export function renderCatalog(mods: ModuleDescription[]): string {
   return `// Automatisch erzeugt aus modules/*/modul.ts (web/scripts/modules.ts). Nicht bearbeiten.
-// Kennzahlen, die jedes Modul in core_metrics schreiben darf.
-module.exports = { metrics: ${JSON.stringify(metricCatalog(mods), null, 2)} }
+// metrics: Kennzahlen, die jedes Modul in core_metrics schreiben darf.
+// reminders: Erinnerungen der Module für den Versand per Push.
+module.exports = {
+  metrics: ${JSON.stringify(metricCatalog(mods), null, 2)},
+  reminders: ${JSON.stringify(reminderCatalog(mods), null, 2)},
+}
 `
 }
 

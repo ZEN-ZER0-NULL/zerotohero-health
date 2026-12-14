@@ -26,6 +26,16 @@ Code: `web/src/lib/streaks.ts` (Unit-Tests in `web/tests/unit/streaks.test.ts`).
 - **Längste Streak:** größter Wert seit dem ersten Eintrag, nach denselben Regeln.
 - Hintergrund: Gamification steigert die körperliche Aktivität laut Meta-Analyse randomisierter Studien (Mazeas et al. 2022). Zu Streaks selbst gibt es kaum gute Studien. [Belegt: Meta-Analyse; zu Streaks: Nicht verifizierbar]
 
+## Kern: Wochenbericht
+
+Code: `web/src/lib/report.ts` (Unit-Tests in `web/tests/unit/report.test.ts`). Woche Montag bis Sonntag, lokale Tage (Regel 12). Module melden ihre Zeilen in der Beschreibungsdatei an (`report`).
+
+- **Gewicht im Schnitt:** arithmetisches Mittel der Werte von `core.gewicht_kg` in der Woche, Veränderung zum Mittel der Vorwoche auf 0,1 kg gerundet, wie beim Gewichtsverlauf. [Festlegung]
+- **Tage:** Zahl der Tage mit Wert. Mit Ziel: „x von Ziel“, das Ziel ist der letzte Wert bis Sonntag (z. B. Trainings gegen `bewegung.wochenziel`). [Festlegung]
+- **Schnitt:** Mittel über die Tage mit Wert, nicht über sieben Tage, damit ungetrackte Tage den Schnitt nicht senken (z. B. „Gegessen im Schnitt der getrackten Tage“). [Festlegung]
+- **Summe:** Summe der Woche (z. B. Trainingszeit). [Festlegung]
+- Kein Vergleich mit dem Kalorienbudget im Bericht des Kerns (Entscheidung 38); den Wochenschnitt gegen das Budget zeigt Ernährung selbst.
+
 ## Kern: Profil aus der Einrichtung
 
 Code: `web/src/lib/profile.ts`, Tests: `web/tests/unit/profile.test.ts`, `tests/core.test.mjs`. Der Kern speichert nur Angaben; gerechnet wird in den Modulen (Entscheidung 15).

@@ -1,5 +1,6 @@
 <script lang="ts">
   // Seite des Moduls Ernährung: Tagebuch eines Tages (Ortszeit, Regel 12) und Lebensmittel.
+  import { takeFocusDate } from '../../web/src/lib/nav.svelte'
   import { onMount } from 'svelte'
   import { TE } from './texte'
   import { fmt, type Food } from './foods'
@@ -34,7 +35,8 @@
     | { kind: 'scan'; meal?: Meal }
 
   let view = $state<View | null>(null)
-  let date = $state(localDate())
+  // Tag aus dem Kalender des Kerns, sonst heute
+  let date = $state(takeFocusDate() || localDate())
   let message = $state('')
   let query = $state('')
   let search = $state<ReturnType<typeof FoodSearch>>()

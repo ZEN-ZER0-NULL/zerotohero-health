@@ -19,7 +19,8 @@ FROM alpine:3.21
 ARG PB_VERSION=0.40.6
 ARG TARGETARCH=amd64
 
-RUN apk add --no-cache ca-certificates unzip wget \
+# tzdata: Erinnerungen kommen zur Ortszeit der Person (Entscheidung 39)
+RUN apk add --no-cache ca-certificates tzdata unzip wget \
  && wget -q "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" -O /tmp/pb.zip \
  && unzip -q /tmp/pb.zip pocketbase -d /usr/local/bin \
  && rm /tmp/pb.zip \

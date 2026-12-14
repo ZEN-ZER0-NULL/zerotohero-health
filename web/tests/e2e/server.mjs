@@ -36,7 +36,26 @@ const off = createServer((req, res) => {
   res.end(JSON.stringify({ status: 0 }))
 })
 await new Promise((r) => off.listen(0, '127.0.0.1', r))
-const env = { ...process.env, ZTH_OPEN_SIGNUP: 'true', ZTH_OFF_URL: `http://127.0.0.1:${off.address().port}` }
+// Ersatz für den Push-Dienst des Browsers (Port E2E_PORT + 1): nimmt Push an, GET /__received listet sie
+const pushed = []
+const pushService = createServer((req, res) => {
+  if (req.method === 'GET' && req.url === '/__received') {
+    res.setHeader('Content-Type', 'application/json')
+    return res.end(JSON.stringify(pushed))
+  }
+  pushed.push({ path: req.url, authorization: req.headers.authorization || '' })
+  res.statusCode = 201
+  res.end()
+})
+await new Promise((r) => pushService.listen(PORT + 1, '127.0.0.1', r))
+const env = {
+  ...process.env,
+  ZTH_OPEN_SIGNUP: 'true',
+  ZTH_OFF_URL: `http://127.0.0.1:${off.address().port}`,
+  // Erinnerungen: nur der Test-Push-Dienst, Versand nur von Hand mit künstlicher Uhr
+  ZTH_PUSH_HOSTS: `http://127.0.0.1:${PORT + 1}`,
+  ZTH_PUSH_CRON: 'off',
+}
 execFileSync(PB, ['migrate', 'up', ...args], { stdio: 'ignore', env })
 execFileSync(PB, ['superuser', 'upsert', 'admin@example.test', 'admin-passwort-123', ...args], { stdio: 'ignore' })
 const proc = spawn(PB, ['serve', '--http', `127.0.0.1:${PORT}`, '--automigrate=false', ...args], {
@@ -44,6 +63,6 @@ const proc = spawn(PB, ['serve', '--http', `127.0.0.1:${PORT}`, '--automigrate=f
   stdio: 'inherit',
 })
 process.on('SIGTERM', () => proc.kill())
-proc.on('exit', () => off.close())
+proc.on('exit', () => (off.close(), pushService.close()))
 process.on('SIGINT', () => proc.kill())
 proc.on('exit', () => process.exit(0))

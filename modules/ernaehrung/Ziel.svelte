@@ -28,16 +28,20 @@
 
   onMount(async () => {
     if (!ziel.loaded) await loadZiel()
+    // Hat die Person schon gewählt, während die Einstellungen luden, bleibt ihre Wahl
     if (!loaded) fill()
   })
+  /** erste Eingabe der Person: gespeicherte Einstellungen danach nicht mehr übernehmen */
+  const touch = () => (loaded = true)
   untrack(() => ziel.loaded && fill())
 
   const paces = $derived(goal === 'gain' ? GAIN_PACES : goal === 'lose' ? LOSE_PACES : [])
   const chosenPace = $derived(pace || (goal === 'gain' ? DEFAULT_PACE.gain : DEFAULT_PACE.lose))
   const ownTerms = $derived(avoid.filter((a) => !ALLERGENS.some((x) => x.id === a)))
 
-  const toggle = (id: string) => (avoid = avoid.includes(id) ? avoid.filter((a) => a !== id) : [...avoid, id])
+  const toggle = (id: string) => (touch(), avoid = avoid.includes(id) ? avoid.filter((a) => a !== id) : [...avoid, id])
   function addOwn() {
+    touch()
     const t = own.trim().slice(0, 40)
     if (t && !avoid.includes(t) && avoid.length < 30) avoid = [...avoid, t]
     own = ''
@@ -75,7 +79,7 @@
       <legend>{TE.paceTitle(goal)}</legend>
       <div class="chips">
         {#each paces as p (p)}
-          <button type="button" class="chip" aria-pressed={chosenPace === p} onclick={() => (pace = p)}>
+          <button type="button" class="chip" aria-pressed={chosenPace === p} onclick={() => (touch(), (pace = p))}>
             {TE.paceOption(fmt(p, 2))}{p === DEFAULT_PACE[goal === 'gain' ? 'gain' : 'lose'] ? ` (${TE.paceRecommended})` : ''}
           </button>
         {/each}
@@ -88,7 +92,7 @@
     <legend>{TE.dietTitle}</legend>
     <div class="chips">
       {#each Object.entries(TE.diets) as [id, label] (id)}
-        <button type="button" class="chip" aria-pressed={diet === id} onclick={() => (diet = id as Diet)}>{label}</button>
+        <button type="button" class="chip" aria-pressed={diet === id} onclick={() => (touch(), (diet = id as Diet))}>{label}</button>
       {/each}
     </div>
   </fieldset>
