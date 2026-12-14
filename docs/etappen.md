@@ -169,11 +169,11 @@ Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix 
 - [x] Tagesübersicht der Trainings mit Dauer und geschätztem Verbrauch; Wochenstand gegen das Wochenziel
 
 ### Eigene Abläufe mit Timer
-- [ ] Ablauf aus dem Katalog zusammenstellen: Übungen, Wiederholungen oder Dauer, Pausen; Reihenfolge ändern, Ablauf kopieren und löschen
-- [ ] Der Timer zeigt aktuelle Übung, Wiederholungen oder Restzeit und die nächste Übung; Pause, Weiter, Übung überspringen
-- [ ] Die Zeit läuft über Zeitstempel, nicht über gezählte Intervalle: Sperrbildschirm, Tab-Wechsel oder Neuladen verlieren keine Zeit (Unit-Test mit künstlicher Uhr)
-- [ ] Kurzer Piepton bei jedem Wechsel, im Browser erzeugt (Web Audio, keine Tondatei von außen); standardmäßig an, abschaltbar. Der Bildschirm bleibt an, wo der Browser das erlaubt (Wake Lock)
-- [ ] Am Ende „Alles gemacht“ mit Korrektur von ausgelassenen oder geänderten Übungen, dann ein Eintrag (Browser-Test mit künstlicher Uhr)
+- [x] Ablauf aus dem Katalog zusammenstellen: Übungen, Wiederholungen oder Dauer, Pausen; Reihenfolge ändern, Ablauf kopieren und löschen
+- [x] Der Timer zeigt aktuelle Übung, Wiederholungen oder Restzeit und die nächste Übung; Pause, Weiter, Übung überspringen
+- [x] Die Zeit läuft über Zeitstempel, nicht über gezählte Intervalle: Sperrbildschirm, Tab-Wechsel oder Neuladen verlieren keine Zeit (Unit-Test mit künstlicher Uhr)
+- [x] Kurzer Piepton bei jedem Wechsel, im Browser erzeugt (Web Audio, keine Tondatei von außen); standardmäßig an, abschaltbar. Der Bildschirm bleibt an, wo der Browser das erlaubt (Wake Lock)
+- [x] Am Ende „Alles gemacht“ mit Korrektur von ausgelassenen oder geänderten Übungen, dann ein Eintrag je Übung (Entscheidung 36; Browser-Test mit künstlicher Uhr)
 
 ### Verbrauch und Kennzahlen
 - [x] Verbrauch = (MET − 1) × kg × Stunden. Abgezogen wird 1 MET, weil der Ruheumsatz schon im Gesamtumsatz von Ernährung steckt; Formel, Quellen und Ungenauigkeiten in `docs/berechnungen.md` (Regel 9, Unit-Tests). Der korrigierte MET nach Kozey et al. ist eine spätere Verbesserung, nicht Teil dieser Etappe

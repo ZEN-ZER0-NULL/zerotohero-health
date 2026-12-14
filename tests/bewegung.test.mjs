@@ -15,6 +15,8 @@ const S = "/api/collections/bewegung_settings/records"
 const X = "/api/collections/bewegung_exercises/records"
 const E = "/api/collections/bewegung_entries/records"
 const M = "/api/collections/core_metrics/records"
+const R = "/api/collections/bewegung_routines/records"
+const item = (over = {}) => ({ exercise: "kniebeugen", name: "Kniebeugen", code: "02022", intensity: "moderate", measure: "reps", sets: 3, reps: 12, rest: 30, ...over })
 
 test("Einstellungen: eine pro Person, ID = Person, nur für die eigene Person", async () => {
   const a = client(pb.url)
@@ -117,7 +119,29 @@ test("Kennzahlen bewegung.minuten und bewegung.verbrauch_kcal pro Tag, bei jeder
   assert.deepEqual(await day("2026-12-15"), {})
 })
 
-test("Modul abgeschaltet: keine neuen Einstellungen, Übungen und Trainings", async () => {
+test("Abläufe: nur für die eigene Person, Übungen geprüft", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("bew-r-a@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("bew-r-b@example.test")).user
+  const r = (over = {}) => ({ user: ua.id, name: "Morgens", items: [item(), item({ exercise: "unterarmstuetz", name: "Unterarmstütz", code: "02024", measure: "hold", sets: 1, reps: undefined, seconds: 45, rest: 0 })], changed: 1, ...over })
+
+  const ok = await a.req("POST", R, r())
+  assert.equal(ok.status, 200, JSON.stringify(ok.json))
+  assert.notEqual((await a.req("POST", R, r({ user: ub.id }))).status, 200)
+  for (const bad of [[], {}, [item({ sets: 0 })], [item({ reps: 0 })], [item({ measure: "hold" })], [item({ code: "abc" })], [item({ intensity: "max" })], [item({ rest: 601 })], [item({ name: "" })]]) {
+    assert.equal((await a.req("POST", R, r({ items: bad }))).status, 400, JSON.stringify(bad))
+  }
+  assert.equal((await a.req("PATCH", `${R}/${ok.json.id}`, { items: [], changed: 2 })).status, 400)
+  assert.equal((await a.req("PATCH", `${R}/${ok.json.id}`, { items: [item({ sets: 5 })], changed: 2 })).status, 200)
+  assert.equal((await b.req("GET", R)).json.items.length, 0)
+  assert.equal((await b.req("GET", `${R}/${ok.json.id}`)).status, 404)
+  assert.equal((await b.req("PATCH", `${R}/${ok.json.id}`, { name: "x" })).status, 404)
+  assert.equal((await b.req("DELETE", `${R}/${ok.json.id}`)).status, 404)
+  assert.equal((await a.req("DELETE", `${R}/${ok.json.id}`)).status, 204)
+})
+
+test("Modul abgeschaltet: keine neuen Einstellungen, Übungen, Trainings und Abläufe", async () => {
   const su = client(pb.url)
   await su.superuser()
   const a = client(pb.url)
@@ -126,6 +150,7 @@ test("Modul abgeschaltet: keine neuen Einstellungen, Übungen und Trainings", as
   assert.equal((await a.req("POST", S, { id: ua.id, user: ua.id, weekly_goal: 3, changed: 1 })).status, 403)
   assert.equal((await a.req("POST", X, { user: ua.id, name: "x", measure: "reps", levels: { light: "02024" }, changed: 1 })).status, 403)
   assert.equal((await a.req("POST", E, entry(ua.id))).status, 403)
+  assert.equal((await a.req("POST", R, { user: ua.id, name: "x", items: [item()], changed: 1 })).status, 403)
   await su.req("DELETE", `/api/collections/core_modules/records/${off.json.id}`)
   assert.equal((await a.req("POST", S, { id: ua.id, user: ua.id, weekly_goal: 3, changed: 1 })).status, 200)
 })
@@ -136,7 +161,7 @@ test("Alle Tabellen des Moduls: user mit cascadeDelete, changed, im Export und b
   const cols = (await su.req("GET", `/api/collections?perPage=200&filter=${encodeURIComponent('name~"bewegung_%"')}`)).json.items
   const names = cols.map((c) => c.name).sort()
   // neue Tabelle: hier eintragen und unten einen Datensatz anlegen
-  assert.deepEqual(names, ["bewegung_entries", "bewegung_exercises", "bewegung_settings"])
+  assert.deepEqual(names, ["bewegung_entries", "bewegung_exercises", "bewegung_routines", "bewegung_settings"])
   for (const c of cols) {
     const user = c.fields.find((f) => f.name === "user")
     assert.ok(user?.cascadeDelete, `${c.name}: user mit cascadeDelete`)
@@ -150,6 +175,7 @@ test("Alle Tabellen des Moduls: user mit cascadeDelete, changed, im Export und b
     await a.req("POST", S, { id: ua.id, user: ua.id, weekly_goal: 2, changed: 1 }),
     await a.req("POST", X, { user: ua.id, name: "Eigene", measure: "reps", levels: { light: "02024" }, changed: 1 }),
     await a.req("POST", E, entry(ua.id)),
+    await a.req("POST", R, { user: ua.id, name: "Ablauf", items: [item()], changed: 1 }),
   ]
   for (const r of created) assert.equal(r.status, 200, JSON.stringify(r.json))
 
