@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clock, next, pause, plannedSeconds, position, resume, start, upcoming, type Step } from '../timer'
+import { clock, expand, next, pause, plannedSeconds, position, resume, spentMs, start, summary, upcoming, type RoutineItem, type Step } from '../timer'
 
 const steps: Step[] = [
   { kind: 'time', name: 'Hampelmann', seconds: 30 },
@@ -58,5 +58,42 @@ describe('Timer über Zeitstempel (künstliche Uhr)', () => {
     expect(plannedSeconds(steps)).toBe(105)
     expect(clock(65_000)).toBe('1:05')
     expect(clock(400)).toBe('0:01')
+  })
+})
+
+describe('Ablauf und Zeit je Übung', () => {
+  const items: RoutineItem[] = [
+    { exercise: 'kniebeugen', name: 'Kniebeugen', code: '02022', intensity: 'moderate', measure: 'reps', sets: 2, reps: 10, rest: 20 },
+    { exercise: 'unterarmstuetz', name: 'Unterarmstütz', code: '02024', intensity: 'light', measure: 'hold', sets: 1, seconds: 30, rest: 15 },
+  ]
+  const s = expand(items)
+
+  it('zerlegt in Sätze und Pausen, ohne Pause am Ende', () => {
+    expect(s.map((x) => x.kind)).toEqual(['reps', 'rest', 'reps', 'rest', 'time'])
+    expect(s[4]).toMatchObject({ name: 'Unterarmstütz', seconds: 30, item: 1, set: 1 })
+    expect(expand([{ ...items[0], rest: 0 }]).map((x) => x.kind)).toEqual(['reps', 'reps'])
+  })
+
+  it('misst die Zeit je Übung ohne Pausenzeit, auch über automatisch abgelaufene Schritte', () => {
+    let st = start(T0)
+    st = next(s, st, T0 + 40_000) // Satz 1 in 40 s
+    st = pause(st, T0 + 50_000)
+    st = resume(st, T0 + 350_000) // 5 Minuten Pause zählen nicht
+    // Pause (20 s) läuft ab, Satz 2 nach weiteren 30 s
+    st = next(s, st, T0 + 350_000 + 10_000 + 30_000)
+    const end = T0 + 500_000 // Pause und Unterarmstütz längst abgelaufen
+    expect(position(s, st, end).done).toBe(true)
+    expect(spentMs(s, st, end)).toEqual([40_000, 20_000, 30_000, 20_000, 30_000])
+    expect(summary(items, s, st, end)).toEqual([{ ms: 110_000, sets: 2, done: true }, { ms: 30_000, sets: 1, done: true }])
+  })
+
+  it('übersprungene Übung gilt als nicht gemacht', () => {
+    let st = start(T0)
+    st = next(s, st, T0 + 1_000, true)
+    st = next(s, st, T0 + 2_000) // Pause vorzeitig beendet
+    st = next(s, st, T0 + 3_000, true)
+    st = next(s, st, T0 + 4_000)
+    expect(summary(items, s, st, T0 + 5_000)).toEqual([{ ms: 4_000, sets: 0, done: false }, { ms: 1_000, sets: 0, done: false }])
+    expect(summary(items, s, st, T0 + 40_000)[1]).toEqual({ ms: 30_000, sets: 1, done: true })
   })
 })

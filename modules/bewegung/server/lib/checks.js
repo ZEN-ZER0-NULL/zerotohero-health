@@ -17,4 +17,38 @@ function checkLevels(record) {
   }
 }
 
-module.exports = { checkLevels }
+const int = (v, min, max) => typeof v === "number" && Math.floor(v) === v && v >= min && v <= max
+const text = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max
+
+/** items eines Ablaufs: 1 bis 50 Übungen mit gültigen Werten (Aufbau: RoutineItem in timer.ts). */
+function checkItems(record) {
+  let items = null
+  try {
+    items = JSON.parse(record.getString("items"))
+  } catch (_) {}
+  const ok =
+    Array.isArray(items) &&
+    items.length >= 1 &&
+    items.length <= 50 &&
+    items.every(
+      (it) =>
+        it &&
+        typeof it === "object" &&
+        text(it.exercise, 40) &&
+        text(it.name, 80) &&
+        typeof it.code === "string" &&
+        /^\d{5}$/.test(it.code) &&
+        ["light", "moderate", "vigorous"].indexOf(it.intensity) >= 0 &&
+        ["reps", "hold", "duration"].indexOf(it.measure) >= 0 &&
+        int(it.sets, 1, 20) &&
+        int(it.rest, 0, 600) &&
+        (it.measure === "reps" ? int(it.reps, 1, 1000) : int(it.seconds, 1, 3600)),
+    )
+  if (!ok) {
+    throw new BadRequestError("Der Ablauf braucht mindestens eine Übung mit gültigen Werten.", {
+      items: new ValidationError("items_invalid", "Übungen ungültig."),
+    })
+  }
+}
+
+module.exports = { checkLevels, checkItems }
