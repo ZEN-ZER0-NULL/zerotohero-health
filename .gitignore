@@ -1,0 +1,27 @@
+# Abhängigkeiten und Build
+node_modules/
+dist/
+build/
+.svelte-kit/
+web/dist/
+
+# Daten der Instanz (PocketBase), niemals einchecken
+data/
+pb_data/
+
+# Einstellungen mit Geheimnissen
+.env
+.env.*
+!.env.example
+
+# Tests
+coverage/
+test-results/
+playwright-report/
+
+# Logs und Systemdateien
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

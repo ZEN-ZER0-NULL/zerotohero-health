@@ -5,9 +5,9 @@
 Etappe 1 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist.
 
 ### Repo
-- [ ] `LICENSE` mit AGPL-3.0, `package.json` mit `"license": "AGPL-3.0-only"`
-- [ ] `README.md` auf Deutsch: Zweck, Stand, Selbst hosten, Entwicklung, Lizenz
-- [ ] `CLAUDE.md`, `docs/entscheidungen.md` mit den sechs Entscheidungen aus dem Plan, `docs/etappen.md`
+- [x] `LICENSE` mit AGPL-3.0, `package.json` mit `"license": "AGPL-3.0-only"`
+- [x] `README.md` auf Deutsch: Zweck, Stand, Selbst hosten, Entwicklung, Lizenz
+- [x] `CLAUDE.md`, `docs/plan.md`, `docs/entscheidungen.md` mit den Entscheidungen aus dem Plan, `docs/etappen.md`
 - [ ] `.env.example` mit allen Einstellungen (Präfix `ZTH_`), `.gitignore`, `.dockerignore`
 
 ### Betrieb
@@ -22,15 +22,15 @@ Etappe 1 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist.
 
 ### Modul-Register
 - [ ] Typ für die Modulbeschreibung (mindestens: id, Name, Version, Menüeintrag, Dashboard-Kacheln, gelieferte und gelesene Kennzahlen)
-- [ ] Register lädt alle Module aus `modules/` beim Bauen und prüft ihre Beschreibung (doppelte id, unbekannte Kennzahl → Fehler beim Bauen)
+- [ ] Register lädt alle Module aus `modules/` beim Bauen und prüft ihre Beschreibung (doppelte id, gelesene Kennzahl, die kein Modul liefert, Schlüssel ohne eigenen Modulnamen → Fehler beim Bauen)
 - [ ] Ohne Module zeigt das Dashboard einen leeren Zustand
 - [ ] Unit-Test mit einem Testmodul: erscheint im Menü und auf dem Dashboard
-- [ ] Admin kann ein Modul für die Instanz an- und ausschalten (Test)
+- [ ] Admin legt fest, welche Module auf der Instanz verfügbar sind; ein abgeschaltetes Modul erscheint weder im Menü noch auf dem Dashboard (Test). Das Ein- und Ausschalten pro Nutzer folgt in Etappe 2 (Entscheidung 9)
 
 ### Kennzahlen
 - [ ] Tabelle `core_metrics` (user, date, key, value, unit, source_module)
 - [ ] Test mit zwei Nutzern: B sieht und ändert keine Kennzahlen von A
-- [ ] Ein Modul kann nur Kennzahlen unter seiner eigenen `source_module` schreiben (Test)
+- [ ] Kennzahl-Schlüssel tragen den Modulnamen (`modul.kennzahl`). Ein Hook lehnt Kennzahlen ab, die kein Modul in seiner Beschreibung anmeldet, oder deren Schlüssel nicht zu `source_module` passt (Test). Code-Konvention, keine Sicherheitsgrenze (Entscheidung 8)
 
 ### Offline und Datenschutz
 - [ ] Service Worker: die App startet ohne Netz (Browser-Test)
