@@ -18,6 +18,11 @@ export type TileDef = {
   id: string
   title: string
   component: string
+  /**
+   * Bereich auf dem Dashboard (Plan, Abschnitt Dashboard): "today" steht oben unter „Heute“
+   * (etwa Kalorienbudget, Training, Streaks), "more" nach „Fortschritt“. Standard: "more".
+   */
+  area?: 'today' | 'more'
 }
 
 /** Eintrag in der Navigationsleiste. page = Dateiname ohne .svelte im Modulordner. */
@@ -112,6 +117,7 @@ export function validateModules(
       if (tileIds.has(t.id)) problems.push(`${at}: Kachel „${t.id}“ ist doppelt.`)
       tileIds.add(t.id)
       if (hasFile && !hasFile(folder, t.component)) problems.push(`${at}: Kachel „${t.component}.svelte“ fehlt.`)
+      if (t.area !== undefined && t.area !== 'today' && t.area !== 'more') problems.push(`${at}: Kachel „${t.id}“ hat einen unbekannten Bereich „${t.area}“.`)
     }
     const stepIds = new Set<string>()
     const questionIds = new Set<string>()
@@ -155,6 +161,11 @@ export function menuEntries(mods: ModuleDescription[]): { module: string; label:
 
 export function dashboardTiles(mods: ModuleDescription[]): { module: string; accent: Accent; tile: TileDef }[] {
   return mods.flatMap((m) => m.tiles.map((tile) => ({ module: m.id, accent: m.accent, tile })))
+}
+
+/** Kacheln eines Bereichs, in Modul-Reihenfolge. */
+export function tilesIn<T extends { tile: TileDef }>(tiles: T[], area: 'today' | 'more'): T[] {
+  return tiles.filter((t) => (t.tile.area ?? 'more') === area)
 }
 
 /** Katalog für den Server: welche Kennzahlen jedes Modul schreiben darf. */

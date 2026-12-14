@@ -139,5 +139,15 @@ export const T = {
   deleteFinal: 'Konto endgültig löschen',
   cancel: 'Abbrechen',
   accountDeleted: 'Dein Konto und alle Daten sind gelöscht.',
+  // Datensicherung
+  backups: 'Datensicherung',
+  backupSchedule: 'Jede Nacht um 03:00 UTC (in Deutschland 04:00, im Sommer 05:00). Die letzten 7 Backups bleiben.',
+  backupLast: (when: string) => `Letztes Backup: ${when}`,
+  backupNone: 'Noch kein Backup. Das erste entsteht in der nächsten Nacht.',
+  backupOld: 'Das letzte Backup ist älter als zwei Tage. Bitte prüfe den Server.',
+  backupCount: (n: number) => `${n} ${n === 1 ? 'Backup' : 'Backups'} gespeichert`,
+  backupS3On: 'Upload auf S3 ist an.',
+  backupS3Off: 'Upload auf S3 ist aus. Die Backups liegen nur auf diesem Server.',
+  backupOffsite: 'Mindestens eine Kopie muss außerhalb des Servers liegen. Fällt der Server aus, sind sonst auch die Backups weg.',
   errSessionExpired: 'Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.',
 } as const

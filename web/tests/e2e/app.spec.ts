@@ -120,6 +120,12 @@ test('Admin sieht die Module der Instanz, normale Nutzer nicht', async ({ page, 
   const section = page.getByRole('region', { name: 'Module dieser Instanz' })
   await expect(section).toBeVisible()
   await expect(section).toContainText('Es sind keine Module eingebaut.')
+
+  // Datensicherung: Zeitplan, Stand, Hinweis auf externe Kopie
+  const backups = page.getByRole('region', { name: 'Datensicherung' })
+  await expect(backups).toContainText('03:00 UTC')
+  await expect(backups.getByTestId('backup-last')).toHaveText(/^(Noch kein Backup|Letztes Backup)/)
+  await expect(backups.getByRole('note')).toContainText('außerhalb des Servers')
 })
 
 test('Gewicht eintragen, ändern, vom Server laden', async ({ page }) => {

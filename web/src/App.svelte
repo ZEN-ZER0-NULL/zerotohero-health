@@ -8,12 +8,14 @@
   import AdminModules from './components/AdminModules.svelte'
   import AdminSignup from './components/AdminSignup.svelte'
   import AdminAccounts from './components/AdminAccounts.svelte'
+  import AdminBackups from './components/AdminBackups.svelte'
   import WeightCard from './components/WeightCard.svelte'
   import Onboarding from './components/Onboarding.svelte'
   import ProfileCard from './components/ProfileCard.svelte'
   import AccountData from './components/AccountData.svelte'
   import { profile, loadProfile, afterSync as profileAfterSync } from './lib/profile.svelte'
   import { localDate, shortDate } from './lib/dates'
+  import { tilesIn, type TileDef } from './lib/registry'
 
   // 'start', 'account' oder 'mod:<id>'
   let tab = $state('start')
@@ -60,6 +62,14 @@
     return m ? findComponent(m.module, m.page) : null
   })
 </script>
+
+{#snippet tile(t: { module: string; accent: string; tile: TileDef })}
+  {@const Tile = findComponent(t.module, t.tile.component)}
+  <section class="card tile" aria-label={t.tile.title} style:--accent="var(--{t.accent})">
+    <h2>{t.tile.title}</h2>
+    {#if Tile}<Tile />{/if}
+  </section>
+{/snippet}
 
 {#if !auth.user}
   {#if auth.notice}<p class="banner warn" role="status">{auth.notice}</p>{/if}
@@ -109,6 +119,9 @@
     {#if tab === 'start'}
       <h1>{T.today}</h1>
       <p class="muted">{shortDate(localDate())}</p>
+      {#each tilesIn(view.tiles, 'today') as t (t.module + '/' + t.tile.id)}
+        {@render tile(t)}
+      {/each}
       <WeightCard />
       {#if view.tiles.length === 0}
         <section class="card" aria-label="Dashboard" data-testid="dashboard-empty">
@@ -116,12 +129,8 @@
           <p class="muted">{T.noModulesHint}</p>
         </section>
       {:else}
-        {#each view.tiles as t (t.module + '/' + t.tile.id)}
-          {@const Tile = findComponent(t.module, t.tile.component)}
-          <section class="card tile" aria-label={t.tile.title} style:--accent="var(--{t.accent})">
-            <h2>{t.tile.title}</h2>
-            {#if Tile}<Tile />{/if}
-          </section>
+        {#each tilesIn(view.tiles, 'more') as t (t.module + '/' + t.tile.id)}
+          {@render tile(t)}
         {/each}
       {/if}
     {:else if tab === 'account'}
@@ -137,6 +146,7 @@
         <AdminModules />
         <AdminSignup />
         <AdminAccounts />
+        <AdminBackups />
       {/if}
     {:else if page}
       {@const Page = page}
