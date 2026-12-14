@@ -60,7 +60,7 @@ Geprüft am 14.12.2026 an der Primärquelle [pacompendium.com](https://pacompend
 - Quelle: Herrmann SD, Willis EA, Ainsworth BE et al. (2024): 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. J Sport Health Sci 13(1):6–12. DOI [10.1016/j.jshs.2023.10.010](https://doi.org/10.1016/j.jshs.2023.10.010)
 - Der Artikel steht unter CC BY-NC-ND 4.0. Das betrifft den Text des Artikels. Die App übernimmt nur einzelne MET-Werte und Codes, keine Texte, und beschreibt die Aktivitäten in eigenen Worten.
 - Nicht geklärt: Eine benannte Lizenz für die Wertetabelle selbst gibt es nicht. Für Fragen nennt die Seite eine Kontaktadresse.
-- Nachweis: Die Seite soll als PDF mit Datum unter `docs/nachweise/` liegen, falls sich die Bedingungen ändern. Noch offen: Der Server dieser Sitzung darf pacompendium.com nicht abrufen; die Zitate oben stammen aus einer Abfrage vom 13.12.2026.
+- Nachweis: Startseite mit dem Abschnitt „Using the Compendium“ als PDF vom 14.12.2026: [`docs/nachweise/2026-12-14_compendium-nutzung.pdf`](nachweise/2026-12-14_compendium-nutzung.pdf). Die Zitate oben stimmen mit dem PDF überein. Ändern sich die Bedingungen, gilt bis zur erneuten Prüfung dieser Stand.
 
 Folge: Der Startkatalog von Bewegung (Etappe 4) darf mit MET-Werten aus dem Compendium im Repo liegen, mit Code, unverändertem Wert und Quellenangabe.
 
