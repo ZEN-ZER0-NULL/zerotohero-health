@@ -144,7 +144,7 @@ test("Kennzahlen: nur Schlüssel, die ein Modul angemeldet hat", async () => {
   const post = (over) => a.req("POST", "/api/collections/core_metrics/records", metric(ua.id, over))
   assert.equal((await post({ key: "bewegung.unbekannt" })).status, 400)
   assert.equal((await post({ key: "schlaf.dauer_min", source_module: "schlaf" })).status, 400)
-  assert.equal((await post({ key: "bewegung.dauer_min", value: 30, unit: "min" })).status, 200)
+  assert.equal((await post({ key: "bewegung.minuten", value: 30, unit: "min" })).status, 200)
 })
 
 test("Module: nur Admins schalten sie für die Instanz an und aus", async () => {

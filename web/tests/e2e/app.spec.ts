@@ -694,3 +694,68 @@ test('Wasser und Fasten: Ziel nach EFSA, Kachel, Kennzahl, Timer', async ({ page
   await nav(page, 'Start').click()
   await expect(page.getByText('Wasser ist ausgeschaltet.')).toBeVisible()
 })
+
+test('Bewegung: Sicherheitsfragen, Wochenziel, Kachel, Einstellungen', async ({ page }) => {
+  const email = `e2e-${Date.now()}-b@example.test`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Noch kein Konto? Registrieren' }).click()
+  await page.getByLabel('E-Mail').fill(email)
+  await page.getByLabel(/Passwort/).fill(password)
+  await page.getByRole('button', { name: 'Registrieren' }).click()
+  await page.getByLabel('Geburtsjahr').fill('1985')
+  await page.getByRole('button', { name: 'weiblich' }).click()
+  await page.getByLabel('Größe in cm').fill('170')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByLabel('Aktuelles Gewicht in kg').fill('68')
+  await page.getByRole('button', { name: /^Sitzend Bürojob/ }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Gewicht halten' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+
+  await page.getByRole('button', { name: 'Bewegung: aus' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('heading', { name: 'Vor dem Training' })).toBeVisible()
+  const questions = page.getByRole('group')
+  await expect(questions).toHaveCount(5)
+  for (let i = 0; i < 5; i++) await questions.nth(i).getByRole('button', { name: 'Nein' }).click()
+  // „Ja“ zeigt nur einen Hinweis, keine Sperre
+  await questions.nth(1).getByRole('button', { name: 'Ja' }).click()
+  await expect(page.getByRole('note')).toContainText('ärztlich abklären')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Dein Wochenziel' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '3 Trainings (Vorschlag)' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: '4 Trainings' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Fertig' }).click()
+
+  await expect(nav(page, 'Bewegung')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Training' })).toContainText('Wochenziel: 4 Trainings')
+
+  await nav(page, 'Bewegung').click()
+  const ziel = page.getByRole('region', { name: 'Wochenziel' })
+  await expect(ziel.getByRole('button', { name: '4 Trainings' })).toHaveAttribute('aria-pressed', 'true')
+  await ziel.getByRole('button', { name: '2 Trainings' }).click()
+  await ziel.getByRole('button', { name: 'Speichern' }).click()
+  await expect(ziel.getByRole('status')).toHaveText('Gespeichert.')
+  const beep = page.getByLabel('Piepton beim Wechsel im Timer')
+  await expect(beep).toBeChecked()
+  await beep.uncheck()
+  // erst neu laden, wenn der Server den Stand hat
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const a = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
+        const items = (await (await fetch('/api/collections/bewegung_settings/records', { headers: { Authorization: a.token } })).json()).items
+        return items.map((s: { weekly_goal: number; beep_off: boolean }) => [s.weekly_goal, s.beep_off])
+      }),
+    )
+    .toEqual([[2, true]])
+
+  await page.reload()
+  await nav(page, 'Bewegung').click()
+  await expect(page.getByRole('region', { name: 'Wochenziel' }).getByRole('button', { name: '2 Trainings' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel('Piepton beim Wechsel im Timer')).not.toBeChecked()
+  await nav(page, 'Start').click()
+  await expect(page.getByRole('region', { name: 'Training' })).toContainText('Wochenziel: 2 Trainings')
+})

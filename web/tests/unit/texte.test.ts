@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-// Regel 14: Oberflächentexte stehen in texte.ts (Menü, Kacheln und Sicherheitsfragen in modul.ts),
-// nicht als feste Wörter in den Komponenten.
-const dir = join(import.meta.dirname, '..')
+// Regel 14: Oberflächentexte stehen pro Modul in texte.ts (Menü, Kacheln und Sicherheitsfragen in modul.ts),
+// nicht als feste Wörter in den Komponenten. Gilt für jedes Modul unter modules/.
+const root = join(import.meta.dirname, '../../../modules')
+const modules = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
 const words = /[A-Za-zÄÖÜäöüß]{2,}/
 
 // Ausdrücke in {…} entfernen, auch verschachtelte (z. B. onclick={() => f({ a: 1 })})
@@ -36,10 +37,16 @@ function literals(source: string): string[] {
 }
 
 describe('Oberflächentexte an einer Stelle', () => {
-  const files = readdirSync(dir).filter((f) => f.endsWith('.svelte'))
-  it('findet die Komponenten', () => expect(files.length).toBeGreaterThan(5))
+  const files = modules.flatMap((m) => readdirSync(join(root, m)).filter((f) => f.endsWith('.svelte')).map((f) => join(m, f)))
+  it('findet die Module und Komponenten', () => {
+    expect(modules).toContain('ernaehrung')
+    expect(files.length).toBeGreaterThan(5)
+  })
+  for (const m of modules) {
+    it(`${m}: texte.ts vorhanden`, () => expect(readdirSync(join(root, m))).toContain('texte.ts'))
+  }
   for (const f of files) {
-    it(f, () => expect(literals(readFileSync(join(dir, f), 'utf8'))).toEqual([]))
+    it(f, () => expect(literals(readFileSync(join(root, f), 'utf8'))).toEqual([]))
   }
   it('erkennt feste Texte', () => {
     expect(literals('<p>Hallo Welt</p><button aria-label="Schließen">✕</button><p>{T.ok} ml</p>')).toEqual(['Hallo Welt', 'ml', 'aria-label="Schließen"'])

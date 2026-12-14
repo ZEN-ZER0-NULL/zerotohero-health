@@ -12,7 +12,7 @@ export const SUPERUSER = { email: "admin@example.test", password: "admin-passwor
 
 /** Kennzahlen-Katalog für die Tests, an Stelle des aus modules/ erzeugten. */
 export const TEST_CATALOG = {
-  bewegung: ["bewegung.verbrauch_kcal", "bewegung.dauer_min"],
+  bewegung: ["bewegung.verbrauch_kcal", "bewegung.minuten"],
   ernaehrung: ["ernaehrung.kcal", "ernaehrung.wasser_ml"],
 }
 
