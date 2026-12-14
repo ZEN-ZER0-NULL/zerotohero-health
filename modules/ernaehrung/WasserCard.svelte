@@ -47,7 +47,7 @@
     {#if list.length}
       <div class="chips">
         {#each list as d (d.id)}
-          <button type="button" class="chip" aria-label={TE.waterRemove(fmt(d.ml, 0), time(d.changed))} onclick={() => removeDrink(d)}>{fmt(d.ml, 0)} ml ✕</button>
+          <button type="button" class="chip" aria-label={TE.waterRemove(fmt(d.ml, 0), time(d.changed))} onclick={() => removeDrink(d)}>{TE.waterChip(fmt(d.ml, 0))}</button>
         {/each}
       </div>
     {/if}
