@@ -49,3 +49,27 @@ onRecordUpdateRequest((e) => {
   }
   return e.next()
 })
+
+// ---------------------------------------------------------------------------
+// Gewicht: jede Änderung als Kennzahl core.gewicht_kg spiegeln (Entscheidung 12)
+// ---------------------------------------------------------------------------
+onRecordAfterCreateSuccess((e) => {
+  const r = e.record
+  require(`${__hooks}/lib/core.js`).mirrorWeight(e.app, r.getString("user"), r.getString("date"), r.getFloat("weight_kg"))
+  return e.next()
+}, "core_weights")
+
+onRecordAfterUpdateSuccess((e) => {
+  const r = e.record
+  const core = require(`${__hooks}/lib/core.js`)
+  const before = r.original()
+  if (before.getString("date") !== r.getString("date")) core.mirrorWeight(e.app, r.getString("user"), before.getString("date"), null)
+  core.mirrorWeight(e.app, r.getString("user"), r.getString("date"), r.getFloat("weight_kg"))
+  return e.next()
+}, "core_weights")
+
+onRecordAfterDeleteSuccess((e) => {
+  const r = e.record
+  require(`${__hooks}/lib/core.js`).mirrorWeight(e.app, r.getString("user"), r.getString("date"), null)
+  return e.next()
+}, "core_weights")
