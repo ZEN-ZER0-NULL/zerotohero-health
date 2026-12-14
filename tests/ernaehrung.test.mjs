@@ -321,6 +321,10 @@ test("Einstellungen: eine pro Person, ID = Person, nur für die eigene Person", 
   assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { avoid: [1, 2], changed: 2 })).status, 400)
   assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { pace: 2, changed: 2 })).status, 400)
   assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { kcal_goal: 1800, plan_start: "2026-12-14", changed: 2 })).status, 200)
+  // Anteil des Trainingsverbrauchs: nur die festen Stufen, leer = Standard
+  assert.equal((await a.req("GET", `${S}/${ua.id}`)).json.exercise_share, "")
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { exercise_share: "33", changed: 3 })).status, 400)
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { exercise_share: "0", changed: 3 })).status, 200)
   assert.equal((await b.req("GET", `${S}/${ua.id}`)).status, 404)
   assert.equal((await b.req("PATCH", `${S}/${ua.id}`, { pace: 0.25 })).status, 404)
   assert.equal((await b.req("GET", S)).json.items.length, 0)

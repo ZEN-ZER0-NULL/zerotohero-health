@@ -23,6 +23,8 @@
   import { loadWasser, afterSync as wasserAfterSync } from './wasser.svelte'
   import { loadZiel, saveSettings, ziel, afterSync as zielAfterSync } from './ziel.svelte'
   import { getProfile } from '../../web/src/lib/profile.svelte'
+  import { metricSourceActive } from '../../web/src/lib/metrics.svelte'
+  import { DEFAULT_EXERCISE_SHARE, EXERCISE_SHARES, exerciseShare } from './plan'
 
   type View =
     | { kind: 'add'; meal: Meal }
@@ -157,6 +159,23 @@
   <Ziel goal={getProfile('ernaehrung')?.goal ?? ''} onsaved={() => {}} />
 </section>
 
+{#if metricSourceActive('bewegung.verbrauch_kcal')}
+  <section class="card stack" aria-labelledby="ern-training">
+    <h2 id="ern-training">{TE.exerciseTitle}</h2>
+    <fieldset class="group">
+      <legend>{TE.exerciseQuestion}</legend>
+      <div class="chips">
+        {#each EXERCISE_SHARES as n (n)}
+          <button type="button" class="chip" aria-pressed={exerciseShare(ziel.settings?.exercise_share) === n} onclick={() => saveSettings({ exercise_share: String(n) })}>
+            {TE.exerciseOption(n)}{n === DEFAULT_EXERCISE_SHARE ? ` (${TE.exerciseRecommended})` : ''}
+          </button>
+        {/each}
+      </div>
+    </fieldset>
+    <p class="small muted">{TE.exerciseHint}</p>
+  </section>
+{/if}
+
 <section class="card stack" aria-labelledby="ern-extras">
   <h2 id="ern-extras">{TE.extrasTitle}</h2>
   <label class="toggle"><input type="checkbox" checked={!ziel.settings?.water_off} onchange={(e) => saveSettings({ water_off: !e.currentTarget.checked })} /> {TE.waterToggle}</label>
@@ -228,6 +247,8 @@
   .daynav { margin-bottom: var(--gap); }
   .center { text-align: center; margin: 0; }
   .wrap { flex-wrap: wrap; }
+  .group { border: 0; padding: 0; margin: 0; }
+  .group legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
   .toggle { display: flex; gap: 10px; align-items: center; min-height: 44px; }
   .toggle input { width: 22px; height: 22px; accent-color: var(--mauve); }
 </style>
