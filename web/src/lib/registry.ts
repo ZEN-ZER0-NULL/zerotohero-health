@@ -84,6 +84,13 @@ export type StreakDef =
  */
 export type ReportLine = { label: string; key: string; agg: 'days' | 'avg' | 'sum'; unit?: string; goalKey?: string }
 
+/**
+ * Erinnerung per Push (Plan, Erinnerungen). Der Server schickt sie um `time` (Ortszeit der Person,
+ * "HH:MM"), wenn es am lokalen Tag für die eigene Kennzahl `unless` noch keinen Wert gibt.
+ * Standardmäßig aus; die Person schaltet sie ein und kann die Uhrzeit ändern.
+ */
+export type ReminderDef = { id: string; title: string; text: string; time: string; unless: string }
+
 /** Beschreibungsdatei eines Moduls: modules/<id>/modul.ts, Standard-Export. */
 export type ModuleDescription = {
   id: string
@@ -101,6 +108,8 @@ export type ModuleDescription = {
   streak?: StreakDef
   /** Zeilen im Wochenbericht, aus eigenen Kennzahlen */
   report?: ReportLine[]
+  /** Erinnerungen per Push, Bedingung über eine eigene Kennzahl */
+  reminders?: ReminderDef[]
 }
 
 /** Kennzahlen, die der Kern selbst liefert (Entscheidung 12). Module dürfen sie lesen. */
@@ -109,6 +118,8 @@ export const CORE_METRICS: MetricDef[] = [{ key: 'core.gewicht_kg', label: 'Gewi
 export const ID_PATTERN = /^[a-z][a-z0-9_]*$/
 export const KEY_PATTERN = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/
+/** Uhrzeit "HH:MM", 00:00 bis 23:59 */
+export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 
 export class RegistryError extends Error {
   problems: string[]
@@ -193,6 +204,16 @@ export function validateModules(
       if (r.goalKey && !own(r.goalKey)) problems.push(`${at}: Wochenbericht nutzt Ziel „${r.goalKey}“, das das Modul nicht liefert.`)
       if (!['days', 'avg', 'sum'].includes(r.agg)) problems.push(`${at}: Wochenbericht mit unbekannter Rechnung „${r.agg}“.`)
     }
+    const reminderIds = new Set<string>()
+    for (const r of m.reminders ?? []) {
+      if (!ID_PATTERN.test(r.id ?? '')) problems.push(`${at}: Erinnerung „${r.id}“ ist ungültig (a-z, 0-9, _).`)
+      if (reminderIds.has(r.id)) problems.push(`${at}: Erinnerung „${r.id}“ ist doppelt.`)
+      reminderIds.add(r.id)
+      if (!r.title?.trim() || !r.text?.trim()) problems.push(`${at}: Erinnerung „${r.id}“ braucht Titel und Text.`)
+      else if (r.title.length > 60 || r.text.length > 160) problems.push(`${at}: Erinnerung „${r.id}“: Titel höchstens 60, Text höchstens 160 Zeichen.`)
+      if (!TIME_PATTERN.test(r.time ?? '')) problems.push(`${at}: Erinnerung „${r.id}“ braucht eine Uhrzeit HH:MM.`)
+      if (!(m.provides ?? []).some((p) => p.key === r.unless)) problems.push(`${at}: Erinnerung „${r.id}“ prüft „${r.unless}“, das das Modul nicht liefert.`)
+    }
     for (const k of m.provides ?? []) {
       if (!KEY_PATTERN.test(k.key)) problems.push(`${at}: Kennzahl „${k.key}“ ist ungültig (modul.kennzahl).`)
       else if (k.key.split('.')[0] !== m.id) problems.push(`${at}: Kennzahl „${k.key}“ muss mit „${m.id}.“ beginnen.`)
@@ -262,4 +283,16 @@ export function reportLines(mods: ModuleDescription[]): { module: string; accent
 /** Bezeichnung und Einheit einer Kennzahl (Kern oder Modul), für Kalender und Bericht. */
 export function metricLabel(mods: ModuleDescription[], key: string): MetricDef | null {
   return [...CORE_METRICS, ...mods.flatMap((m) => m.provides)].find((d) => d.key === key) ?? null
+}
+
+/** Erinnerungen der Module, in Modul-Reihenfolge. key = "<modul>.<id>" */
+export function reminderDefs(mods: ModuleDescription[]): { module: string; key: string; accent: Accent; reminder: ReminderDef }[] {
+  return mods.flatMap((m) => (m.reminders ?? []).map((reminder) => ({ module: m.id, key: `${m.id}.${reminder.id}`, accent: m.accent, reminder })))
+}
+
+/** Katalog der Erinnerungen für den Server, nach Schlüssel "<modul>.<id>". */
+export function reminderCatalog(mods: ModuleDescription[]): Record<string, { module: string; title: string; text: string; time: string; unless: string }> {
+  return Object.fromEntries(
+    reminderDefs(mods).map((d) => [d.key, { module: d.module, title: d.reminder.title, text: d.reminder.text, time: d.reminder.time, unless: d.reminder.unless }]),
+  )
 }

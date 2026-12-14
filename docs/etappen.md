@@ -205,7 +205,7 @@ Alles in dieser Etappe gehört zum Kern. Der Kern liest dafür nur Kennzahlen (`
 ### Urlaubsmodus
 - [x] Zeitraum mit Beginn und Ende (lokale Tage) in `core_vacations`, nur für die eigene Person (Test mit zwei Nutzern), über die Warteschlange (Regel 5)
 - [x] Urlaubstage pausieren alle Streaks: Sie zählen weder als Treffer noch als Lücke (Unit-Test); bei Bewegung zählt eine Woche mit Urlaubstagen nur, wenn das Ziel trotzdem erreicht ist, sonst ist sie neutral (Entscheidung 37)
-- [ ] Während des Urlaubs keine Erinnerungen
+- [x] Während des Urlaubs keine Erinnerungen (Backend-Test)
 
 ### Kalender
 - [x] Monatsansicht im Kern: je Tag Markierungen aus den Kennzahlen der genutzten Module (getrackt, Training, Gewicht) und Urlaubstage; Wochen beginnen am Montag
@@ -218,12 +218,12 @@ Alles in dieser Etappe gehört zum Kern. Der Kern liest dafür nur Kennzahlen (`
 - [x] Ab Montag ist der Bericht der Vorwoche unter „Heute“ einmal sichtbar und danach im Kalender abrufbar
 
 ### Erinnerungen
-- [ ] Push auch bei geschlossener App über Web Push mit VAPID; Schlüssel erzeugt der Server beim ersten Start und speichert sie in der Instanz. Keine Drittanbieter außer dem Push-Dienst des Browsers (Regel 6; Eintrag in `docs/entscheidungen.md`, wie der Server ohne Zusatzdienst signiert)
-- [ ] Module melden Erinnerungen in der Beschreibungsdatei an: Text, Standardzeit, Bedingung über eine Kennzahl (z. B. „heute noch nichts getrackt“ = `ernaehrung.kcal` fehlt)
-- [ ] Je Erinnerung an/aus und Uhrzeit in Ortszeit der Person; standardmäßig aus, bis die Person sie einschaltet und der Browser es erlaubt
-- [ ] Der Server schickt nur, wenn die Bedingung am lokalen Tag noch gilt, höchstens einmal pro Tag und Erinnerung (Backend-Test mit künstlicher Zeit)
-- [ ] Abo pro Gerät in `core_push`, nur für die eigene Person; abgelaufene Abos räumt der Server weg; Abmelden und Konto löschen entfernen sie
-- [ ] Die Einrichtung erklärt das Installieren auf dem Handy, mit dem Hinweis, dass Erinnerungen auf dem iPhone erst ab iOS 16.4 und nur vom Home-Bildschirm ankommen
+- [x] Push auch bei geschlossener App über Web Push mit VAPID; Schlüssel erzeugt der Server beim ersten Start und speichert sie in der Instanz. Keine Drittanbieter außer dem Push-Dienst des Browsers (Regel 6; Eintrag in `docs/entscheidungen.md`, wie der Server ohne Zusatzdienst signiert)
+- [x] Module melden Erinnerungen in der Beschreibungsdatei an: Text, Standardzeit, Bedingung über eine Kennzahl (z. B. „heute noch nichts getrackt“ = `ernaehrung.kcal` fehlt)
+- [x] Je Erinnerung an/aus und Uhrzeit in Ortszeit der Person; standardmäßig aus, bis die Person sie einschaltet und der Browser es erlaubt
+- [x] Der Server schickt nur, wenn die Bedingung am lokalen Tag noch gilt, höchstens einmal pro Tag und Erinnerung (Backend-Test mit künstlicher Zeit)
+- [x] Abo pro Gerät in `core_push`, nur für die eigene Person; abgelaufene Abos räumt der Server weg; Abmelden und Konto löschen entfernen sie
+- [x] Die Einrichtung erklärt das Installieren auf dem Handy, mit dem Hinweis, dass Erinnerungen auf dem iPhone erst ab iOS 16.4 und nur vom Home-Bildschirm ankommen
 
 ### Datenschutz und Hinweise
 - [ ] Haftungshinweis in der App (kein Medizinprodukt, keine Diagnosen, Schätzungen sind Schätzungen) und vor dem ersten Eintrag einmal bestätigt

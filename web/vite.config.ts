@@ -4,12 +4,16 @@ import { defineConfig, type Plugin } from 'vite'
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { T } from './src/lib/texte'
 
 /**
  * Erzeugt nach dem Build einen minimalen Service Worker, der die App-Dateien vorab cacht.
  * Ohne Fremdabhängigkeit, damit der Offline-Mechanismus nachvollziehbar bleibt.
  * API (/api/) und Admin-Bereich (/_/) werden nie gecacht: Daten kommen aus IndexedDB.
  */
+/** Text, wenn der Service Worker die Erinnerung nicht abholen kann */
+const PUSH_FALLBACK = { title: T.appName, body: T.pushFallback }
+
 function offlineServiceWorker(): Plugin {
   let outDir = 'dist'
   return {
@@ -58,6 +62,32 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(caches.match(req, { ignoreVary: true, ignoreSearch: true }).then((r) => r || fetch(req)));
+});
+// Erinnerungen (Entscheidung 39): Push kommt ohne Inhalt; die Texte holt der Service Worker
+// mit der Adresse seines Abos beim eigenen Server ab.
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    let messages = [];
+    try {
+      const sub = await self.registration.pushManager.getSubscription();
+      if (sub) {
+        const res = await fetch('./api/core/push/inbox', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+        if (res.ok) messages = (await res.json()).messages || [];
+      }
+    } catch (_) {}
+    // Browser verlangen zu jedem Push eine sichtbare Mitteilung
+    if (!messages.length) messages = [{ title: ${JSON.stringify(PUSH_FALLBACK.title)}, body: ${JSON.stringify(PUSH_FALLBACK.body)} }];
+    await Promise.all(messages.map((m, i) => self.registration.showNotification(m.title, {
+      body: m.body, icon: './icon-192.png', badge: './icon-192.png', tag: 'zth-' + (m.module || 'app') + '-' + i, data: { module: m.module || '' },
+    })));
+  })());
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => new URL(c.url).origin === self.location.origin);
+    return open ? open.focus() : self.clients.openWindow('./');
+  }));
 });
 `
       writeFileSync(join(outDir, 'sw.js'), sw)

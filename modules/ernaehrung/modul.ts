@@ -29,6 +29,11 @@ export default {
     { label: 'Gegessen im Schnitt der getrackten Tage', key: 'ernaehrung.kcal', agg: 'avg', unit: 'kcal' },
     { label: 'Getrunken im Schnitt', key: 'ernaehrung.wasser_ml', agg: 'avg', unit: 'ml' },
   ],
+  // Erinnerungen per Push, standardmäßig aus; nur wenn am Tag noch nichts eingetragen ist
+  reminders: [
+    { id: 'tracken', title: 'Kalorien tracken', text: 'Heute ist noch nichts getrackt. Magst du dein Essen eintragen?', time: '19:00', unless: 'ernaehrung.kcal' },
+    { id: 'wasser', title: 'Wasser', text: 'Heute ist noch kein Wasser eingetragen.', time: '15:00', unless: 'ernaehrung.wasser_ml' },
+  ],
   onboarding: [
     {
       id: 'sicherheit',

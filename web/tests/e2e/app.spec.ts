@@ -436,7 +436,12 @@ async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Ge
   }
   for (let i = 0; i < 4; i++) await questions.nth(i).getByRole('button', { name: 'Nein' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
-  await page.getByRole('button', { name: opts.diet ?? 'Mischkost' }).click()
+  // Der Schritt lädt die Einstellungen von Ernährung nach; unter Last kann das die Auswahl zurücksetzen
+  const diet = page.getByRole('button', { name: opts.diet ?? 'Mischkost' })
+  await expect(async () => {
+    if ((await diet.getAttribute('aria-pressed')) !== 'true') await diet.click()
+    await expect(diet).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 })
+  }).toPass()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(nav(page, 'Ernährung')).toBeVisible()
@@ -1165,4 +1170,84 @@ test('Wochenbericht unter Heute und Kalender mit Tagesdetails', async ({ page })
   await expect(page.getByRole('region', { name: 'Wochenbericht' })).toContainText('2 von 3')
   await details.getByRole('button', { name: 'Ernährung an diesem Tag öffnen' }).click()
   await expect(page.getByRole('heading', { name: short(day(mon + 1)) })).toBeVisible()
+})
+
+test.describe('Erinnerungen', () => {
+  test.use({ timezoneId: 'Europe/Berlin' })
+
+  test('einschalten, Uhrzeit ändern, Versand mit künstlicher Uhr, Abmelden entfernt das Abo', async ({ page, context, request, baseURL }) => {
+    const pushOrigin = baseURL!.replace(/:(\d+)$/, (_, p) => `:${Number(p) + 1}`)
+    const endpoint = `${pushOrigin}/push/${Date.now()}`
+    // Headless-Chromium hat keinen Push-Dienst: Abo im Browser nachbilden, Adresse zeigt auf den Test-Push-Dienst
+    await page.addInitScript((endpoint) => {
+      let sub: unknown = null
+      PushManager.prototype.getSubscription = async () => sub as PushSubscription | null
+      PushManager.prototype.subscribe = async (opts?: PushSubscriptionOptionsInit) => {
+        sub = { endpoint, options: opts, unsubscribe: async () => ((sub = null), true) }
+        return sub as PushSubscription
+      }
+    }, endpoint)
+    await context.grantPermissions(['notifications'])
+    await registerWithNutrition(page, { bewegung: true })
+
+    await nav(page, 'Konto').click()
+    const card = page.getByRole('region', { name: 'Erinnerungen' })
+    await expect(card.getByRole('switch')).toHaveCount(3)
+    for (const s of await card.getByRole('switch').all()) await expect(s).not.toBeChecked()
+    await card.getByTestId('reminder-ernaehrung.tracken').check()
+    await expect(card.getByTestId('reminders-device')).toBeVisible()
+    await expect(card.getByTestId('reminder-time-ernaehrung.tracken')).toHaveValue('19:00')
+    await card.getByTestId('reminder-time-ernaehrung.tracken').fill('07:30')
+    await card.getByTestId('reminder-time-ernaehrung.tracken').dispatchEvent('change')
+
+    const su = await (await request.post('/api/collections/_superusers/auth-with-password', {
+      data: { identity: 'admin@example.test', password: 'admin-passwort-123' },
+    })).json()
+    const headers = { Authorization: su.token }
+    const userId = await page.evaluate(() => JSON.parse(localStorage.getItem('pocketbase_auth') || '{}').record.id)
+    await expect
+      .poll(async () => (await (await request.get(`/api/collections/core_reminders/records/${userId}`, { headers })).json()).items)
+      .toEqual({ 'ernaehrung.tracken': { on: true, time: '07:30' } })
+    const saved = await (await request.get(`/api/collections/core_reminders/records/${userId}`, { headers })).json()
+    expect(saved.tz).toBe('Europe/Berlin')
+
+    // künstliche Uhr: morgen 07:30 in Berlin, dort ist noch nichts getrackt
+    const at = await page.evaluate(() => {
+      const d = new Date()
+      d.setDate(d.getDate() + 1)
+      d.setHours(7, 30, 0, 0)
+      return d.toISOString().replace('T', ' ')
+    })
+    const run = await (await request.post('/api/core/push/run', { headers, data: { now: at } })).json()
+    expect(run).toMatchObject({ reminders: 1, pushes: 1 })
+    const received = await (await request.get(`${pushOrigin}/__received`)).json()
+    expect(received.filter((r: { path: string }) => endpoint.endsWith(r.path))).toHaveLength(1)
+    // so holt der Service Worker den Text ab
+    const inbox = await (await request.post('/api/core/push/inbox', { data: { endpoint } })).json()
+    expect(inbox.messages).toEqual([{ title: 'Kalorien tracken', body: 'Heute ist noch nichts getrackt. Magst du dein Essen eintragen?', module: 'ernaehrung' }])
+
+    // ausschalten
+    await card.getByTestId('reminder-ernaehrung.tracken').uncheck()
+    await expect
+      .poll(async () => (await (await request.get(`/api/collections/core_reminders/records/${userId}`, { headers })).json()).items['ernaehrung.tracken'].on)
+      .toBe(false)
+
+    // Abmelden entfernt das Abo dieses Geräts
+    const subs = async () => (await (await request.get(`/api/collections/core_push/records?filter=${encodeURIComponent(`user = "${userId}"`)}`, { headers })).json()).items.length
+    expect(await subs()).toBe(1)
+    await page.getByRole('button', { name: 'Abmelden' }).click()
+    await expect.poll(subs).toBe(0)
+  })
+
+  test('ohne Push im Browser: Hinweis, Schalter gesperrt', async ({ page }) => {
+    await page.addInitScript(() => {
+      delete (window as unknown as Record<string, unknown>).PushManager
+    })
+    await registerWithNutrition(page)
+    await nav(page, 'Konto').click()
+    const card = page.getByRole('region', { name: 'Erinnerungen' })
+    await expect(card.getByTestId('reminders-unsupported')).toContainText('iOS 16.4')
+    await expect(card.getByRole('switch')).toHaveCount(2)
+    await expect(card.getByRole('switch').first()).toBeDisabled()
+  })
 })

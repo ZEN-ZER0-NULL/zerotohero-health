@@ -12,6 +12,7 @@
   import WeightCard from './components/WeightCard.svelte'
   import StreakCard from './components/StreakCard.svelte'
   import VacationCard from './components/VacationCard.svelte'
+  import ReminderCard from './components/ReminderCard.svelte'
   import ReportCard from './components/ReportCard.svelte'
   import Calendar from './components/Calendar.svelte'
   import { nav } from './lib/nav.svelte'
@@ -161,6 +162,7 @@
       </section>
       {#if profile.current}<ProfileCard />{/if}
       <VacationCard />
+      <ReminderCard />
       <AccountData />
       {#if auth.user.role === 'admin'}
         <AdminModules />
