@@ -5,7 +5,7 @@ import type { ModuleDescription } from '../../web/src/lib/registry.ts'
 export default {
   id: 'ernaehrung',
   name: 'Ernährung',
-  version: '0.1.0',
+  version: '1.0.0',
   accent: 'mauve',
   menu: {
     label: 'Ernährung',

@@ -174,6 +174,7 @@
       <ReminderCard />
       <AccountData />
       <button class="btn big secondary" type="button" onclick={() => go('privacy')}>{T.privacyOpen}</button>
+      <p class="small muted" data-testid="app-version">{T.appVersion(__APP_VERSION__)}</p>
       {#if auth.user.role === 'admin'}
         <AdminOperator />
         <AdminModules />

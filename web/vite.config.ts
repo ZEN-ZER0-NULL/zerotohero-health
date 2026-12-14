@@ -95,8 +95,12 @@ self.addEventListener('notificationclick', (e) => {
   }
 }
 
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+
 export default defineConfig({
   base: './',
+  // Versionsnummer der App (package.json), angezeigt unter Konto
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [svelte(), offlineServiceWorker()],
   // Module liegen außerhalb von web/: ihre Pakete kommen aus web/node_modules
   resolve: { dedupe: ['@zxing/browser', '@zxing/library'] },
