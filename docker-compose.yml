@@ -1,0 +1,17 @@
+services:
+  zth:
+    build: .
+    image: zerotohero-health:latest
+    container_name: zerotohero-health
+    restart: unless-stopped
+    # Läuft nie als root. Die Kennung muss Schreibrechte auf ./data haben
+    # (Standard 1000:1000; vorher: mkdir -p data).
+    user: "${ZTH_UID:-1000}:${ZTH_GID:-1000}"
+    ports:
+      # nur lokal erreichbar; nach außen über Tailscale oder einen Reverse Proxy mit HTTPS
+      - "127.0.0.1:8090:8090"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/pb/pb_data

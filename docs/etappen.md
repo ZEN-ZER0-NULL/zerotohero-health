@@ -11,14 +11,14 @@ Etappe 1 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist.
 - [ ] `.env.example` mit allen Einstellungen (Präfix `ZTH_`), `.gitignore`, `.dockerignore`
 
 ### Betrieb
-- [ ] `docker compose up -d --build` startet die App auf `127.0.0.1:8090`
-- [ ] `GET /api/health` antwortet mit 200, die Startseite lädt, das Manifest heißt „Zero to Hero Health“
-- [ ] Daten liegen in `./data`, der Container läuft nicht als root
+- [x] `docker compose up -d --build` startet die App auf `127.0.0.1:8090`
+- [x] `GET /api/health` antwortet mit 200, die Startseite lädt, das Manifest heißt „Zero to Hero Health“ (Startseite vorerst Platzhalter)
+- [x] Daten liegen in `./data`, der Container läuft nicht als root
 
 ### Konten
 - [ ] Konto anlegen, anmelden, abmelden in der App
-- [ ] Feld `role` am Nutzer (`user` oder `admin`); nur ein Admin kann Rollen ändern
-- [ ] `ZTH_OPEN_SIGNUP=false` sperrt die freie Registrierung (Test)
+- [x] Feld `role` am Nutzer (`user` oder `admin`); nur ein Admin kann Rollen ändern
+- [x] `ZTH_OPEN_SIGNUP=false` sperrt die freie Registrierung (Test)
 
 ### Modul-Register
 - [ ] Typ für die Modulbeschreibung (mindestens: id, Name, Version, Menüeintrag, Dashboard-Kacheln, gelieferte und gelesene Kennzahlen)
@@ -28,8 +28,8 @@ Etappe 1 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist.
 - [ ] Admin legt fest, welche Module auf der Instanz verfügbar sind; ein abgeschaltetes Modul erscheint weder im Menü noch auf dem Dashboard (Test). Das Ein- und Ausschalten pro Nutzer folgt in Etappe 2 (Entscheidung 9)
 
 ### Kennzahlen
-- [ ] Tabelle `core_metrics` (user, date, key, value, unit, source_module)
-- [ ] Test mit zwei Nutzern: B sieht und ändert keine Kennzahlen von A
+- [x] Tabelle `core_metrics` (user, date, key, value, unit, source_module)
+- [x] Test mit zwei Nutzern: B sieht und ändert keine Kennzahlen von A
 - [ ] Kennzahl-Schlüssel tragen den Modulnamen (`modul.kennzahl`). Ein Hook lehnt Kennzahlen ab, die kein Modul in seiner Beschreibung anmeldet, oder deren Schlüssel nicht zu `source_module` passt (Test). Code-Konvention, keine Sicherheitsgrenze (Entscheidung 8)
 
 ### Offline und Datenschutz
