@@ -311,3 +311,34 @@ test('Einrichtung prüft Eingaben; Profil änderbar; Einrichtung erneut starten'
   await expect(page.getByLabel('Geburtsjahr')).toHaveValue('1990')
   await expect(page.getByLabel('Größe in cm')).toHaveValue('176,5')
 })
+
+test('Alle Daten herunterladen, dann Konto löschen', async ({ page }) => {
+  const email = await register(page)
+  await nav(page, 'Konto').click()
+  const data = page.getByRole('region', { name: 'Deine Daten' })
+
+  const [download] = await Promise.all([page.waitForEvent('download'), data.getByRole('button', { name: 'Alle Daten herunterladen' }).click()])
+  expect(download.suggestedFilename()).toMatch(/^zerotohero-health-export-\d{4}-\d{2}-\d{2}\.json$/)
+  const json = JSON.parse(await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8'))
+  expect(json.account.email).toBe(email)
+  expect(json.tables.core_weights.map((w: { weight_kg: number }) => w.weight_kg)).toEqual([80])
+  expect(json.tables.core_profiles[0].birth_year).toBe(1990)
+  expect(JSON.stringify(json)).not.toContain('password')
+
+  // Löschen erst nach Bestätigung mit der eigenen E-Mail
+  await data.getByRole('button', { name: 'Konto löschen' }).click()
+  const final = data.getByRole('button', { name: 'Konto endgültig löschen' })
+  await expect(final).toBeDisabled()
+  await data.getByLabel('Zum Bestätigen deine E-Mail eingeben').fill('falsch@example.test')
+  await expect(final).toBeDisabled()
+  await data.getByLabel('Zum Bestätigen deine E-Mail eingeben').fill(email)
+  await final.click()
+  await expect(page.getByRole('status')).toHaveText('Dein Konto und alle Daten sind gelöscht.')
+  await expect(page.getByRole('heading', { name: 'Anmelden' })).toBeVisible()
+
+  // Anmeldung mit dem gelöschten Konto scheitert
+  await page.getByLabel('E-Mail').fill(email)
+  await page.getByLabel('Passwort').fill(password)
+  await page.getByRole('button', { name: 'Anmelden' }).click()
+  await expect(page.getByRole('alert')).toHaveText('E-Mail oder Passwort stimmt nicht.')
+})

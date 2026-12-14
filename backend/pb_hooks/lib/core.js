@@ -149,4 +149,29 @@ function parseJson(raw) {
   }
 }
 
-module.exports = { profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, mirrorWeight, CORE_METRICS }
+// ---------------------------------------------------------------------------
+// Export und Löschen (Entscheidung 16)
+// ---------------------------------------------------------------------------
+
+/** Alle Tabellen mit Feld `user`, das auf users verweist. */
+function userTables(app) {
+  const users = app.findCollectionByNameOrId("users")
+  const out = []
+  for (const c of app.findAllCollections("base")) {
+    const f = c.fields.getByName("user")
+    if (f && f.type() === "relation" && f.collectionId === users.id) out.push(c)
+  }
+  return out.sort((a, b) => (a.name < b.name ? -1 : 1))
+}
+
+/** Zeilen der Person aus allen Tabellen mit Feld `user`, nach Tabelle. */
+function exportUser(app, user) {
+  const tables = {}
+  for (const c of userTables(app)) {
+    const rows = app.findRecordsByFilter(c.name, "user = {:u}", "created", 0, 0, { u: user.id })
+    tables[c.name] = rows.map((r) => r.publicExport())
+  }
+  return tables
+}
+
+module.exports = { userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, mirrorWeight, CORE_METRICS }

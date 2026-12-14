@@ -365,6 +365,9 @@ test("Rollen: Admin ändert sie in der App, der letzte Admin behält seine", asy
   // zweiten Admin ernennen, dann darf A abgeben
   assert.equal((await a.req("PATCH", `/api/collections/users/records/${ub.id}`, { role: "admin" })).status, 200)
   assert.equal((await a.req("PATCH", `/api/collections/users/records/${ua.id}`, { role: "user" })).status, 200)
+  // B ist jetzt einziger Admin: Konto löschen geht erst nach Übergabe
+  await b.req("POST", "/api/collections/users/auth-refresh")
+  assert.equal((await b.req("DELETE", `/api/collections/users/records/${ub.id}`)).status, 400)
   // Admins ändern bei anderen nur die Rolle
   const c = client(pb.url)
   const uc = (await c.signup("yuri@example.test")).user
@@ -432,4 +435,75 @@ test("Profil: nur für die eigene Person, ID ist die Person, Grenzen geprüft", 
   const su = client(pb.url)
   await su.superuser()
   assert.equal((await su.req("GET", `${P}/${ua.id}`)).status, 404)
+})
+
+test("Export: alle eigenen Zeilen aus Tabellen mit Feld user, auch von Modulen; keine Kataloge, keine Fremddaten, keine Hashes", async () => {
+  const su = client(pb.url)
+  await su.superuser()
+  const users = (await su.req("GET", "/api/collections/users")).json
+  // Modul-Tabelle wie in Etappe 3: eigene Zeilen und Katalog-Zeilen (leeres user)
+  const col = await su.req("POST", "/api/collections", {
+    name: "testmodul_entries",
+    type: "base",
+    listRule: 'user = "" || user = @request.auth.id',
+    fields: [
+      { name: "user", type: "relation", collectionId: users.id, maxSelect: 1, cascadeDelete: true },
+      { name: "title", type: "text" },
+      { name: "created", type: "autodate", onCreate: true },
+    ],
+  })
+  assert.equal(col.status, 200, JSON.stringify(col.json))
+
+  const a = client(pb.url)
+  const ua = (await a.signup("export-a@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("export-b@example.test")).user
+  const E = "/api/collections/testmodul_entries/records"
+  for (const [user, title] of [[ua.id, "A1"], [ua.id, "A2"], [ub.id, "B1"], ["", "Katalog"]]) {
+    const r = await su.req("POST", E, { user, title })
+    assert.equal(r.status, 200, JSON.stringify(r.json))
+  }
+  await a.req("POST", "/api/collections/core_weights/records", { user: ua.id, date: "2026-12-01", weight_kg: 70, changed: 1 })
+  await b.req("POST", "/api/collections/core_weights/records", { user: ub.id, date: "2026-12-01", weight_kg: 90, changed: 1 })
+
+  assert.equal((await client(pb.url).req("GET", "/api/core/export")).status, 401)
+  const ex = await a.req("GET", "/api/core/export")
+  assert.equal(ex.status, 200)
+  assert.equal(ex.json.account.email, "export-a@example.test")
+  assert.deepEqual(ex.json.tables.testmodul_entries.map((r) => r.title).sort(), ["A1", "A2"])
+  assert.deepEqual(ex.json.tables.core_weights.map((r) => r.weight_kg), [70])
+  assert.ok("core_metrics" in ex.json.tables)
+  assert.ok("core_profiles" in ex.json.tables)
+  const text = JSON.stringify(ex.json)
+  assert.ok(!text.includes(ub.id), "keine Daten von B")
+  assert.ok(!text.includes("Katalog"), "keine Katalog-Zeilen")
+  for (const secret of ["password", "tokenKey", "passwordHash"]) assert.ok(!text.includes(secret), secret)
+
+  // Konto löschen: eigene Zeilen weg, B und Katalog bleiben
+  assert.equal((await b.req("DELETE", `/api/collections/users/records/${ua.id}`)).status, 404)
+  assert.equal((await a.req("DELETE", `/api/collections/users/records/${ua.id}`)).status, 204)
+  const left = (await su.req("GET", `${E}?perPage=500`)).json.items.map((r) => r.title).sort()
+  assert.deepEqual(left, ["B1", "Katalog"])
+  const weights = (await su.req("GET", `/api/collections/core_weights/records?perPage=500&filter=${encodeURIComponent(`user="${ua.id}"`)}`)).json.items
+  assert.equal(weights.length, 0)
+  const metrics = (await su.req("GET", `/api/collections/core_metrics/records?perPage=500&filter=${encodeURIComponent(`user="${ua.id}"`)}`)).json.items
+  assert.equal(metrics.length, 0)
+  assert.equal((await b.req("GET", "/api/collections/core_weights/records")).json.items.length, 1)
+
+  assert.equal((await su.req("DELETE", "/api/collections/testmodul_entries")).status, 204)
+})
+
+test("Jede Tabelle mit Feld user hat dort cascadeDelete", async () => {
+  const su = client(pb.url)
+  await su.superuser()
+  const users = (await su.req("GET", "/api/collections/users")).json
+  const all = (await su.req("GET", "/api/collections?perPage=500")).json.items
+  const withUser = all.filter((c) => c.fields.some((f) => f.name === "user" && f.type === "relation" && f.collectionId === users.id))
+  for (const name of ["core_metrics", "core_weights", "core_profiles"]) {
+    assert.ok(withUser.some((c) => c.name === name), name)
+  }
+  for (const c of withUser) {
+    const f = c.fields.find((x) => x.name === "user")
+    assert.equal(f.cascadeDelete, true, `${c.name}.user braucht cascadeDelete`)
+  }
 })

@@ -31,7 +31,7 @@ export async function startPocketBase({ env = {}, port, catalog = TEST_CATALOG, 
   execFileSync(PB_BIN, ["superuser", "upsert", SUPERUSER.email, SUPERUSER.password, ...args], { stdio: "ignore", env: runEnv })
   port = port || 18000 + Math.floor(Math.random() * 2000)
   const url = `http://127.0.0.1:${port}`
-  const proc = spawn(PB_BIN, ["serve", "--http", `127.0.0.1:${port}`, ...args], {
+  const proc = spawn(PB_BIN, ["serve", "--http", `127.0.0.1:${port}`, "--automigrate=false", ...args], {
     env: runEnv,
     stdio: ["ignore", "pipe", "pipe"],
   })
