@@ -40,9 +40,10 @@ Regeln, die beim Bauen geprüft werden (`npm run modules` im Ordner `web`):
 - `id` entspricht dem Ordnernamen, nur `a-z`, `0-9` und `_`, einmalig; `core` ist reserviert.
 - Version im Format `X.Y.Z`, Akzentfarbe aus der Palette des Kerns.
 - Gelieferte Kennzahlen beginnen mit `<id>.` und sind einmalig.
-- Gelesene Kennzahlen muss ein anderes Modul liefern.
+- Gelesene Kennzahlen muss ein anderes Modul oder der Kern liefern (`core.gewicht_kg`).
 - Seiten und Kacheln verweisen auf vorhandene `.svelte`-Dateien im Modulordner.
 - Einrichtungsschritte und Sicherheitsfragen haben gültige, einmalige IDs; jede Frage hat einen Hinweis, der bei „Ja“ erscheint.
+- Ein Einrichtungsschritt kann eine eigene Komponente zeigen (`component`). Sie bekommt die Prop `onvalidate` und meldet damit eine Funktion an, die vor „Weiter“ prüft, die Angaben des Moduls über die Warteschlange speichert und `true` zurückgibt, wenn es weitergehen darf (Typ `OnboardingStepProps`).
 
 `npm run modules` schreibt danach `backend/pb_hooks/lib/registry.js`. Der Server lehnt Kennzahlen ab, die dort nicht stehen. Die Datei wird mit eingecheckt; die CI prüft, ob sie aktuell ist.
 

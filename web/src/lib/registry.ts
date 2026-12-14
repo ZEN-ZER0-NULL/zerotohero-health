@@ -49,6 +49,20 @@ export type OnboardingStep = {
   title: string
   text?: string
   safety?: SafetyQuestion[]
+  /**
+   * Eigene Komponente des Moduls (Dateiname ohne .svelte im Modulordner), etwa für Tempo oder
+   * Ernährungsform. Sie bekommt die Prop `onvalidate` (siehe OnboardingStepProps).
+   */
+  component?: string
+}
+
+/**
+ * Props einer Einrichtungs-Komponente. Die Komponente meldet mit onvalidate eine Funktion an;
+ * die Einrichtung ruft sie vor „Weiter“ auf. Sie prüft, speichert die Angaben des Moduls
+ * (über die Warteschlange) und gibt true zurück, wenn es weitergehen darf.
+ */
+export type OnboardingStepProps = {
+  onvalidate: (fn: () => boolean | Promise<boolean>) => void
 }
 
 /** Beschreibungsdatei eines Moduls: modules/<id>/modul.ts, Standard-Export. */
@@ -65,6 +79,9 @@ export type ModuleDescription = {
   /** eigene Schritte in der Einrichtung */
   onboarding?: OnboardingStep[]
 }
+
+/** Kennzahlen, die der Kern selbst liefert (Entscheidung 12). Module dürfen sie lesen. */
+export const CORE_METRICS: MetricDef[] = [{ key: 'core.gewicht_kg', label: 'Gewicht', unit: 'kg' }]
 
 export const ID_PATTERN = /^[a-z][a-z0-9_]*$/
 export const KEY_PATTERN = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/
@@ -92,6 +109,7 @@ export function validateModules(
   const problems: string[] = []
   const ids = new Set<string>()
   const provided = new Set<string>()
+  const core = new Set(CORE_METRICS.map((k) => k.key))
 
   for (const { folder, description: m } of mods) {
     const at = `Modul „${folder}“`
@@ -126,6 +144,7 @@ export function validateModules(
       if (stepIds.has(st.id)) problems.push(`${at}: Einrichtungsschritt „${st.id}“ ist doppelt.`)
       stepIds.add(st.id)
       if (!st.title?.trim()) problems.push(`${at}: Einrichtungsschritt „${st.id}“ ohne Titel.`)
+      if (st.component && hasFile && !hasFile(folder, st.component)) problems.push(`${at}: Einrichtungsschritt „${st.component}.svelte“ fehlt.`)
       for (const q of st.safety ?? []) {
         if (!ID_PATTERN.test(q.id ?? '')) problems.push(`${at}: Sicherheitsfrage „${q.id}“ ist ungültig (a-z, 0-9, _).`)
         if (questionIds.has(q.id)) problems.push(`${at}: Sicherheitsfrage „${q.id}“ ist doppelt.`)
@@ -143,7 +162,7 @@ export function validateModules(
   // gelesene Kennzahlen erst prüfen, wenn alle gelieferten bekannt sind
   for (const { folder, description: m } of mods) {
     for (const r of m?.reads ?? []) {
-      if (!provided.has(r)) problems.push(`Modul „${folder}“: liest „${r}“, das kein Modul liefert.`)
+      if (!provided.has(r) && !core.has(r)) problems.push(`Modul „${folder}“: liest „${r}“, das kein Modul liefert.`)
     }
   }
   if (problems.length) throw new RegistryError(problems)

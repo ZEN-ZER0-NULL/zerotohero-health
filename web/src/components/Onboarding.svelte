@@ -4,7 +4,7 @@
   import { onMount } from 'svelte'
   import { profile, saveProfile } from '../lib/profile.svelte'
   import { draftFrom, readDraft, type ProfileField } from '../lib/profile'
-  import { offered } from '../lib/modules.svelte'
+  import { offered, findComponent } from '../lib/modules.svelte'
   import { onboardingSteps } from '../lib/registry'
   import { weights, loadWeights, saveWeight } from '../lib/weights.svelte'
   import { parseWeight } from '../lib/weights'
@@ -21,6 +21,8 @@
   let errors = $state<Record<string, string>>({})
   let index = $state(0)
   let busy = $state(false)
+  // Prüf- und Speicherfunktion der Komponente im aktuellen Modul-Schritt
+  let stepCheck: (() => boolean | Promise<boolean>) | null = null
 
   onMount(async () => {
     await loadWeights()
@@ -48,21 +50,23 @@
     goal: ['goal', 'target_weight_kg'],
   }
 
-  function valid(): boolean {
+  async function valid(): Promise<boolean> {
     errors = {}
     if (step.kind in FIELDS) errors = readDraft(draft, FIELDS[step.kind]).errors
     if (step.kind === 'body' && parseWeight(weightInput) === null) errors = { ...errors, weight: T.weightInvalid }
     if (step.kind === 'module') {
       const { module, step: s } = moduleSteps[step.n]
       if ((s.safety ?? []).some((q) => typeof safety[`${module}.${q.id}`] !== 'boolean')) errors = { safety: T.errSafety }
+      else if (stepCheck && !(await stepCheck())) errors = { component: 'x' }
     }
     return Object.keys(errors).length === 0
   }
 
   async function next(e: SubmitEvent) {
     e.preventDefault()
-    if (!valid()) return
+    if (!(await valid())) return
     if (!last) {
+      stepCheck = null
       index++
       window.scrollTo(0, 0)
       return
@@ -127,6 +131,12 @@
       {#if ms.step.safety?.length}
         <SafetyQuestions module={ms.module} questions={ms.step.safety} bind:answers={safety} />
       {/if}
+      {#if ms.step.component}
+        {@const Step = findComponent(ms.module, ms.step.component)}
+        {#key ms.module + ms.step.id}
+          {#if Step}<Step onvalidate={(fn: () => boolean | Promise<boolean>) => (stepCheck = fn)} />{/if}
+        {/key}
+      {/if}
       {#if errors.safety}<p class="banner error" role="alert">{T.errSafety}</p>{/if}
     {:else}
       <h1>{T.install}</h1>
@@ -137,7 +147,7 @@
 
     <div class="row nav">
       {#if index > 0}
-        <button type="button" class="btn secondary" onclick={() => (index = Math.max(0, index - 1))}>{T.back}</button>
+        <button type="button" class="btn secondary" onclick={() => ((stepCheck = null), (index = Math.max(0, index - 1)))}>{T.back}</button>
       {/if}
       <button type="submit" class="btn grow" disabled={busy}>{last ? T.finish : T.next}</button>
     </div>

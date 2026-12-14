@@ -82,8 +82,9 @@ describe('Modulwahl pro Nutzer (Entscheidung 9)', () => {
 describe('Einrichtungsschritte der Module', () => {
   it('Testmodul hängt seinen Schritt mit Sicherheitsfragen an', () => {
     const steps = onboardingSteps(validateModules([{ folder: 'testmodul', description: testmodul }]))
-    expect(steps).toHaveLength(1)
+    expect(steps.map((s) => s.step.id)).toEqual(['sicherheit', 'ziel'])
     expect(steps[0].module).toBe('testmodul')
+    expect(steps[1].step.component).toBe('Schritt')
     expect(steps[0].step.safety?.map((q) => safetyKey('testmodul', q.id))).toEqual(['testmodul.herz', 'testmodul.gelenke'])
   })
   it('prüft IDs, Titel, Frage und Hinweis', () => {
@@ -105,5 +106,33 @@ describe('Einrichtungsschritte der Module', () => {
       expect(p.some((x) => x.includes('braucht Frage und Hinweis'))).toBe(true)
       expect(p.some((x) => x.includes('„q“ ist doppelt'))).toBe(true)
     }
+  })
+})
+
+describe('Einrichtungsschritte mit eigener Komponente', () => {
+  it('fehlende Komponente wird gemeldet, vorhandene angenommen', async () => {
+    const { existsSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const dir = join(__dirname, '../fixtures/modules')
+    const hasFile = (f: string, c: string) => existsSync(join(dir, f, `${c}.svelte`))
+    expect(() => validateModules([{ folder: 'testmodul', description: testmodul }], hasFile)).not.toThrow()
+    const bad = { ...testmodul, onboarding: [{ id: 'x', title: 'X', component: 'Fehlt' }] }
+    try {
+      validateModules([{ folder: 'testmodul', description: bad }], hasFile)
+      expect.unreachable()
+    } catch (e) {
+      expect((e as RegistryError).problems).toEqual(['Modul „testmodul“: Einrichtungsschritt „Fehlt.svelte“ fehlt.'])
+    }
+  })
+})
+
+describe('Kennzahlen des Kerns', () => {
+  it('Server und Register kennen dieselben', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const { CORE_METRICS } = await import('../../src/lib/registry')
+    const src = readFileSync(join(__dirname, '../../../backend/pb_hooks/lib/core.js'), 'utf8')
+    const server = JSON.parse(src.match(/const CORE_METRICS = (\[.*?\])/)![1])
+    expect(server).toEqual(CORE_METRICS.map((m) => m.key))
   })
 })

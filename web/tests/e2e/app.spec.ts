@@ -119,7 +119,7 @@ test('Admin sieht die Module der Instanz, normale Nutzer nicht', async ({ page, 
   await nav(page, 'Konto').click()
   const section = page.getByRole('region', { name: 'Module dieser Instanz' })
   await expect(section).toBeVisible()
-  await expect(section).toContainText('Es sind keine Module eingebaut.')
+  await expect(section.getByRole('button', { name: 'Ernährung: an' })).toBeVisible()
 
   // Datensicherung: Zeitplan, Stand, Hinweis auf externe Kopie
   const backups = page.getByRole('region', { name: 'Datensicherung' })
@@ -347,4 +347,53 @@ test('Alle Daten herunterladen, dann Konto löschen', async ({ page }) => {
   await page.getByLabel('Passwort').fill(password)
   await page.getByRole('button', { name: 'Anmelden' }).click()
   await expect(page.getByRole('alert')).toHaveText('E-Mail oder Passwort stimmt nicht.')
+})
+
+test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wieder abwählen', async ({ page }) => {
+  const email = `e2e-${Date.now()}-m@example.test`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Noch kein Konto? Registrieren' }).click()
+  await page.getByLabel('E-Mail').fill(email)
+  await page.getByLabel(/Passwort/).fill(password)
+  await page.getByRole('button', { name: 'Registrieren' }).click()
+  await page.getByLabel('Geburtsjahr').fill('1990')
+  await page.getByRole('button', { name: 'weiblich' }).click()
+  await page.getByLabel('Größe in cm').fill('168')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByLabel('Aktuelles Gewicht in kg').fill('70')
+  await page.getByRole('button', { name: /^Sitzend Bürojob/ }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Gewicht halten' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+
+  // Ernährung wählen: Schritt des Moduls erscheint
+  await page.getByRole('button', { name: 'Ernährung: aus' }).click()
+  await expect(page.getByText(/Schritt 4 von 6/)).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('heading', { name: 'Vor dem Start' })).toBeVisible()
+  // ohne Antworten geht es nicht weiter
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Bitte jede Frage mit Ja oder Nein beantworten.')
+  const questions = page.getByRole('group')
+  for (let i = 0; i < 4; i++) await questions.nth(i).getByRole('button', { name: 'Nein' }).click()
+  // „Ja“ zeigt den Hinweis des Moduls
+  await questions.nth(0).getByRole('button', { name: 'Ja' }).click()
+  await expect(page.getByRole('note')).toContainText('kein Kaloriendefizit')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Fertig' }).click()
+
+  // Menü und Kachel oben unter „Heute“, vor „Fortschritt“
+  await expect(nav(page, 'Ernährung')).toBeVisible()
+  const budget = page.getByRole('region', { name: 'Kalorienbudget' })
+  const progress = page.getByRole('region', { name: 'Fortschritt' })
+  await expect(budget).toBeVisible()
+  const [yb, yp] = [(await budget.boundingBox())!.y, (await progress.boundingBox())!.y]
+  expect(yb).toBeLessThan(yp)
+
+  // im Profil abwählen: Menü und Kachel verschwinden
+  await nav(page, 'Konto').click()
+  await page.getByRole('region', { name: 'Meine Module' }).getByRole('button', { name: 'Ernährung: an' }).click()
+  await expect(nav(page, 'Ernährung')).toHaveCount(0)
+  await nav(page, 'Start').click()
+  await expect(page.getByRole('region', { name: 'Kalorienbudget' })).toHaveCount(0)
 })

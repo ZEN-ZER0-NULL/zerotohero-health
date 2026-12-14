@@ -1,0 +1,43 @@
+import type { ModuleDescription } from '../../web/src/lib/registry.ts'
+
+// Modul Ernährung (Etappe 3). Die Beschreibung darf nur Typen importieren (modules/README.md),
+// deshalb stehen Menü, Kacheln und Sicherheitsfragen hier; alle übrigen Texte in texte.ts (Regel 14).
+export default {
+  id: 'ernaehrung',
+  name: 'Ernährung',
+  version: '0.1.0',
+  accent: 'mauve',
+  menu: {
+    label: 'Ernährung',
+    // Gabel und Messer
+    icon: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-1.7 0-3 2-3 5s1.3 4 3 4v9',
+    page: 'Seite',
+  },
+  tiles: [{ id: 'budget', title: 'Kalorienbudget', component: 'KachelBudget', area: 'today' }],
+  provides: [
+    { key: 'ernaehrung.kcal', label: 'Gegessen', unit: 'kcal' },
+    { key: 'ernaehrung.wasser_ml', label: 'Getrunken', unit: 'ml' },
+  ],
+  reads: ['core.gewicht_kg'],
+  onboarding: [
+    {
+      id: 'sicherheit',
+      title: 'Vor dem Start',
+      text: 'Ein paar Fragen, damit die App dein Ziel sicher plant. Die Antworten lassen sich im Profil ändern.',
+      safety: [
+        { id: 'pregnant', question: 'Bist du schwanger?', hint: 'In der Schwangerschaft plant die App kein Kaloriendefizit. Deinen Bedarf besprichst du am besten mit Hebamme, Ärztin oder Arzt.' },
+        { id: 'breastfeeding', question: 'Stillst du?', hint: 'In der Stillzeit steigt der Bedarf. Die App plant kein Defizit. Sprich Änderungen mit Hebamme, Ärztin oder Arzt ab.' },
+        {
+          id: 'eating_disorder',
+          question: 'Hast oder hattest du eine Essstörung?',
+          hint: 'Bei einer Essstörung, auch einer früheren, kann Kalorien tracken belasten. Die App plant dann kein Defizit. Unterstützung gibt es zum Beispiel bei deiner Hausarztpraxis oder einer Beratungsstelle für Essstörungen.',
+        },
+        {
+          id: 'diabetes',
+          question: 'Hast du Diabetes und nimmst Insulin oder Sulfonylharnstoffe?',
+          hint: 'Mit diesen Medikamenten kann weniger Essen zu Unterzuckerung führen. Sprich Änderungen an deiner Ernährung vorher mit deinem Diabetes-Team ab.',
+        },
+      ],
+    },
+  ],
+} satisfies ModuleDescription
