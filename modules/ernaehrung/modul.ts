@@ -13,7 +13,10 @@ export default {
     icon: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-1.7 0-3 2-3 5s1.3 4 3 4v9',
     page: 'Seite',
   },
-  tiles: [{ id: 'budget', title: 'Kalorienbudget', component: 'KachelBudget', area: 'today' }],
+  tiles: [
+    { id: 'budget', title: 'Kalorienbudget', component: 'KachelBudget', area: 'today' },
+    { id: 'wasser', title: 'Wasser', component: 'KachelWasser', area: 'today' },
+  ],
   provides: [
     { key: 'ernaehrung.kcal', label: 'Gegessen', unit: 'kcal' },
     { key: 'ernaehrung.wasser_ml', label: 'Getrunken', unit: 'ml' },

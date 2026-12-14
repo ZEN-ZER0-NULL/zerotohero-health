@@ -14,4 +14,13 @@ function checkAvoid(record) {
   }
 }
 
-module.exports = { checkAvoid }
+/** Fasten: Ende 0 (läuft) oder nach dem Beginn, höchstens 7 Tage. */
+function checkFast(record) {
+  const start = record.getInt("start")
+  const end = record.getInt("end")
+  if (end !== 0 && (end <= start || end - start > 7 * 86400000)) {
+    throw new BadRequestError("Das Ende muss nach dem Beginn liegen (höchstens 7 Tage).", { end: new ValidationError("end_invalid", "Ende ungültig.") })
+  }
+}
+
+module.exports = { checkAvoid, checkFast }
