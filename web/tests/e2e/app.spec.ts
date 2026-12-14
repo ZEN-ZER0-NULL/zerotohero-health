@@ -646,3 +646,51 @@ test('Budget: Bedarf aus Profil und Gewicht, Tempo, Wochenschnitt, Filter nach E
   await expect(page.getByTestId('budget-kcal')).toHaveText(de(slower - 200))
   await expect(page.getByText('Ziel aus dem Plan-Check')).toBeVisible()
 })
+
+test('Wasser und Fasten: Ziel nach EFSA, Kachel, Kennzahl, Timer', async ({ page }) => {
+  await registerWithNutrition(page)
+  // männlich: 2,5 l × 80 % = 2.000 ml aus Getränken
+  const kachel = page.getByRole('region', { name: 'Wasser', exact: true })
+  await expect(kachel).toContainText('von 2.000 ml')
+  await kachel.getByRole('button', { name: '250 ml trinken' }).click()
+  await expect(kachel.getByTestId('water-ml')).toHaveText('250')
+
+  await nav(page, 'Ernährung').click()
+  const card = page.getByRole('region', { name: 'Wasser', exact: true })
+  await card.getByLabel('Andere Menge in ml').fill('400')
+  await card.getByRole('button', { name: 'Eintragen' }).click()
+  await expect(card.getByTestId('water-ml')).toHaveText('650')
+  await card.getByRole('button', { name: /^250 ml von .* löschen$/ }).click()
+  await expect(card.getByTestId('water-ml')).toHaveText('400')
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const token = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}').token
+        const r = await fetch('/api/collections/core_metrics/records?filter=' + encodeURIComponent('key="ernaehrung.wasser_ml"'), { headers: { Authorization: token } })
+        return (await r.json()).items.map((m: { value: number }) => m.value)
+      }),
+    )
+    .toEqual([400])
+
+  // Fasten ist aus, bis es eingeschaltet wird
+  await expect(page.getByRole('region', { name: 'Fasten', exact: true })).toHaveCount(0)
+  await page.getByLabel('Fasten-Timer zeigen').check()
+  const fast = page.getByRole('region', { name: 'Fasten', exact: true })
+  await expect(fast).toContainText('beschleunigt das Abnehmen nicht')
+  await expect(fast.getByRole('button', { name: '16:8' })).toHaveAttribute('aria-pressed', 'true')
+  await fast.getByRole('button', { name: '14:10' }).click()
+  await expect(fast.getByRole('button', { name: '14:10' })).toHaveAttribute('aria-pressed', 'true')
+  await fast.getByRole('button', { name: 'Fasten starten' }).click()
+  await expect(fast.getByTestId('fast-status')).toHaveText('0:00 h von 14 h')
+  await page.reload()
+  await nav(page, 'Ernährung').click()
+  await expect(page.getByTestId('fast-status')).toHaveText('0:00 h von 14 h')
+  await page.getByRole('button', { name: 'Fasten beenden' }).click()
+  await expect(page.getByRole('region', { name: 'Fasten', exact: true })).toContainText('Zuletzt')
+
+  // Wasser ausschalten: Karte weg, Kachel zeigt Hinweis
+  await page.getByLabel('Wasser tracken').uncheck()
+  await expect(page.getByRole('region', { name: 'Wasser', exact: true })).toHaveCount(0)
+  await nav(page, 'Start').click()
+  await expect(page.getByText('Wasser ist ausgeschaltet.')).toBeVisible()
+})

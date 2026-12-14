@@ -327,3 +327,35 @@ test("Einstellungen: eine pro Person, ID = Person, nur für die eigene Person", 
   const exp = (await a.req("GET", "/api/core/export")).json
   assert.equal((exp.tables || exp).ernaehrung_settings[0].diet, "vegetarian")
 })
+
+test("Wasser und Fasten: nur eigene Person, Kennzahl ernaehrung.wasser_ml, Ende nach Beginn", async () => {
+  const W = "/api/collections/ernaehrung_water/records"
+  const FA = "/api/collections/ernaehrung_fasts/records"
+  const a = client(pb.url)
+  const ua = (await a.signup("water-a@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("water-b@example.test")).user
+  const wasser = async (c, date) => {
+    const items = (await c.req("GET", `${M}?filter=${encodeURIComponent(`key="ernaehrung.wasser_ml" && date="${date}"`)}`)).json.items
+    return items.length ? items[0].value : null
+  }
+
+  const g1 = (await a.req("POST", W, { user: ua.id, date: "2026-12-14", ml: 250, changed: 1 })).json
+  await a.req("POST", W, { user: ua.id, date: "2026-12-14", ml: 500, changed: 1 })
+  assert.equal(await wasser(a, "2026-12-14"), 750)
+  assert.notEqual((await a.req("POST", W, { user: ub.id, date: "2026-12-14", ml: 250 })).status, 200)
+  assert.equal((await a.req("POST", W, { user: ua.id, date: "2026-12-14", ml: 0 })).status, 400)
+  assert.equal((await b.req("GET", W)).json.items.length, 0)
+  assert.equal((await b.req("DELETE", `${W}/${g1.id}`)).status, 404)
+  await a.req("DELETE", `${W}/${g1.id}`)
+  assert.equal(await wasser(a, "2026-12-14"), 500)
+  assert.equal(await wasser(b, "2026-12-14"), null)
+
+  const start = Date.parse("2026-12-14T19:00:00Z")
+  const f = await a.req("POST", FA, { user: ua.id, date: "2026-12-14", start, end: 0, goal_hours: 16, changed: 1 })
+  assert.equal(f.status, 200)
+  assert.equal((await a.req("PATCH", `${FA}/${f.json.id}`, { end: start - 1, changed: 2 })).status, 400)
+  assert.equal((await a.req("PATCH", `${FA}/${f.json.id}`, { end: start + 16 * 3600000, changed: 2 })).status, 200)
+  assert.equal((await b.req("GET", `${FA}/${f.json.id}`)).status, 404)
+  assert.notEqual((await a.req("POST", FA, { user: ub.id, date: "2026-12-14", start })).status, 200)
+})

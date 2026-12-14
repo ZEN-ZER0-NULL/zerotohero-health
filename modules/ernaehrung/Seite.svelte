@@ -18,7 +18,10 @@
   import BudgetCard from './BudgetCard.svelte'
   import PlanCheck from './PlanCheck.svelte'
   import Ziel from './Ziel.svelte'
-  import { loadZiel, afterSync as zielAfterSync } from './ziel.svelte'
+  import WasserCard from './WasserCard.svelte'
+  import FastenCard from './FastenCard.svelte'
+  import { loadWasser, afterSync as wasserAfterSync } from './wasser.svelte'
+  import { loadZiel, saveSettings, ziel, afterSync as zielAfterSync } from './ziel.svelte'
   import { getProfile } from '../../web/src/lib/profile.svelte'
 
   type View =
@@ -44,11 +47,13 @@
     void loadOwnFoods()
     void loadDiary()
     void loadZiel()
+    void loadWasser()
   })
   $effect(() => {
     if (!syncState.syncing) {
       void afterSync()
       void zielAfterSync()
+      void wasserAfterSync()
     }
   })
 
@@ -92,6 +97,13 @@
 
 <BudgetCard {sum} {date} entries={diary.entries} />
 {#if date === today}<PlanCheck />{/if}
+{#if !ziel.settings?.water_off}
+  <section class="card stack" aria-label={TE.waterTitle}>
+    <h2>{TE.waterTitle}</h2>
+    <WasserCard {date} />
+  </section>
+{/if}
+{#if ziel.settings?.fasting && date === today}<FastenCard />{/if}
 
 {#if message}<p class="banner warn" role="status">{message}<button type="button" aria-label={T.sheetClose} onclick={() => (message = '')}>✕</button></p>{/if}
 
@@ -143,6 +155,12 @@
 <section class="card stack" aria-labelledby="ern-ziel">
   <h2 id="ern-ziel">{TE.zielTitle}</h2>
   <Ziel goal={getProfile('ernaehrung')?.goal ?? ''} onsaved={() => {}} />
+</section>
+
+<section class="card stack" aria-labelledby="ern-extras">
+  <h2 id="ern-extras">{TE.extrasTitle}</h2>
+  <label class="toggle"><input type="checkbox" checked={!ziel.settings?.water_off} onchange={(e) => saveSettings({ water_off: !e.currentTarget.checked })} /> {TE.waterToggle}</label>
+  <label class="toggle"><input type="checkbox" checked={!!ziel.settings?.fasting} onchange={(e) => saveSettings({ fasting: e.currentTarget.checked })} /> {TE.fastToggle}</label>
 </section>
 
 <section class="card stack" aria-labelledby="ern-meine">
@@ -210,4 +228,6 @@
   .daynav { margin-bottom: var(--gap); }
   .center { text-align: center; margin: 0; }
   .wrap { flex-wrap: wrap; }
+  .toggle { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--mauve); }
 </style>

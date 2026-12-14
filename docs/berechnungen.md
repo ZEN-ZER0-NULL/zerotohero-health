@@ -70,6 +70,23 @@ Alle 14 Tage nach Planbeginn bzw. dem letzten Plan-Check:
 4. Sonst: Ziel + (beobachtet − geplant) × 7.700 / 7.
 5. Änderung höchstens ±200 kcal pro Schritt, unter 50 kcal keine Änderung, nie unter die Untergrenze. Die Person entscheidet. [Festlegung]
 
+## Ernährung: Wasser
+
+Code: `modules/ernaehrung/wasser.ts`, Tests: `modules/ernaehrung/tests/wasser.test.ts`, Browser-Test „Wasser und Fasten“. Kennzahl: `ernaehrung.wasser_ml` (Summe des Tages, vom Server berechnet).
+
+- **Tagesziel nach EFSA (2010):** angemessene Gesamtwasserzufuhr 2,0 l (Frauen) bzw. 2,5 l (Männer) pro Tag, davon etwa 80 % aus Getränken und 20 % aus Lebensmitteln. Die App zeigt den Getränkeanteil: 2,0 l × 0,8 = 1.600 ml bzw. 2,5 l × 0,8 = 2.000 ml, auf 50 ml gerundet (Entscheidung 25). [Belegt: EFSA 2010]
+- **Schwangerschaft und Stillzeit:** EFSA nennt +300 ml (Schwangerschaft) bzw. +700 ml (Stillzeit) Gesamtwasser; die App rechnet davon ebenfalls 80 % dazu. [Belegt: EFSA 2010]
+- Hitze und Sport erhöhen den Bedarf; die App passt das Ziel nicht automatisch an. [Festlegung]
+
+## Ernährung: Fasten
+
+Code: `modules/ernaehrung/wasser.ts` (Timer), Tabelle `ernaehrung_fasts`. Fasten ist optional und standardmäßig aus.
+
+- In Meta-Analysen randomisierter Studien führt intermittierendes Fasten bei gleicher Energiezufuhr zu ähnlichem Gewichtsverlust wie tägliche Kalorienreduktion. Die App stellt Fasten deshalb als Hilfe zum Durchhalten dar, nicht als Beschleuniger. [Belegt: siehe Quellen; einzelne Analysen zeigen kleine Vorteile, die Studien sind meist kurz]
+- Auswahl 12, 14, 16 (Standard) oder 18 Stunden; ein Fasten darf höchstens 7 Tage lang eingetragen sein. [Festlegung]
+- Der Timer rechnet mit Zeitpunkten in ms; das Datum ist der lokale Kalendertag des Starts (Regel 12), Laufzeit über Mitternacht ist getestet.
+- Bei Schwangerschaft, Stillzeit, Essstörung oder Diabetes zeigt die App einen Hinweis, das mit Ärztin oder Arzt abzusprechen. Keine Dosis- oder Therapiehinweise (Regel 8). [Festlegung]
+
 ## Quellen (Ernährung)
 
 - Mifflin MD et al. (1990): A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr 51(2):241–247. DOI 10.1093/ajcn/51.2.241 [Trainingswissen]
@@ -77,4 +94,8 @@ Alle 14 Tage nach Planbeginn bzw. dem letzten Plan-Check:
 - Hall KD et al. (2011): Quantification of the effect of energy imbalance on bodyweight. Lancet 378(9793):826–837. DOI 10.1016/S0140-6736(11)60812-X [Trainingswissen]
 - Morton RW et al. (2018): A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 52(6):376–384. https://pubmed.ncbi.nlm.nih.gov/28698222/ (Korrektur: https://pubmed.ncbi.nlm.nih.gov/32943392/)
 - DGE (2015): FAQ Energie, PAL-Tabelle (siehe oben).
+- EFSA Panel on Dietetic Products, Nutrition and Allergies (2010): Scientific Opinion on Dietary reference values for water. EFSA Journal 8(3):1459. DOI 10.2903/j.efsa.2010.1459
+- Intermittierende vs. kontinuierliche Energierestriktion, Meta-Analyse von RCTs bei Erwachsenen (2023): https://pubmed.ncbi.nlm.nih.gov/37827491/
+- Netzwerk-Meta-Analyse verschiedener Fastenformen und Kalorienrestriktion (2025): https://pubmed.ncbi.nlm.nih.gov/40367516/
+- Isokalorisches Fasten vs. tägliche Restriktion, systematischer Review: https://pubmed.ncbi.nlm.nih.gov/36126910/
 

@@ -108,3 +108,36 @@ onRecordUpdateRequest((e) => {
   require(`${__hooks}/ernaehrung/settings.js`).checkAvoid(e.record)
   e.next()
 }, "ernaehrung_settings")
+
+// ---------------------------------------------------------------------------
+// Wasser: jede Änderung aktualisiert die Kennzahl ernaehrung.wasser_ml des Tages
+// ---------------------------------------------------------------------------
+onRecordCreateRequest((e) => {
+  if (!require(`${__hooks}/lib/core.js`).moduleEnabled(e.app, "ernaehrung")) throw new ForbiddenError("Das Modul Ernährung ist auf dieser Instanz abgeschaltet.")
+  e.next()
+  require(`${__hooks}/ernaehrung/metrics.js`).updateWater(e.app, e.record.getString("user"), e.record.getString("date"))
+}, "ernaehrung_water")
+
+onRecordUpdateRequest((e) => {
+  const before = e.record.original().getString("date")
+  e.next()
+  const m = require(`${__hooks}/ernaehrung/metrics.js`)
+  m.updateWater(e.app, e.record.getString("user"), e.record.getString("date"))
+  if (before !== e.record.getString("date")) m.updateWater(e.app, e.record.getString("user"), before)
+}, "ernaehrung_water")
+
+onRecordDeleteRequest((e) => {
+  e.next()
+  require(`${__hooks}/ernaehrung/metrics.js`).updateWater(e.app, e.record.getString("user"), e.record.getString("date"))
+}, "ernaehrung_water")
+
+// Fasten: Ende nicht vor dem Beginn
+onRecordCreateRequest((e) => {
+  require(`${__hooks}/ernaehrung/settings.js`).checkFast(e.record)
+  e.next()
+}, "ernaehrung_fasts")
+
+onRecordUpdateRequest((e) => {
+  require(`${__hooks}/ernaehrung/settings.js`).checkFast(e.record)
+  e.next()
+}, "ernaehrung_fasts")

@@ -20,6 +20,9 @@ export interface Settings {
   kcal_goal: number
   plan_start: string
   checked_on: string
+  water_off: boolean
+  fasting: boolean
+  fast_hours: number
 }
 
 export const ziel = $state({ settings: null as Settings | null, weights: [] as MetricPoint[], loaded: false })
@@ -45,7 +48,7 @@ export async function loadZiel(): Promise<void> {
 export async function saveSettings(patch: Partial<Omit<Settings, 'id' | 'user'>>): Promise<void> {
   const me = auth.user!.id
   if (ziel.settings) await engine.update(C, ziel.settings.id, patch)
-  else await engine.create(C, { id: me, user: me, pace: 0, diet: '', avoid: null, kcal_goal: 0, plan_start: '', checked_on: '', ...patch })
+  else await engine.create(C, { id: me, user: me, pace: 0, diet: '', avoid: null, kcal_goal: 0, plan_start: '', checked_on: '', water_off: false, fasting: false, fast_hours: 0, ...patch })
   await refresh()
 }
 
