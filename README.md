@@ -38,6 +38,18 @@
 
 Weitere Module, etwa für Schlaf, können folgen, auch von anderen. Module tauschen nur Kennzahlen über den Kern aus und lesen keine fremden Tabellen. Wie ein Modul aufgebaut ist, steht in [`modules/README.md`](modules/README.md).
 
+## So sieht es aus
+
+<p align="center">
+  <img src="docs/screenshots/heute.png" alt="Heute: Training, Kalorienbudget und Wasser" width="19%">
+  <img src="docs/screenshots/streaks.png" alt="Streaks und Wochenbericht" width="19%">
+  <img src="docs/screenshots/ernaehrung.png" alt="Ernährung: Budget, Makros und Wochenschnitt" width="19%">
+  <img src="docs/screenshots/bewegung.png" alt="Bewegung: Training des Tages und Wochenziel" width="19%">
+  <img src="docs/screenshots/kalender.png" alt="Kalender mit Tagesdetails" width="19%">
+</p>
+
+<sub>Beispieldaten. Die Bilder erzeugt `npm run screenshots` im Ordner `web`.</sub>
+
 ## So funktioniert die App
 
 | | |
