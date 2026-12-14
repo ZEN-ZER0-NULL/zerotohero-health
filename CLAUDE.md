@@ -29,6 +29,12 @@ Vorgänger, nur als Code-Vorlage (nicht weiterentwickeln):
 8. **Kein Medizinprodukt:** erfassen und anzeigen, keine Diagnosen, keine Therapie- oder Dosishinweise.
 9. **Formeln mit Quelle:** Jede Berechnung (Bedarf, Verbrauch, Plan-Check) nennt ihre Quelle in `docs/berechnungen.md`. Keine Zahl ohne Beleg; fehlt einer, als Annahme kennzeichnen.
 10. **Oberfläche und Doku auf Deutsch**, klare kurze Sätze. In der App heißt es „Kalorien tracken“, nicht „zählen“.
+11. **Design wie NutriFree:** `web/src/app.css` aus NutriFree ist die Vorlage. Catppuccin Mocha (dunkel), nur Systemschriften, Karten, Navigationsleiste unten, Inhalt max. 640 px, Touch-Flächen mindestens 56 px (klein 44 px), sichtbarer Fokus. Farben, Abstände und Grundbausteine (Karte, Knopf, Chip, Hinweis) liegen im Kern; Module nutzen nur diese. Jedes Modul hat eine Akzentfarbe aus der Palette (Ernährung Mauve, Bewegung Grün).
+
+12. **Tage immer in Ortszeit:** Streaks, Tagesbudget und Kennzahlen hängen am lokalen Kalendertag (`YYYY-MM-DD`), nie an UTC.
+13. **Zwei Arten Admin:** PocketBase-Superuser = Serverbetrieb (`/_/`); Rolle `admin` in der App = Nutzer und Module verwalten.
+14. **Texte zentral:** Oberflächentexte pro Modul an einer Stelle sammeln, nicht über den Code verstreuen (Mehrsprachigkeit kommt später).
+15. **Datenquellen mit Lizenz:** Jede externe Datenquelle (Lebensmittel, Übungen, MET-Werte) wird vor der Übernahme auf ihre Lizenz geprüft und in `docs/datenquellen.md` eingetragen. `docs/berechnungen.md` und `docs/datenquellen.md` aus NutriFree sind die Ausgangsbasis.
 
 ## Arbeitsweise
 

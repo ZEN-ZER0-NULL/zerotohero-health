@@ -199,6 +199,18 @@ Aktivitäten außerhalb eines Ablaufs (Spaziergang, Radfahren, Studio) werden sc
 | Mini-Modus | der Joker-Tag und das selbst gesetzte Wochenziel decken schlechte Tage ab |
 | XP, Level, Erfolge | Kern-Entscheidung: Streaks statt Level |
 
+## Design
+
+Das Design übernimmt Aufbau und Stil von NutriFree; dessen `web/src/app.css` ist die Vorlage.
+
+- **Farben:** Catppuccin Mocha, dunkel, wie NutriFree, STRIKES und ANXIETY.OS.
+- **Schrift:** nur Systemschriften, keine eingebundenen oder externen Fonts.
+- **Aufbau:** Kopfzeile mit Logo und Abgleich-Status, Inhalt als Karten, Navigation als Leiste unten, Inhalt höchstens 640 px breit.
+- **Bedienung:** große Touch-Flächen (mindestens 56 px für Hauptknöpfe, 44 px für kleine), runde Ecken, sichtbarer Fokus-Rahmen.
+- **Gestaltungsgrundlagen im Kern:** Farben, Abstände, Radien und Grundbausteine (Karte, Knopf, Chip, Hinweis) liegen als CSS-Variablen und Komponenten im Kern. Module nutzen nur diese und bringen keine eigenen Farben außerhalb der Palette mit.
+- **Akzentfarbe pro Modul** aus der Palette, damit man auf dem Dashboard sofort sieht, welche Kachel wohin gehört. Vorschlag: Ernährung Mauve, Bewegung Grün.
+- **Makro-Farben** wie in NutriFree: Kalorien Mauve, Eiweiß Blau, Fett Pfirsich, Kohlenhydrate Grün.
+
 ## Architektur
 
 Zero to Hero Health entsteht in einem neuen Repo auf dem Unterbau von NutriFree. Module sind Ordner im Repo, tauschen Daten nur über Kennzahlen des Kerns aus, und der Code steht unter AGPL-3.0.
@@ -237,6 +249,8 @@ Gebaut wird in sechs Etappen; jede endet mit einem lauffähigen Stand und grüne
 
 Nach Version 1.0, ohne feste Reihenfolge: Rezepte, Einkaufsliste und Meal Prep, Blutzucker-Modul, Mikronährstoffe, Vorlagen, Mehrsprachigkeit.
 
+Jede Etappe bekommt vor dem Start Abnahmekriterien in `docs/etappen.md` im Repo; die für Etappe 1 stehen fest. Regeln fürs Bauen stehen in `CLAUDE.md` im Repo.
+
 ## Offene Punkte und nächste Schritte
 
 - [ ] **Name** der Plattform festlegen, vor dem Umbau, damit nur einmal umbenannt wird. Entschieden: Zero to Hero Health, passend zu den anderen Zero-to-Hero-Projekten. Eine App mit dem Namen gibt es nicht; ein eBay-Händler für Fitnesszubehör nutzt ihn. Die Markenregister (DPMA, EUIPO) sind nicht geprüft
@@ -244,3 +258,19 @@ Nach Version 1.0, ohne feste Reihenfolge: Rezepte, Einkaufsliste und Meal Prep, 
 - [ ] **Anforderungen** für Kern, Ernährung und Bewegung festhalten
 - [ ] **Architektur:** Grundentscheidungen stehen; offen sind die genaue Beschreibungsdatei eines Moduls und das Datenmodell
 - [ ] **Fahrplan** steht (sechs Etappen); nächster Schritt ist Etappe 1, das Gerüst
+
+### Vor den einzelnen Etappen zu klären
+
+| Vor Etappe | Punkt |
+| --- | --- |
+| 3 | Eigene Daten aus NutriFree übernehmen? Falls dort schon echte Einträge liegen, braucht es einen Import über den JSON-Export |
+| 4 | Quelle für den Übungskatalog und die MET-Werte samt Lizenz, zum Beispiel die offene Übungsdatenbank von wger. Lizenz vor Übernahme prüfen |
+| 5 | Push-Erinnerungen: Web-Push braucht VAPID-Schlüssel und verschlüsselte Nachrichten. Prüfen, ob PocketBase-Hooks das können oder ob ein kleiner Zusatzdienst nötig ist |
+| 5 | Datenschutzhinweis und Haftungshinweis in der App; Vorlage für Betreiber, die eine Instanz für andere öffnen (Gesundheitsdaten nach DSGVO Art. 9) |
+| 6 | Lizenz des Bundeslebensmittelschlüssels |
+
+### Technische Stolperfallen
+
+- **Tage immer in Ortszeit:** Streaks, Tagesbudget und Kennzahlen hängen am lokalen Kalendertag, nie an UTC. Sonst reißen Streaks um Mitternacht falsch.
+- **Zwei Arten Admin:** Der PocketBase-Superuser betreibt den Server (`/_/`), die Rolle `admin` in der App verwaltet Nutzer und Module. Beides nicht vermischen.
+- **Texte zentral halten:** Mehrsprachigkeit kommt später; Oberflächentexte deshalb nicht über den Code verstreuen, sondern pro Modul an einer Stelle sammeln.
