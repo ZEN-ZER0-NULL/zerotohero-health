@@ -158,11 +158,11 @@ Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix 
 - [x] Sicherheitsfragen des Moduls über den Rahmen des Kerns, in eigenen Worten nach dem Vorbild des PAR-Q+ (Herz, Brustschmerz, Schwindel, Gelenke, ärztliche Vorgabe). Bei „Ja“ nur der Hinweis, das Training mit Ärztin oder Arzt abzusprechen, keine Sperre, keine Therapiehinweise (Regel 8). Der PAR-Q+ selbst wird nicht übernommen, weil er nur unverändert und vollständig genutzt werden darf (`docs/datenquellen.md`)
 
 ### Übungskatalog
-- [ ] Gemeinsamer Katalog `bewegung_exercises` wie bei Lebensmitteln: Einträge mit leerem `user` für alle lesbar, eigene Übungen nur für die eigene Person (Test mit zwei Nutzern)
-- [ ] Startkatalog mit Übungen für zu Hause (Körpergewicht, Ergometer) und Alltagsaktivitäten (Gehen, Radfahren, Studio), im Repo mitgeliefert, in eigenen Worten; jede Übung mit Code und MET-Wert aus dem Compendium 2024, Werte unverändert (`docs/datenquellen.md`)
+- [x] Startkatalog im Code (`modules/bewegung/katalog.ts`, Entscheidung 34), eigene Übungen in `bewegung_exercises` nur für die eigene Person (Test mit zwei Nutzern)
+- [x] Startkatalog mit Übungen für zu Hause (Körpergewicht, Ergometer) und Alltagsaktivitäten (Gehen, Radfahren, Studio), im Repo mitgeliefert, in eigenen Worten; jede Übung mit Code und MET-Wert aus dem Compendium 2024, Werte unverändert (`docs/datenquellen.md`)
 - [ ] Art der Erfassung je Übung: Sätze × Wiederholungen, Haltedauer oder Dauer mit Intensität
-- [ ] Suche über Katalog und eigene Übungen; eigene Übung anlegen und korrigieren, mit MET-Wert aus einer Liste von Compendium-Aktivitäten statt freier Zahl
-- [ ] Übungen aus wger nur, wenn die Lizenz jedes übernommenen Eintrags geprüft und genannt ist; sonst nicht in dieser Etappe
+- [x] Suche über Katalog und eigene Übungen; eigene Übung anlegen und korrigieren, mit MET-Wert aus einer Liste von Compendium-Aktivitäten statt freier Zahl
+- [x] Übungen aus wger nur, wenn die Lizenz jedes übernommenen Eintrags geprüft und genannt ist; sonst nicht in dieser Etappe (nicht übernommen)
 
 ### Freies Erfassen
 - [ ] Training eintragen mit Aktivität, Dauer und Intensität (Liste), am lokalen Kalendertag (Regel 12); ändern und löschen

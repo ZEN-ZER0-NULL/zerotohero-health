@@ -808,3 +808,51 @@ test('Training im Budget: Anteil des Verbrauchs aus Bewegung, einstellbar, 0 % s
   await expect(page.getByTestId('budget-kcal')).toHaveText(de(base))
   await expect(page.getByRole('region', { name: 'Training im Budget' })).toHaveCount(0)
 })
+
+test('Übungskatalog: suchen, eigene Übung mit Compendium-Aktivität anlegen und ändern', async ({ page }) => {
+  await registerWithNutrition(page, { bewegung: true })
+  await nav(page, 'Bewegung').click()
+  const card = page.getByRole('region', { name: 'Übungen' })
+  await expect(card.getByTestId('met-citation')).toContainText('10.1016/j.jshs.2023.10.010')
+  const list = card.getByRole('list', { name: 'Übungen' })
+  await card.getByLabel('Übung suchen').fill('ergometer')
+  await expect(list.getByRole('listitem')).toHaveCount(1)
+  await expect(list).toContainText('Fahrradergometer')
+  await expect(list).toContainText('leicht: 4,0 MET · mittel: 6,0 MET · intensiv: 8,0 MET')
+
+  // eigene Übung: Name aus der Suche, ohne Stufe geht es nicht
+  await card.getByLabel('Übung suchen').fill('Treppenläufe')
+  await expect(card.getByText('Nichts gefunden.')).toBeVisible()
+  await card.getByRole('button', { name: 'Eigene Übung' }).click()
+  const form = page.getByRole('dialog', { name: 'Eigene Übung anlegen' })
+  await expect(form.getByLabel('Name')).toHaveValue('Treppenläufe')
+  await form.getByRole('button', { name: 'Dauer' }).click()
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Bitte für mindestens eine Stufe eine Aktivität wählen.')
+  await form.getByLabel('Stufe mittel').selectOption('17131')
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(list).toContainText('Treppenläufe')
+  await expect(list).toContainText('eigene')
+  await expect(list).toContainText('Dauer · mittel: 6,8 MET')
+
+  // bearbeiten und nach dem Neuladen noch da
+  await list.getByRole('button', { name: /Treppenläufe/ }).click()
+  const edit = page.getByRole('dialog', { name: 'Eigene Übung bearbeiten' })
+  await edit.getByLabel('Stufe leicht').selectOption('17133')
+  await edit.getByRole('button', { name: 'Speichern' }).click()
+  await expect(list).toContainText('leicht: 4,5 MET · mittel: 6,8 MET')
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const a = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
+        const items = (await (await fetch('/api/collections/bewegung_exercises/records', { headers: { Authorization: a.token } })).json()).items
+        return items.map((x: { levels: Record<string, string> }) => x.levels)
+      }),
+    )
+    .toEqual([{ light: '17133', moderate: '17131' }])
+  await page.reload()
+  await nav(page, 'Bewegung').click()
+  await page.getByLabel('Übung suchen').fill('treppe')
+  await expect(page.getByRole('list', { name: 'Übungen' }).getByRole('listitem')).toHaveCount(2)
+})

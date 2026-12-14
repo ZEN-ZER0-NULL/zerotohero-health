@@ -13,3 +13,17 @@ onRecordCreateRequest((e) => {
   }
   e.next()
 }, "bewegung_settings")
+
+// ---------------------------------------------------------------------------
+// Eigene Übungen: Stufen müssen auf Compendium-Codes zeigen
+// ---------------------------------------------------------------------------
+onRecordCreateRequest((e) => {
+  if (!require(`${__hooks}/lib/core.js`).moduleEnabled(e.app, "bewegung")) throw new ForbiddenError("Das Modul Bewegung ist auf dieser Instanz abgeschaltet.")
+  require(`${__hooks}/bewegung/checks.js`).checkLevels(e.record)
+  e.next()
+}, "bewegung_exercises")
+
+onRecordUpdateRequest((e) => {
+  require(`${__hooks}/bewegung/checks.js`).checkLevels(e.record)
+  e.next()
+}, "bewegung_exercises")
