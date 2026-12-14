@@ -43,6 +43,8 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - name: Modul-Register prüfen (Beschreibungen gültig, registry.js aktuell)
+        run: node scripts/modules.ts --check
       - name: Typprüfung
         run: npm run check
       - name: Unit-Tests

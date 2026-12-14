@@ -1,21 +1,41 @@
 <script lang="ts">
   import { auth, logout } from './lib/auth.svelte'
   import { update } from './lib/update.svelte'
+  import { active, findComponent, loadInstanceModules } from './lib/modules.svelte'
   import { T } from './lib/texte'
   import Login from './components/Login.svelte'
+  import AdminModules from './components/AdminModules.svelte'
 
-  type Tab = 'start' | 'account'
-  let tab = $state<Tab>('start')
+  // 'start', 'account' oder 'mod:<id>'
+  let tab = $state('start')
+  const view = $derived(active())
 
-  function go(t: Tab) {
+  // Stand der Instanz laden, sobald jemand angemeldet und der Server erreichbar ist
+  $effect(() => {
+    if (auth.user && auth.online) void loadInstanceModules()
+  })
+
+  // abgeschaltetes Modul offen: zurück zum Start
+  $effect(() => {
+    if (tab.startsWith('mod:') && !view.menu.some((m) => 'mod:' + m.module === tab)) tab = 'start'
+  })
+
+  function go(t: string) {
     tab = t
     window.scrollTo(0, 0)
   }
 
-  const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: 'start', label: T.navStart, icon: 'M3 11l9-8 9 8M5 10v10h14V10' },
-    { id: 'account', label: T.navAccount, icon: 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z' },
-  ]
+  const HOME = 'M3 11l9-8 9 8M5 10v10h14V10'
+  const PERSON = 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z'
+  const tabs = $derived([
+    { id: 'start', label: T.navStart, icon: HOME, accent: 'mauve' },
+    ...view.menu.map((m) => ({ id: 'mod:' + m.module, label: m.label, icon: m.icon, accent: m.accent as string })),
+    { id: 'account', label: T.navAccount, icon: PERSON, accent: 'mauve' },
+  ])
+  const page = $derived.by(() => {
+    const m = view.menu.find((x) => 'mod:' + x.module === tab)
+    return m ? findComponent(m.module, m.page) : null
+  })
 </script>
 
 {#if !auth.user}
@@ -42,26 +62,50 @@
 
     {#if tab === 'start'}
       <h1>{T.hello}</h1>
-      <section class="card" aria-label="Dashboard" data-testid="dashboard-empty">
-        <h2>{T.noModules}</h2>
-        <p class="muted">{T.noModulesHint}</p>
-      </section>
-    {:else}
+      {#if view.tiles.length === 0}
+        <section class="card" aria-label="Dashboard" data-testid="dashboard-empty">
+          <h2>{T.noModules}</h2>
+          <p class="muted">{T.noModulesHint}</p>
+        </section>
+      {:else}
+        {#each view.tiles as t (t.module + '/' + t.tile.id)}
+          {@const Tile = findComponent(t.module, t.tile.component)}
+          <section class="card tile" aria-label={t.tile.title} style:--accent="var(--{t.accent})">
+            <h2>{t.tile.title}</h2>
+            {#if Tile}<Tile />{/if}
+          </section>
+        {/each}
+      {/if}
+    {:else if tab === 'account'}
       <h1>{T.account}</h1>
       <section class="card stack" aria-label={T.account}>
         <p><span class="muted">{T.email}:</span> {auth.user.email}</p>
         <p><span class="muted">{T.role}:</span> {auth.user.role === 'admin' ? T.roleAdmin : T.roleUser}</p>
         <button class="btn big secondary" onclick={() => ((tab = 'start'), logout())}>{T.logout}</button>
       </section>
+      {#if auth.user.role === 'admin'}<AdminModules />{/if}
+    {:else if page}
+      {@const Page = page}
+      <Page />
     {/if}
   </main>
 
   <nav class="tabbar" aria-label="Navigation">
-    {#each TABS as t (t.id)}
-      <button class:active={tab === t.id} aria-current={tab === t.id ? 'page' : undefined} onclick={() => go(t.id)}>
+    {#each tabs as t (t.id)}
+      <button
+        class:active={tab === t.id}
+        style:--accent="var(--{t.accent})"
+        aria-current={tab === t.id ? 'page' : undefined}
+        onclick={() => go(t.id)}
+      >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
         {t.label}
       </button>
     {/each}
   </nav>
 {/if}
+
+<style>
+  .tile { border-top: 4px solid var(--accent); }
+  .tabbar button.active { color: var(--accent); }
+</style>

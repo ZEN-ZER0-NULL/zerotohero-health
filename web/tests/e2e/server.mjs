@@ -17,6 +17,7 @@ const args = [
 ]
 
 execFileSync(PB, ['migrate', 'up', ...args], { stdio: 'ignore' })
+execFileSync(PB, ['superuser', 'upsert', 'admin@example.test', 'admin-passwort-123', ...args], { stdio: 'ignore' })
 const proc = spawn(PB, ['serve', '--http', `127.0.0.1:${PORT}`, ...args], {
   env: { ...process.env, ZTH_OPEN_SIGNUP: 'true' },
   stdio: 'inherit',

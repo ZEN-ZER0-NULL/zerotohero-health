@@ -21,15 +21,15 @@ onRecordCreate((e) => {
 }, "users")
 
 // ---------------------------------------------------------------------------
-// Kennzahlen: Schlüssel muss mit dem Modulnamen beginnen (Entscheidung 8).
-// Die Prüfung gegen die angemeldeten Kennzahlen folgt mit dem Modul-Register.
+// Kennzahlen: nur angemeldete Schlüssel des eigenen Moduls, Modul nicht abgeschaltet
+// (Entscheidungen 8 und 9).
 // ---------------------------------------------------------------------------
 onRecordCreate((e) => {
-  require(`${__hooks}/lib/core.js`).checkMetric(e.record)
+  require(`${__hooks}/lib/core.js`).checkMetric(e.app, e.record)
   return e.next()
 }, "core_metrics")
 
 onRecordUpdate((e) => {
-  require(`${__hooks}/lib/core.js`).checkMetric(e.record)
+  require(`${__hooks}/lib/core.js`).checkMetric(e.app, e.record)
   return e.next()
 }, "core_metrics")

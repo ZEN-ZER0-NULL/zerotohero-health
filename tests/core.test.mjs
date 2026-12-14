@@ -137,3 +137,48 @@ test("ZTH_OPEN_SIGNUP=false sperrt die freie Registrierung; Standard ist gesperr
     }
   }
 })
+
+test("Kennzahlen: nur Schlüssel, die ein Modul angemeldet hat", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("jonas@example.test")).user
+  const post = (over) => a.req("POST", "/api/collections/core_metrics/records", metric(ua.id, over))
+  assert.equal((await post({ key: "bewegung.unbekannt" })).status, 400)
+  assert.equal((await post({ key: "schlaf.dauer_min", source_module: "schlaf" })).status, 400)
+  assert.equal((await post({ key: "bewegung.dauer_min", value: 30, unit: "min" })).status, 200)
+})
+
+test("Module: nur Admins schalten sie für die Instanz an und aus", async () => {
+  const user = client(pb.url)
+  const uu = (await user.signup("karl@example.test")).user
+  const admin = client(pb.url)
+  const ua = (await admin.signup("lena@example.test")).user
+  const su = client(pb.url)
+  await su.superuser()
+  await su.req("PATCH", `/api/collections/users/records/${ua.id}`, { role: "admin" })
+
+  // Nutzer darf nicht schalten, aber den Stand lesen
+  assert.notEqual((await user.req("POST", "/api/collections/core_modules/records", { module: "bewegung", enabled: false })).status, 200)
+  const created = await admin.req("POST", "/api/collections/core_modules/records", { module: "bewegung", enabled: false })
+  assert.equal(created.status, 200)
+  const list = await user.req("GET", "/api/collections/core_modules/records")
+  assert.deepEqual(list.json.items.map((m) => [m.module, m.enabled]), [["bewegung", false]])
+  assert.notEqual((await user.req("PATCH", `/api/collections/core_modules/records/${created.json.id}`, { enabled: true })).status, 200)
+  assert.notEqual((await user.req("DELETE", `/api/collections/core_modules/records/${created.json.id}`)).status, 204)
+  // ohne Konto: nichts sichtbar
+  assert.equal((await client(pb.url).req("GET", "/api/collections/core_modules/records")).json.items.length, 0)
+
+  // abgeschaltetes Modul schreibt keine Kennzahlen
+  const day = { user: uu.id, date: "2026-12-20", key: "bewegung.verbrauch_kcal", value: 100, unit: "kcal", source_module: "bewegung" }
+  const blocked = await user.req("POST", "/api/collections/core_metrics/records", day)
+  assert.equal(blocked.status, 400)
+  assert.ok(blocked.json.data.source_module)
+  // andere Module sind nicht betroffen
+  const other = { ...day, key: "ernaehrung.kcal", source_module: "ernaehrung" }
+  assert.equal((await user.req("POST", "/api/collections/core_metrics/records", other)).status, 200)
+
+  // wieder an
+  assert.equal((await admin.req("PATCH", `/api/collections/core_modules/records/${created.json.id}`, { enabled: true })).status, 200)
+  assert.equal((await user.req("POST", "/api/collections/core_metrics/records", day)).status, 200)
+  // Modul-ID eines Eintrags lässt sich nicht umbenennen
+  assert.notEqual((await admin.req("PATCH", `/api/collections/core_modules/records/${created.json.id}`, { module: "ernaehrung" })).status, 200)
+})
