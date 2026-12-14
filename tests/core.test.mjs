@@ -21,13 +21,9 @@ const metric = (user, over = {}) => ({
   ...over,
 })
 
-test("Health-Check, Startseite und Manifest", async () => {
+// Startseite und Manifest prüfen die Browser-Tests (web/tests/e2e) und der Docker-Job der CI.
+test("Health-Check", async () => {
   assert.equal((await fetch(pb.url + "/api/health")).status, 200)
-  const home = await fetch(pb.url + "/")
-  assert.equal(home.status, 200)
-  assert.match(await home.text(), /<div id="app">/)
-  const manifest = await (await fetch(pb.url + "/manifest.webmanifest")).json()
-  assert.equal(manifest.name, "Zero to Hero Health")
 })
 
 test("Konto anlegen, anmelden; neue Konten haben die Rolle user", async () => {

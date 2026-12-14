@@ -29,6 +29,41 @@ jobs:
         env:
           PB_BIN: /tmp/pb/pocketbase
 
+  web:
+    name: Web-App (Typen, Unit, Browser)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Typprüfung
+        run: npm run check
+      - name: Unit-Tests
+        run: npm test
+      - name: PocketBase laden
+        run: |
+          curl -sSfL -o /tmp/pb.zip "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip"
+          unzip -q /tmp/pb.zip pocketbase -d /tmp/pb
+      - name: Browser installieren
+        run: npx playwright install --with-deps chromium
+      - name: Browser-Tests
+        run: npm run test:e2e
+        env:
+          PB_BIN: /tmp/pb/pocketbase
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-ergebnisse
+          path: web/test-results/
+          retention-days: 7
+
   docker:
     name: Docker-Build und Start
     runs-on: ubuntu-latest

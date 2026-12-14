@@ -1,4 +1,4 @@
-// Startet eine frische PocketBase-Instanz mit Migrationen, Hooks und öffentlichem Ordner.
+// Startet eine frische PocketBase-Instanz mit Migrationen und Hooks.
 import { spawn, execFileSync } from "node:child_process"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -16,7 +16,7 @@ export async function startPocketBase({ env = {}, port } = {}) {
   execFileSync(PB_BIN, ["superuser", "upsert", SUPERUSER.email, SUPERUSER.password, ...args], { stdio: "ignore" })
   port = port || 18000 + Math.floor(Math.random() * 2000)
   const url = `http://127.0.0.1:${port}`
-  const proc = spawn(PB_BIN, ["serve", "--http", `127.0.0.1:${port}`, "--publicDir", join(root, "backend/pb_public"), ...args], {
+  const proc = spawn(PB_BIN, ["serve", "--http", `127.0.0.1:${port}`, ...args], {
     env: { ...process.env, ...env },
     stdio: ["ignore", "pipe", "pipe"],
   })
