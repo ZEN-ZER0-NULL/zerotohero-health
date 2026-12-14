@@ -1,0 +1,52 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  PB_VERSION: "0.40.6"
+
+jobs:
+  backend:
+    name: Backend-Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: PocketBase laden
+        run: |
+          curl -sSfL -o /tmp/pb.zip "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip"
+          unzip -q /tmp/pb.zip pocketbase -d /tmp/pb
+      - name: Backend-Tests gegen echte PocketBase
+        run: npm test
+        env:
+          PB_BIN: /tmp/pb/pocketbase
+
+  docker:
+    name: Docker-Build und Start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image bauen und mit Compose starten
+        run: |
+          mkdir -p data
+          sudo chown 1000:1000 data
+          docker compose up -d --build
+      - name: Health-Check, Startseite, Manifest, kein root
+        run: |
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8090/api/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8090/api/health
+          curl -sf http://127.0.0.1:8090/ | grep -q '<div id="app">'
+          curl -sf http://127.0.0.1:8090/manifest.webmanifest | grep -q '"name": "Zero to Hero Health"'
+          test "$(docker compose exec -T zth id -u)" != "0"
+          test -f data/data.db
+      - name: Protokoll bei Fehler
+        if: failure()
+        run: docker compose logs

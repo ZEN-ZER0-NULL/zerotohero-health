@@ -46,4 +46,8 @@ Vorgänger, nur als Code-Vorlage (nicht weiterentwickeln):
 
 ## Befehle
 
-Werden in Etappe 1 angelegt und hier eingetragen.
+- Backend-Tests: `PB_BIN=/pfad/zu/pocketbase npm test` (startet je Test eine frische PocketBase)
+- App starten: `mkdir -p data && docker compose up -d --build`, danach `http://127.0.0.1:8090`
+- Betreiber-Konto (Superuser): `docker compose exec zth pocketbase superuser upsert MAIL PASSWORT --dir=/pb/pb_data`
+
+Web-App-Befehle (Typprüfung, Unit- und Browser-Tests) folgen mit der Web-App.
