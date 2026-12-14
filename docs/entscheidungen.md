@@ -1,0 +1,15 @@
+# Entscheidungen
+
+Architekturentscheidungen, die den Plan (`docs/plan.md`) festlegen, ergänzen oder von ihm abweichen. Neue Einträge kommen unten dazu.
+
+| Nr. | Entscheidung | Begründung | Datum |
+| --- | --- | --- | --- |
+| 1 | Unterbau: PocketBase, Svelte 5, TypeScript, Docker | läuft und ist getestet in NutriFree, schlank genug für einen Homeserver | 2026-12-14 |
+| 2 | Module liegen als Ordner im Repo und werden beim Bauen eingebunden. Neue Module kommen per Pull Request oder Fork. Wer sie an- und ausschaltet, regelt Nr. 9 | fremder Code kommt nur geprüft auf den Server; nachinstallierbare Plugins könnten an alle Gesundheitsdaten und bringt PocketBase nicht mit | 2026-12-14 |
+| 3 | Datenaustausch nur über die Kennzahlen-Tabelle im Kern (Nutzer, Datum, Kennzahl, Wert, Einheit, Quellmodul). Jedes Modul erklärt, was es liefert und liest; der Nutzer sieht und steuert das in den Einstellungen | Module bleiben getrennt, einfach zu bauen, funktioniert offline; Echtzeit-Ereignisse sind nicht nötig | 2026-12-14 |
+| 4 | Aktivitätsniveau in der Einrichtung nur für Beruf und Alltag; Training kommt nur über das Bewegungsmodul. 50 % des geschätzten Verbrauchs fließen ins Kalorienbudget, einstellbar 0 bis 100 % | verhindert doppeltes Zählen; MET-Schätzungen sind ungenau, der Plan-Check korrigiert über den echten Gewichtsverlauf. Für genau 50 % ist keine Studie bekannt (Annahme, vorsichtiger Startwert) | 2026-12-14 |
+| 5 | Neues Repo statt Umbenennung von NutriFree; NutriFree und STRIKES werden archiviert, mit Hinweis auf das neue Projekt. Code und CI werden gezielt übernommen | sauberer Neustart | 2026-12-14 |
+| 6 | Lizenz AGPL-3.0-only | wer die App verändert und als Dienst anbietet, muss den Code veröffentlichen; kein geschlossenes Bezahlangebot auf Basis des Projekts | 2026-12-14 |
+| 7 | Der Plan liegt im Repo als `docs/plan.md` und ist die Quelle der Wahrheit. Entwürfe außerhalb des Repos gelten erst, wenn sie hier übernommen sind | das Projekt ist Open Source; ein privates Dokument können Mitwirkende nicht öffnen. Vorher gab es drei auseinanderlaufende Fassungen | 2026-12-14 |
+| 8 | Kennzahl-Schlüssel tragen den Modulnamen, z. B. `bewegung.verbrauch_kcal`. Ein Hook im Kern lehnt Kennzahlen ab, die kein Modul in seiner Beschreibungsdatei angemeldet hat oder deren Schlüssel nicht zu `source_module` passt. Die Zuordnung Modul zu Kennzahl ist eine Code-Konvention, keine Sicherheitsgrenze | alle Module laufen in derselben App mit demselben Login, der Server kann den Absender nicht unterscheiden. Module kommen nur geprüft per Pull Request ins Repo (Nr. 2); es geht darum, Fehler zu verhindern, nicht Angriffe. Den Zugriff auf fremde Nutzerdaten verhindern weiterhin die API-Regeln | 2026-12-14 |
+| 9 | Module werden auf zwei Ebenen geschaltet: Der Admin legt fest, welche Module es auf der Instanz gibt; jeder Nutzer schaltet davon ein, was er braucht. Admin-Ebene in Etappe 1, Nutzer-Ebene in Etappe 2 mit dem Profil | löst den Widerspruch zwischen Nr. 2 (Admin schaltet) und Grundprinzip 4 (jeder Nutzer schaltet nur ein, was er braucht) | 2026-12-14 |

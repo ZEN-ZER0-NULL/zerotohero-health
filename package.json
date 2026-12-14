@@ -1,0 +1,15 @@
+{
+  "name": "zerotohero-health",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Selbst gehostete, quelloffene Gesundheitsplattform aus Modulen",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZEN-ZER0-NULL/zerotohero-health.git"
+  }
+}

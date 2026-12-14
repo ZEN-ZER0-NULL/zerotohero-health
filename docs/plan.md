@@ -221,10 +221,13 @@ Zero to Hero Health entsteht in einem neuen Repo auf dem Unterbau von NutriFree.
 | --- | --- | --- |
 | 1 | Unterbau: PocketBase, Svelte 5, TypeScript, Docker | läuft und ist getestet in NutriFree, schlank genug für einen Homeserver |
 | 2 | Module liegen als Ordner im Repo und werden beim Bauen eingebunden; der Admin schaltet sie an oder aus. Neue Module kommen per Pull Request oder Fork | fremder Code kommt nur geprüft auf den Server; nachinstallierbare Plugins könnten an alle Gesundheitsdaten und bringt PocketBase nicht mit |
-| 3 | Datenaustausch nur über eine Kennzahlen-Tabelle im Kern (Nutzer, Datum, Kennzahl, Wert, Quellmodul). Jedes Modul erklärt, was es liefert und liest; der Nutzer sieht und steuert das in den Einstellungen | Module bleiben getrennt, einfach zu bauen, funktioniert offline; Echtzeit-Ereignisse sind nicht nötig |
+| 3 | Datenaustausch nur über eine Kennzahlen-Tabelle im Kern (Nutzer, Datum, Kennzahl, Wert, Einheit, Quellmodul). Jedes Modul erklärt, was es liefert und liest; der Nutzer sieht und steuert das in den Einstellungen | Module bleiben getrennt, einfach zu bauen, funktioniert offline; Echtzeit-Ereignisse sind nicht nötig |
 | 4 | Aktivitätsniveau in der Einrichtung nur für Beruf und Alltag; Training kommt nur über das Bewegungsmodul. 50 % des geschätzten Verbrauchs fließen ins Kalorienbudget, einstellbar 0 bis 100 % | verhindert doppeltes Zählen; MET-Schätzungen sind ungenau, der Plan-Check korrigiert über den echten Gewichtsverlauf |
 | 5 | Neues Repo statt Umbenennung von NutriFree; NutriFree und STRIKES werden archiviert, mit Hinweis auf das neue Projekt. Code und CI werden gezielt übernommen | sauberer Neustart |
 | 6 | Lizenz AGPL-3.0 | wer die App verändert und als Dienst anbietet, muss den Code veröffentlichen; kein geschlossenes Bezahlangebot auf Basis des Projekts |
+| 7 | Der Plan liegt im Repo als `docs/plan.md` und ist die Quelle der Wahrheit | das Projekt ist Open Source; ein privates Dokument können Mitwirkende nicht öffnen |
+| 8 | Kennzahl-Schlüssel tragen den Modulnamen (`bewegung.verbrauch_kcal`). Ein Hook im Kern lehnt Kennzahlen ab, die kein Modul angemeldet hat oder deren Schlüssel nicht zu `source_module` passt. Die Zuordnung Modul zu Kennzahl ist eine Code-Konvention, keine Sicherheitsgrenze | alle Module laufen in derselben App mit demselben Login, der Server kann den Absender nicht unterscheiden; Module kommen nur geprüft per Pull Request ins Repo (Entscheidung 2), es geht um Fehler, nicht um Angriffe |
+| 9 | Module werden auf zwei Ebenen geschaltet: Der Admin legt fest, welche Module es auf der Instanz gibt; jeder Nutzer schaltet davon ein, was er braucht. Admin-Ebene in Etappe 1, Nutzer-Ebene in Etappe 2 mit dem Profil | verbindet Entscheidung 2 mit Grundprinzip 4 |
 
 Zu Entscheidung 4: \[Nicht verifizierbar\] Für genau 50 % ist keine Studie bekannt; das ist ein vorsichtiger Startwert. \[Trainingswissen\] MET-Werte sind für einzelne Personen ungenau, und der eigene Trainingsverbrauch wird eher überschätzt.
 
@@ -241,7 +244,7 @@ Zu Entscheidung 4: \[Nicht verifizierbar\] Für genau 50 % ist keine Studie beka
 Gebaut wird in sechs Etappen; jede endet mit einem lauffähigen Stand und grünen Tests. Nach Etappe 3 nutzt der Entwickler die App selbst täglich und schaltet NutriFree ab. Version 1.0 für andere kommt nach Etappe 5.
 
 1. **Gerüst:** neues Repo, AGPL-3.0, Docker, CI, leeres Modul-Register, Kennzahlen-Tabelle. Ergebnis: leere App mit Anmeldung.
-2. **Kern:** Konten und Einladungen, Einrichtung, Profil, Gewichtsverlauf, Dashboard-Rahmen, Export und Löschen, nächtliche Backups.
+2. **Kern:** Konten und Einladungen, Einrichtung, Profil mit Modulwahl pro Nutzer, Gewichtsverlauf, Dashboard-Rahmen, Export und Löschen, nächtliche Backups.
 3. **Ernährung:** Umzug aus NutriFree: Suche, Barcode, Open Food Facts, USDA, eigene Lebensmittel, Einträge, Wasser, Plan-Check, Fasten. Ergebnis: erster Stand für den täglichen Eigengebrauch.
 4. **Bewegung:** Übungskatalog, freies Erfassen, eigene Abläufe mit Timer und Piepton, Verbrauch als Kennzahl fürs Kalorienbudget.
 5. **Motivation und Alltag:** Streaks mit Joker-Tag, Kalender, Wochenbericht, Urlaubsmodus, Push-Erinnerungen. Ergebnis: Version 1.0; NutriFree und STRIKES werden archiviert.
