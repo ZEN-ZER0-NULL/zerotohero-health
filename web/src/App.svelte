@@ -1,5 +1,6 @@
 <script lang="ts">
   import { auth, logout } from './lib/auth.svelte'
+  import { engine, syncState } from './lib/sync.svelte'
   import { update } from './lib/update.svelte'
   import { active, findComponent, loadInstanceModules } from './lib/modules.svelte'
   import { T } from './lib/texte'
@@ -47,9 +48,16 @@
       <span class="logo"><img src="./icon.svg" alt="" /></span>
       <div><strong>{T.brand}</strong><small>{T.brandSub}</small></div>
     </div>
-    <span class="sync" class:off={!auth.online} data-testid="sync-status">
-      <i></i>{auth.online ? T.online : T.offline}
-    </span>
+    <button
+      class="sync"
+      class:off={!syncState.online}
+      class:busy={syncState.syncing}
+      onclick={() => engine.sync()}
+      aria-label={T.syncNow}
+      data-testid="sync-status"
+    >
+      <i></i>{!syncState.online ? T.offline : syncState.pending ? T.waiting(syncState.pending) : T.synced}
+    </button>
   </header>
 
   <main>
@@ -57,6 +65,13 @@
       <div class="banner warn" role="status">
         <span>{T.updateAvailable}</span>
         <button onclick={() => update.apply()}>{T.reload}</button>
+      </div>
+    {/if}
+
+    {#if syncState.rejected > 0}
+      <div class="banner error" role="alert">
+        <span>{T.rejected}</span>
+        <button onclick={() => (syncState.rejected = 0)} aria-label={T.close}>✕</button>
       </div>
     {/if}
 
@@ -81,7 +96,7 @@
       <section class="card stack" aria-label={T.account}>
         <p><span class="muted">{T.email}:</span> {auth.user.email}</p>
         <p><span class="muted">{T.role}:</span> {auth.user.role === 'admin' ? T.roleAdmin : T.roleUser}</p>
-        <button class="btn big secondary" onclick={() => ((tab = 'start'), logout())}>{T.logout}</button>
+        <button class="btn big secondary" onclick={async () => { if (await logout()) tab = 'start' }}>{T.logout}</button>
       </section>
       {#if auth.user.role === 'admin'}<AdminModules />{/if}
     {:else if page}

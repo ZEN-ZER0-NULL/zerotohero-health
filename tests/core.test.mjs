@@ -182,3 +182,25 @@ test("Module: nur Admins schalten sie für die Instanz an und aus", async () => 
   // Modul-ID eines Eintrags lässt sich nicht umbenennen
   assert.notEqual((await admin.req("PATCH", `/api/collections/core_modules/records/${created.json.id}`, { module: "ernaehrung" })).status, 200)
 })
+
+test("Abgleich: ein älterer Stand überschreibt keinen neueren (409)", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("mia@example.test")).user
+  const id = "abcdefghij12345"
+  const body = { ...metric(ua.id, { date: "2026-12-21" }), id, changed: 2000 }
+  assert.equal((await a.req("POST", "/api/collections/core_metrics/records", body)).status, 200)
+  // gleiche ID erneut senden: kein zweiter Eintrag
+  const again = await a.req("POST", "/api/collections/core_metrics/records", body)
+  assert.equal(again.status, 400)
+  const list = await a.req("GET", `/api/collections/core_metrics/records?filter=${encodeURIComponent('date="2026-12-21"')}`)
+  assert.equal(list.json.items.length, 1)
+  // älterer Stand (anderes Gerät, früher geändert): abgelehnt
+  const older = await a.req("PATCH", `/api/collections/core_metrics/records/${id}`, { value: 1, changed: 1000 })
+  assert.equal(older.status, 409)
+  // neuerer Stand: angenommen
+  const newer = await a.req("PATCH", `/api/collections/core_metrics/records/${id}`, { value: 3, changed: 3000 })
+  assert.equal(newer.status, 200)
+  assert.equal(newer.json.value, 3)
+  // ohne `changed` (z. B. Admin-Bereich): angenommen
+  assert.equal((await a.req("PATCH", `/api/collections/core_metrics/records/${id}`, { value: 4 })).status, 200)
+})

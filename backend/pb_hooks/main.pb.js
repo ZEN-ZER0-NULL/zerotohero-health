@@ -33,3 +33,19 @@ onRecordUpdate((e) => {
   require(`${__hooks}/lib/core.js`).checkMetric(e.app, e.record)
   return e.next()
 }, "core_metrics")
+
+// ---------------------------------------------------------------------------
+// Abgleich: Die letzte Änderung gewinnt (Entscheidung 17). Für alle Tabellen mit
+// Feld `changed`: Ein älterer Stand als der gespeicherte wird mit 409 abgelehnt,
+// das Gerät übernimmt dann den Stand des Servers.
+// ---------------------------------------------------------------------------
+onRecordUpdateRequest((e) => {
+  if (e.collection.fields.getByName("changed")) {
+    const incoming = e.record.getFloat("changed")
+    const stored = e.record.original().getFloat("changed")
+    if (incoming > 0 && incoming < stored) {
+      throw new ApiError(409, "Auf dem Server liegt ein neuerer Stand.", {})
+    }
+  }
+  return e.next()
+})
