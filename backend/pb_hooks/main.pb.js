@@ -4,12 +4,69 @@
 // wird deshalb innerhalb der Handler per require() geladen.
 
 // ---------------------------------------------------------------------------
-// Registrierung: ZTH_OPEN_SIGNUP=false schaltet die freie Registrierung ab.
-// Neue Konten legt dann nur der Betreiber im Admin-Bereich an (/_/).
+// Konten, Registrierung und Einladungen
 // ---------------------------------------------------------------------------
+// Registrierung: frei, wenn der Admin sie in der App geöffnet hat (Entscheidung 11),
+// sonst nur mit gültiger Einladung (Feld "invite" im Anfrage-Body) oder durch den Betreiber.
 onRecordCreateRequest((e) => {
-  if (!require(`${__hooks}/lib/core.js`).openSignup() && !e.hasSuperuserAuth()) {
-    throw new ForbiddenError("Die Registrierung ist auf dieser Instanz geschlossen.")
+  const core = require(`${__hooks}/lib/core.js`)
+  if (e.hasSuperuserAuth() || core.openSignup(e.app)) return e.next()
+  const code = e.requestInfo().body["invite"]
+  const invite = core.findInvite(e.app, code)
+  if (!invite) {
+    throw new ForbiddenError(
+      code ? "Die Einladung ist ungültig, abgelaufen oder schon benutzt." : "Die Registrierung ist auf dieser Instanz geschlossen.",
+    )
+  }
+  e.next()
+  invite.set("used_by", e.record.id)
+  e.app.save(invite)
+}, "users")
+
+// Öffentlich: Ist die Registrierung offen? Für die Anmeldeseite.
+routerAdd("GET", "/api/core/signup", (e) => {
+  return e.json(200, { open: require(`${__hooks}/lib/core.js`).openSignup(e.app) })
+})
+
+// Einladung prüfen, ohne sie zu verraten: nur gültig ja/nein.
+routerAdd("GET", "/api/core/invite/{code}", (e) => {
+  const ok = !!require(`${__hooks}/lib/core.js`).findInvite(e.app, e.request.pathValue("code"))
+  return e.json(200, { valid: ok })
+})
+
+// Kontenliste für Admins in der App. PocketBase zeigt fremde E-Mail-Adressen sonst nur dem
+// Betreiber; eine manageRule würde Admins auch Passwörter ändern lassen. Daher eigene Route.
+routerAdd("GET", "/api/core/accounts", (e) => {
+  if (!e.auth || e.auth.collection().name !== "users" || e.auth.getString("role") !== "admin") {
+    throw new ForbiddenError("Nur für Admins.")
+  }
+  const rows = e.app.findRecordsByFilter("users", "", "email", 0, 0)
+  return e.json(
+    200,
+    rows.map((r) => ({ id: r.id, email: r.email(), role: r.getString("role"), created: r.getString("created") })),
+  )
+}, $apis.requireAuth("users"))
+
+// Neue Einladung: Code, Ablauf (7 Tage) und Ersteller setzt der Server
+onRecordCreateRequest((e) => {
+  const core = require(`${__hooks}/lib/core.js`)
+  e.record.set("code", $security.randomString(32))
+  e.record.set("expires", new DateTime().addDate(0, 0, core.INVITE_DAYS))
+  e.record.set("created_by", e.auth ? e.auth.id : "")
+  e.record.set("used_by", "")
+  e.record.set("revoked", false)
+  return e.next()
+}, "core_invites")
+
+// Der letzte Admin kann sich die Rolle nicht nehmen (sonst verwaltet niemand mehr die Instanz)
+onRecordUpdateRequest((e) => {
+  const before = e.record.original().getString("role")
+  if (before === "admin" && e.record.getString("role") !== "admin" && !e.hasSuperuserAuth()) {
+    if (require(`${__hooks}/lib/core.js`).adminCount(e.app) <= 1) {
+      throw new BadRequestError("Die Instanz braucht mindestens einen Admin.", {
+        role: new ValidationError("last_admin", "Der letzte Admin kann seine Rolle nicht abgeben."),
+      })
+    }
   }
   return e.next()
 }, "users")

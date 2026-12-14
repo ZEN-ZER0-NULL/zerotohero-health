@@ -53,8 +53,8 @@ export async function login(email: string, password: string): Promise<void> {
   void engine.sync()
 }
 
-export async function register(email: string, password: string): Promise<void> {
-  await pb.collection('users').create({ email, password, passwordConfirm: password })
+export async function register(email: string, password: string, invite = ''): Promise<void> {
+  await pb.collection('users').create({ email, password, passwordConfirm: password, ...(invite ? { invite } : {}) })
   await login(email, password)
 }
 

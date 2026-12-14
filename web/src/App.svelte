@@ -6,6 +6,8 @@
   import { T } from './lib/texte'
   import Login from './components/Login.svelte'
   import AdminModules from './components/AdminModules.svelte'
+  import AdminSignup from './components/AdminSignup.svelte'
+  import AdminAccounts from './components/AdminAccounts.svelte'
   import WeightCard from './components/WeightCard.svelte'
   import { localDate, shortDate } from './lib/dates'
 
@@ -102,7 +104,11 @@
         <p><span class="muted">{T.role}:</span> {auth.user.role === 'admin' ? T.roleAdmin : T.roleUser}</p>
         <button class="btn big secondary" onclick={async () => { if (await logout()) tab = 'start' }}>{T.logout}</button>
       </section>
-      {#if auth.user.role === 'admin'}<AdminModules />{/if}
+      {#if auth.user.role === 'admin'}
+        <AdminModules />
+        <AdminSignup />
+        <AdminAccounts />
+      {/if}
     {:else if page}
       {@const Page = page}
       <Page />

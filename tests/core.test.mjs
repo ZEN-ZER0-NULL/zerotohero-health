@@ -252,3 +252,124 @@ test("Gewicht: jede Änderung landet als Kennzahl core.gewicht_kg", async () => 
   assert.equal((await a.req("DELETE", `/api/collections/core_weights/records/${r.json.id}`)).status, 204)
   assert.equal((await metricsOf("2026-12-13")).length, 0)
 })
+
+async function makeAdmin(url, id) {
+  const su = client(url)
+  await su.superuser()
+  const r = await su.req("PATCH", `/api/collections/users/records/${id}`, { role: "admin" })
+  assert.equal(r.status, 200)
+}
+
+test("ZTH_OPEN_SIGNUP gilt nur beim allerersten Start, danach zählt der Schalter in der App", async () => {
+  const first = await startPocketBase({ env: { ZTH_OPEN_SIGNUP: "true" } })
+  assert.deepEqual(await (await fetch(first.url + "/api/core/signup")).json(), { open: true })
+  await first.stop({ keep: true })
+  // Neustart mit geänderter Umgebungsvariable: bleibt offen
+  const again = await startPocketBase({ env: { ZTH_OPEN_SIGNUP: "false" }, dir: first.dir })
+  try {
+    assert.deepEqual(await (await fetch(again.url + "/api/core/signup")).json(), { open: true })
+    const a = client(again.url)
+    const ua = (await a.signup("quentin@example.test")).user
+    assert.ok(ua)
+
+    // nur ein Admin schaltet um
+    const list = await a.req("GET", "/api/collections/core_settings/records")
+    assert.equal(list.json.items.length, 0)
+    await makeAdmin(again.url, ua.id)
+    await a.req("POST", "/api/collections/users/auth-refresh")
+    const setting = (await a.req("GET", "/api/collections/core_settings/records")).json.items[0]
+    assert.equal(setting.key, "open_signup")
+    assert.equal((await a.req("PATCH", `/api/collections/core_settings/records/${setting.id}`, { value: false })).status, 200)
+    assert.notEqual((await a.req("PATCH", `/api/collections/core_settings/records/${setting.id}`, { key: "anders" })).status, 200)
+    assert.deepEqual(await (await fetch(again.url + "/api/core/signup")).json(), { open: false })
+    assert.equal((await client(again.url).signup("rosa@example.test")).status, 403)
+  } finally {
+    await again.stop()
+  }
+})
+
+test("Einladungen: einmalig, mit Ablauf, widerrufbar, nur für Admins", async () => {
+  const inst = await startPocketBase({ env: { ZTH_OPEN_SIGNUP: "false" } })
+  try {
+    const { c: admin, user: ua } = await userViaSuperuser(inst.url, "sara@example.test")
+    const { c: user } = await userViaSuperuser(inst.url, "tom@example.test")
+    await makeAdmin(inst.url, ua.id)
+    await admin.req("POST", "/api/collections/users/auth-refresh")
+
+    assert.notEqual((await user.req("POST", "/api/collections/core_invites/records", {})).status, 200)
+    const inv = await admin.req("POST", "/api/collections/core_invites/records", { code: "selbstgewaehlt", note: "Familie" })
+    assert.equal(inv.status, 200)
+    const code = inv.json.code
+    assert.notEqual(code, "selbstgewaehlt")
+    assert.ok(code.length >= 32)
+    const days = (new Date(inv.json.expires) - Date.now()) / 86_400_000
+    assert.ok(days > 6.9 && days < 7.1)
+    assert.equal(inv.json.created_by, ua.id)
+    assert.equal((await user.req("GET", "/api/collections/core_invites/records")).json.items.length, 0)
+
+    const signup = (email, invite) =>
+      client(inst.url).req("POST", "/api/collections/users/records", { email, password: "passwort-12345", passwordConfirm: "passwort-12345", invite })
+    assert.deepEqual(await (await fetch(`${inst.url}/api/core/invite/${code}`)).json(), { valid: true })
+    assert.equal((await signup("uwe@example.test", "falsch")).status, 403)
+    const ok = await signup("uwe@example.test", code)
+    assert.equal(ok.status, 200)
+    assert.equal(ok.json.role, "user")
+    // benutzt
+    assert.equal((await signup("vera@example.test", code)).status, 403)
+    assert.deepEqual(await (await fetch(`${inst.url}/api/core/invite/${code}`)).json(), { valid: false })
+    const used = await admin.req("GET", `/api/collections/core_invites/records/${inv.json.id}`)
+    assert.equal(used.json.used_by, ok.json.id)
+
+    // widerrufen
+    const inv2 = (await admin.req("POST", "/api/collections/core_invites/records", {})).json
+    assert.equal((await admin.req("PATCH", `/api/collections/core_invites/records/${inv2.id}`, { revoked: true })).status, 200)
+    assert.equal((await signup("vera@example.test", inv2.code)).status, 403)
+    // Code lässt sich nicht nachträglich ändern
+    assert.notEqual((await admin.req("PATCH", `/api/collections/core_invites/records/${inv2.id}`, { code: "x" })).status, 200)
+
+    // abgelaufen (Ablauf setzt hier der Betreiber zurück)
+    const inv3 = (await admin.req("POST", "/api/collections/core_invites/records", {})).json
+    const su = client(inst.url)
+    await su.superuser()
+    await su.req("PATCH", `/api/collections/core_invites/records/${inv3.id}`, { expires: "2020-01-01 00:00:00.000Z" })
+    assert.equal((await signup("vera@example.test", inv3.code)).status, 403)
+  } finally {
+    await inst.stop()
+  }
+})
+
+test("Rollen: Admin ändert sie in der App, der letzte Admin behält seine", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("wim@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("xena@example.test")).user
+  // vorherige Tests können Admins angelegt haben: alle außer A zurückstufen
+  const su = client(pb.url)
+  await su.superuser()
+  const admins = (await su.req("GET", `/api/collections/users/records?perPage=500&filter=${encodeURIComponent('role="admin"')}`)).json.items
+  for (const u of admins) await su.req("PATCH", `/api/collections/users/records/${u.id}`, { role: "user" })
+  await makeAdmin(pb.url, ua.id)
+
+  // Kontenliste mit E-Mail nur für Admins
+  assert.equal((await b.req("GET", "/api/core/accounts")).status, 403)
+  assert.equal((await client(pb.url).req("GET", "/api/core/accounts")).status, 401)
+  await a.req("POST", "/api/collections/users/auth-refresh")
+  const accounts = await a.req("GET", "/api/core/accounts")
+  assert.equal(accounts.status, 200)
+  assert.ok(accounts.json.some((x) => x.email === "xena@example.test" && x.role === "user"))
+  assert.deepEqual(Object.keys(accounts.json[0]).sort(), ["created", "email", "id", "role"])
+
+  const self = await a.req("PATCH", `/api/collections/users/records/${ua.id}`, { role: "user" })
+  assert.equal(self.status, 400)
+  assert.ok(self.json.data.role)
+  // zweiten Admin ernennen, dann darf A abgeben
+  assert.equal((await a.req("PATCH", `/api/collections/users/records/${ub.id}`, { role: "admin" })).status, 200)
+  assert.equal((await a.req("PATCH", `/api/collections/users/records/${ua.id}`, { role: "user" })).status, 200)
+  // Admins ändern bei anderen nur die Rolle
+  const c = client(pb.url)
+  const uc = (await c.signup("yuri@example.test")).user
+  await b.req("POST", "/api/collections/users/auth-refresh")
+  assert.notEqual((await b.req("PATCH", `/api/collections/users/records/${uc.id}`, { email: "neu@example.test" })).status, 200)
+  assert.notEqual((await b.req("PATCH", `/api/collections/users/records/${uc.id}`, { password: "uebernommen-123", passwordConfirm: "uebernommen-123" })).status, 200)
+  assert.equal((await b.req("PATCH", `/api/collections/users/records/${uc.id}`, { role: "admin" })).status, 200)
+})
