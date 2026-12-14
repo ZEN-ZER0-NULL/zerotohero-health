@@ -436,12 +436,7 @@ async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Ge
   }
   for (let i = 0; i < 4; i++) await questions.nth(i).getByRole('button', { name: 'Nein' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
-  // Der Schritt lädt die Einstellungen von Ernährung nach; unter Last kann das die Auswahl zurücksetzen
-  const diet = page.getByRole('button', { name: opts.diet ?? 'Mischkost' })
-  await expect(async () => {
-    if ((await diet.getAttribute('aria-pressed')) !== 'true') await diet.click()
-    await expect(diet).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 })
-  }).toPass()
+  await page.getByRole('button', { name: opts.diet ?? 'Mischkost' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(nav(page, 'Ernährung')).toBeVisible()
@@ -1250,4 +1245,37 @@ test.describe('Erinnerungen', () => {
     await expect(card.getByRole('switch')).toHaveCount(2)
     await expect(card.getByRole('switch').first()).toBeDisabled()
   })
+})
+
+test('Einrichtung: Auswahl bleibt, auch wenn die Einstellungen von Ernährung langsam laden', async ({ page }) => {
+  // Antwort des Servers verzögern: die Auswahl fällt in die Ladezeit
+  await page.route('**/api/collections/ernaehrung_settings/records?*', async (route) => {
+    await new Promise((r) => setTimeout(r, 1500))
+    await route.continue()
+  })
+  const email = `e2e-${Date.now()}-z@example.test`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Noch kein Konto? Registrieren' }).click()
+  await page.getByLabel('E-Mail').fill(email)
+  await page.getByLabel(/Passwort/).fill(password)
+  await page.getByRole('button', { name: 'Registrieren' }).click()
+  await page.getByLabel('Geburtsjahr').fill('1990')
+  await page.getByRole('button', { name: 'weiblich' }).click()
+  await page.getByLabel('Größe in cm').fill('170')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByLabel('Aktuelles Gewicht in kg').fill('70')
+  await page.getByRole('button', { name: /^Sitzend Bürojob/ }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Gewicht halten' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Ernährung: aus' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  for (let i = 0; i < 4; i++) await page.getByRole('group').nth(i).getByRole('button', { name: 'Nein' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  const vegan = page.getByRole('button', { name: 'Vegan' })
+  await vegan.click()
+  await page.waitForTimeout(2000)
+  await expect(vegan).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('button', { name: 'Fertig' })).toBeVisible()
 })
