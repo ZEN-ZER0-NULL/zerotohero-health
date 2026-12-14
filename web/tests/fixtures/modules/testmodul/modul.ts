@@ -10,4 +10,15 @@ export default {
   tiles: [{ id: 'heute', title: 'Test heute', component: 'Kachel' }],
   provides: [{ key: 'testmodul.wert', label: 'Testwert', unit: 'x' }],
   reads: [],
+  onboarding: [
+    {
+      id: 'sicherheit',
+      title: 'Vorab',
+      text: 'Zwei Fragen zur Sicherheit.',
+      safety: [
+        { id: 'herz', question: 'Hast du eine Herzerkrankung?', hint: 'Sprich vor dem Start mit deiner Ärztin oder deinem Arzt.' },
+        { id: 'gelenke', question: 'Hast du Gelenkbeschwerden?', hint: 'Fang langsam an.' },
+      ],
+    },
+  ],
 } satisfies ModuleDescription

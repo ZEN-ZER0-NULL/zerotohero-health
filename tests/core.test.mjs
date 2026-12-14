@@ -373,3 +373,63 @@ test("Rollen: Admin ändert sie in der App, der letzte Admin behält seine", asy
   assert.notEqual((await b.req("PATCH", `/api/collections/users/records/${uc.id}`, { password: "uebernommen-123", passwordConfirm: "uebernommen-123" })).status, 200)
   assert.equal((await b.req("PATCH", `/api/collections/users/records/${uc.id}`, { role: "admin" })).status, 200)
 })
+
+test("Profil: nur für die eigene Person, ID ist die Person, Grenzen geprüft", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("zora@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("arne@example.test")).user
+  const P = "/api/collections/core_profiles/records"
+  const good = { id: ua.id, user: ua.id, birth_year: 1990, sex: "unspecified", height_cm: 175, activity: 2, goal: "lose", target_weight_kg: 80, modules: ["testmodul"], safety: { "testmodul.frage": false }, onboarded: true, changed: 1 }
+
+  // ID muss die Person sein
+  assert.equal((await a.req("POST", P, { ...good, id: "abcdefghijklmno" })).status, 400)
+  // B legt kein Profil für A an, auch nicht unter A's ID
+  assert.notEqual((await b.req("POST", P, { ...good })).status, 200)
+  assert.equal((await b.req("POST", P, { ...good, user: ub.id })).status, 400)
+
+  const created = await a.req("POST", P, good)
+  assert.equal(created.status, 200)
+  assert.deepEqual(created.json.modules, ["testmodul"])
+
+  // B sieht und ändert es nicht
+  assert.equal((await b.req("GET", `${P}/${ua.id}`)).status, 404)
+  assert.equal((await b.req("GET", P)).json.items.length, 0)
+  assert.equal((await b.req("PATCH", `${P}/${ua.id}`, { height_cm: 180 })).status, 404)
+  assert.equal((await b.req("DELETE", `${P}/${ua.id}`)).status, 404)
+
+  // Grenzen
+  const bad = [
+    { birth_year: 1899 },
+    { birth_year: new Date().getFullYear() + 1 },
+    { birth_year: new Date().getFullYear() - 15 },
+    { birth_year: 1990.5 },
+    { sex: "anders" },
+    { height_cm: 99 },
+    { height_cm: 251 },
+    { activity: -1 },
+    { activity: 2.5 },
+    { activity: 6 },
+    { goal: "schnell" },
+    { target_weight_kg: 19 },
+    { modules: "testmodul" },
+    { modules: ["Böse Id"] },
+    { safety: { frage: true } },
+    { safety: { "testmodul.frage": "ja" } },
+  ]
+  for (const patch of bad) {
+    const r = await a.req("PATCH", `${P}/${ua.id}`, { ...patch, changed: 2 })
+    assert.equal(r.status, 400, JSON.stringify(patch))
+  }
+  assert.notEqual((await a.req("PATCH", `${P}/${ua.id}`, { user: ub.id, changed: 2 })).status, 200)
+  assert.equal((await a.req("PATCH", `${P}/${ua.id}`, { birth_year: new Date().getFullYear() - 16, changed: 2 })).status, 200)
+  const ok = await a.req("PATCH", `${P}/${ua.id}`, { height_cm: 176.5, modules: [], safety: {}, changed: 3 })
+  assert.equal(ok.status, 200)
+  assert.equal(ok.json.height_cm, 176.5)
+
+  // Konto löschen nimmt das Profil mit
+  assert.equal((await a.req("DELETE", `/api/collections/users/records/${ua.id}`)).status, 204)
+  const su = client(pb.url)
+  await su.superuser()
+  assert.equal((await su.req("GET", `${P}/${ua.id}`)).status, 404)
+})

@@ -23,6 +23,14 @@ export default {
   tiles: [{ id: 'heute', title: 'Training heute', component: 'KachelHeute' }],
   provides: [{ key: 'bewegung.verbrauch_kcal', label: 'Verbrauch', unit: 'kcal' }],
   reads: [],
+  // optional: eigene Schritte in der Einrichtung, nach denen des Kerns
+  onboarding: [
+    {
+      id: 'sicherheit',
+      title: 'Vor dem Start',
+      safety: [{ id: 'herz', question: 'Hat dir ärztlicher Rat von Sport abgeraten?', hint: 'Sprich vor dem Training mit deiner Ärztin oder deinem Arzt.' }],
+    },
+  ],
 } satisfies ModuleDescription
 ```
 
@@ -33,6 +41,7 @@ Regeln, die beim Bauen geprüft werden (`npm run modules` im Ordner `web`):
 - Gelieferte Kennzahlen beginnen mit `<id>.` und sind einmalig.
 - Gelesene Kennzahlen muss ein anderes Modul liefern.
 - Seiten und Kacheln verweisen auf vorhandene `.svelte`-Dateien im Modulordner.
+- Einrichtungsschritte und Sicherheitsfragen haben gültige, einmalige IDs; jede Frage hat einen Hinweis, der bei „Ja“ erscheint.
 
 `npm run modules` schreibt danach `backend/pb_hooks/lib/registry.js`. Der Server lehnt Kennzahlen ab, die dort nicht stehen. Die Datei wird mit eingecheckt; die CI prüft, ob sie aktuell ist.
 
@@ -41,3 +50,9 @@ Die Beschreibung wird beim Bauen unter Node ohne Übersetzung geladen. Sie darf 
 ## Daten schreiben
 
 Module schreiben ihre Daten über die Warteschlange des Kerns (`engine` aus `web/src/lib/sync.svelte.ts`), nie direkt mit PocketBase. So funktioniert alles auch offline. Jede Tabelle, die so beschrieben wird, braucht ein Feld `changed` (Zahl, ganzzahlig) und ein Feld `user` mit `cascadeDelete` (Entscheidungen 16 und 17).
+
+## Profil lesen
+
+Module lesen das Profil nur über `getProfile('<id>')` aus `web/src/lib/profile.svelte.ts` (Entscheidung 12), nie aus `core_profiles`. Die Funktion liefert Geburtsjahr, Geschlecht für die Berechnung, Größe, Aktivitätsstufe, Ziel, Zielgewicht und nur die Antworten auf die eigenen Sicherheitsfragen. Das Gewicht kommt als Kennzahl `core.gewicht_kg`.
+
+Sicherheitsfragen erfassen und zeigen einen Hinweis. Sie stellen keine Diagnose und geben keine Therapie- oder Dosishinweise (Regel 8).
