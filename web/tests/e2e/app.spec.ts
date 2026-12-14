@@ -1174,25 +1174,31 @@ test('Wochenbericht unter Heute und Kalender mit Tagesdetails', async ({ page })
   await expect(page.getByRole('heading', { name: short(day(mon + 1)) })).toBeVisible()
 })
 
+/**
+ * Headless-Chromium hat keinen Push-Dienst und meldet Mitteilungen je nach Build als blockiert:
+ * Erlaubnis und Abo im Browser nachbilden, die Adresse zeigt auf den Test-Push-Dienst.
+ */
+async function stubPush(page: Page, endpoint: string) {
+  await page.addInitScript((endpoint) => {
+    let perm: NotificationPermission = 'default'
+    Object.defineProperty(Notification, 'permission', { get: () => perm, configurable: true })
+    Notification.requestPermission = async () => (perm = 'granted')
+    let sub: unknown = null
+    PushManager.prototype.getSubscription = async () => sub as PushSubscription | null
+    PushManager.prototype.subscribe = async (opts?: PushSubscriptionOptionsInit) => {
+      sub = { endpoint, options: opts, unsubscribe: async () => ((sub = null), true) }
+      return sub as PushSubscription
+    }
+  }, endpoint)
+}
+
 test.describe('Erinnerungen', () => {
   test.use({ timezoneId: 'Europe/Berlin' })
 
   test('einschalten, Uhrzeit ändern, Versand mit künstlicher Uhr, Abmelden entfernt das Abo', async ({ page, request, baseURL }) => {
     const pushOrigin = baseURL!.replace(/:(\d+)$/, (_, p) => `:${Number(p) + 1}`)
     const endpoint = `${pushOrigin}/push/${Date.now()}`
-    // Headless-Chromium hat keinen Push-Dienst und meldet Mitteilungen je nach Build als blockiert:
-    // Erlaubnis und Abo im Browser nachbilden, die Adresse zeigt auf den Test-Push-Dienst
-    await page.addInitScript((endpoint) => {
-      let perm: NotificationPermission = 'default'
-      Object.defineProperty(Notification, 'permission', { get: () => perm, configurable: true })
-      Notification.requestPermission = async () => (perm = 'granted')
-      let sub: unknown = null
-      PushManager.prototype.getSubscription = async () => sub as PushSubscription | null
-      PushManager.prototype.subscribe = async (opts?: PushSubscriptionOptionsInit) => {
-        sub = { endpoint, options: opts, unsubscribe: async () => ((sub = null), true) }
-        return sub as PushSubscription
-      }
-    }, endpoint)
+    await stubPush(page, endpoint)
     await registerWithNutrition(page, { bewegung: true })
 
     await nav(page, 'Konto').click()
@@ -1337,4 +1343,130 @@ test('Einrichtung: Auswahl bleibt, auch wenn die Einstellungen von Ernährung la
   await expect(vegan).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.getByRole('button', { name: 'Fertig' })).toBeVisible()
+})
+
+test.describe('Ein Tag im Leben', () => {
+  test.use({ timezoneId: 'Europe/Berlin' })
+
+  test('einrichten, essen tracken, trainieren, Streaks, Kalender, Wochenbericht, Urlaub, Erinnerung zustellen', async ({ page, request, baseURL }) => {
+    test.slow()
+    const pushOrigin = baseURL!.replace(/:(\d+)$/, (_, p) => `:${Number(p) + 1}`)
+    const endpoint = `${pushOrigin}/push/tag-${Date.now()}`
+    await stubPush(page, endpoint)
+    const pad = (n: number) => String(n).padStart(2, '0')
+    const day = (offset: number) => {
+      const d = new Date()
+      d.setHours(12, 0, 0, 0)
+      d.setDate(d.getDate() + offset)
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+    }
+
+    // Einrichten mit Ernährung und Bewegung (inkl. Haftungshinweis und Gewicht 80 kg)
+    await registerWithNutrition(page, { bewegung: true })
+
+    // Vorwoche: ein paar Tage getrackt, damit der Wochenbericht etwas zeigt (über die API)
+    const mon = -((new Date().getDay() + 6) % 7) - 7
+    await page.evaluate(
+      async (rows) => {
+        const a = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
+        for (const [date, key, value, unit] of rows) {
+          const r = await fetch('/api/collections/core_metrics/records', {
+            method: 'POST',
+            headers: { Authorization: a.token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user: a.record.id, date, key, value, unit, source_module: String(key).split('.')[0] }),
+          })
+          if (!r.ok) throw new Error(await r.text())
+        }
+      },
+      [
+        [day(mon), 'ernaehrung.kcal', 1900, 'kcal'],
+        [day(mon + 2), 'ernaehrung.kcal', 2100, 'kcal'],
+        [day(mon + 1), 'bewegung.minuten', 40, 'min'],
+        // Wochenziel galt schon vor der Vorwoche (die Einrichtung setzt es erst ab heute)
+        [day(mon - 7), 'bewegung.wochenziel', 3, 'Trainings'],
+      ] as [string, string, number, string][],
+    )
+
+    // Essen tracken
+    await nav(page, 'Ernährung').click()
+    const add = page.getByRole('dialog')
+    await page.getByRole('button', { name: 'Frühstück: hinzufügen' }).click()
+    await add.getByLabel('Bezeichnung (optional)').fill('Müsli')
+    await add.getByLabel('Kalorien (kcal)').fill('400')
+    await add.getByRole('button', { name: 'Hinzufügen', exact: true }).click()
+    await expect(page.getByTestId('day-kcal')).toHaveText('400')
+
+    // Trainieren
+    await nav(page, 'Bewegung').click()
+    const training = page.getByRole('region', { name: 'Training', exact: true })
+    await training.getByRole('button', { name: 'Training eintragen' }).click()
+    const form = page.getByRole('dialog', { name: 'Training eintragen' })
+    await form.getByLabel('Übung suchen').fill('ergometer')
+    await form.getByRole('button', { name: /Fahrradergometer/ }).click()
+    await form.getByLabel('Dauer in Minuten').fill('30')
+    await form.getByRole('button', { name: 'Speichern' }).click()
+    await expect(training.getByTestId('training-week')).toHaveText('Diese Woche: 1 von 3 Trainings')
+
+    // Start: Streak und Wochenbericht der Vorwoche
+    await nav(page, 'Start').click()
+    const streaks = page.getByRole('region', { name: 'Streaks' })
+    await expect(streaks.getByTestId('streak-ernaehrung-current')).toHaveText('1 Tag')
+    const report = page.getByRole('region', { name: 'Wochenbericht' })
+    await expect(report).toContainText('Getrackte Tage')
+    await expect(report).toContainText('2.000 kcal')
+    await expect(report).toContainText('1 von 3')
+
+    // Kalender: heute mit Essen und Training
+    await nav(page, 'Kalender').click()
+    await page.getByTestId(`day-${day(0)}`).click()
+    const details = page.getByTestId('calendar-day')
+    await expect(details).toContainText('400 kcal')
+    await expect(details).toContainText('Trainingszeit')
+
+    // Erinnerungen an Kalorien und Wasser einschalten
+    await nav(page, 'Konto').click()
+    const reminders = page.getByRole('region', { name: 'Erinnerungen' })
+    await reminders.getByTestId('reminder-ernaehrung.tracken').check()
+    await expect(reminders.getByTestId('reminders-device')).toBeVisible()
+    await reminders.getByTestId('reminder-ernaehrung.wasser').check()
+
+    // Urlaub ab morgen
+    const vac = page.getByRole('region', { name: 'Urlaub' })
+    await vac.getByLabel('Von').fill(day(1))
+    await vac.getByLabel('Bis').fill(day(3))
+    await vac.getByRole('button', { name: 'Urlaub eintragen' }).click()
+    await expect(vac.getByRole('list', { name: 'Urlaub' }).getByRole('listitem')).toHaveCount(1)
+
+    // Versand mit künstlicher Uhr (Ortszeit Berlin)
+    const su = await (await request.post('/api/collections/_superusers/auth-with-password', {
+      data: { identity: 'admin@example.test', password: 'admin-passwort-123' },
+    })).json()
+    const headers = { Authorization: su.token }
+    const userId = await page.evaluate(() => JSON.parse(localStorage.getItem('pocketbase_auth') || '{}').record.id)
+    await expect
+      .poll(async () => Object.keys((await (await request.get(`/api/collections/core_reminders/records/${userId}`, { headers })).json()).items ?? {}).length)
+      .toBe(2)
+    await expect
+      .poll(async () => (await (await request.get(`/api/collections/core_vacations/records?filter=${encodeURIComponent(`user = "${userId}"`)}`, { headers })).json()).items.length)
+      .toBe(1)
+    const at = (offset: number, h: number) =>
+      page.evaluate(([offset, h]) => {
+        const d = new Date()
+        d.setDate(d.getDate() + offset)
+        d.setHours(h, 0, 0, 0)
+        return d.toISOString().replace('T', ' ')
+      }, [offset, h] as const)
+    const run = async (now: string) => (await (await request.post('/api/core/push/run', { headers, data: { now } })).json()).reminders
+    const inbox = async () => (await (await request.post('/api/core/push/inbox', { data: { endpoint } })).json()).messages.map((m: { title: string }) => m.title)
+
+    // 15:00: noch kein Wasser eingetragen, also Erinnerung
+    expect(await run(await at(0, 15))).toBe(1)
+    expect(await inbox()).toEqual(['Wasser'])
+    // 19:00: Kalorien sind getrackt, keine Erinnerung
+    expect(await run(await at(0, 19))).toBe(0)
+    expect(await inbox()).toEqual([])
+    // morgen im Urlaub: nichts
+    expect(await run(await at(1, 15))).toBe(0)
+    expect(await run(await at(1, 19))).toBe(0)
+  })
 })

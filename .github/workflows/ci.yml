@@ -17,6 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Migrationstest braucht den Stand nach Etappe 4 aus der Git-Geschichte
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -73,6 +76,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Update-Test braucht den Stand nach Etappe 4 aus der Git-Geschichte
+          fetch-depth: 0
       - name: Image bauen und mit Compose starten
         run: |
           mkdir -p data
@@ -88,6 +94,26 @@ jobs:
           test -f data/data.db
           # Zeitzonen für Erinnerungen in Ortszeit (Entscheidung 39)
           docker compose exec -T zth test -f /usr/share/zoneinfo/Europe/Berlin
+      - name: Update von Etappe 4 mit Daten
+        run: |
+          docker compose down
+          sudo rm -rf data && mkdir -p data && sudo chown 1000:1000 data
+          # alter Stand (main nach Etappe 4, PR 30) mit Konto und Profil
+          git worktree add /tmp/etappe4 a062688
+          docker build -q -t zth-etappe4 /tmp/etappe4
+          docker run -d --name etappe4 -u 1000:1000 -p 127.0.0.1:8090:8090 -v "$PWD/data:/pb/pb_data" zth-etappe4
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8090/api/health && break; sleep 1; done
+          docker exec etappe4 pocketbase superuser upsert ci@example.test ci-passwort-12345 --dir=/pb/pb_data
+          SU=$(curl -sf -H 'Content-Type: application/json' -d '{"identity":"ci@example.test","password":"ci-passwort-12345"}' http://127.0.0.1:8090/api/collections/_superusers/auth-with-password | jq -r .token)
+          UID_=$(curl -sf -H "Authorization: $SU" -H 'Content-Type: application/json' -d '{"email":"alt@example.test","password":"passwort-12345","passwordConfirm":"passwort-12345"}' http://127.0.0.1:8090/api/collections/users/records | jq -r .id)
+          curl -sf -H "Authorization: $SU" -H 'Content-Type: application/json' -d "{\"id\":\"$UID_\",\"user\":\"$UID_\",\"onboarded\":true,\"modules\":[\"ernaehrung\"],\"changed\":1}" http://127.0.0.1:8090/api/collections/core_profiles/records >/dev/null
+          docker rm -f etappe4
+          # aktueller Stand auf denselben Daten
+          docker compose up -d
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8090/api/health && break; sleep 1; done
+          SU=$(curl -sf -H 'Content-Type: application/json' -d '{"identity":"ci@example.test","password":"ci-passwort-12345"}' http://127.0.0.1:8090/api/collections/_superusers/auth-with-password | jq -r .token)
+          curl -sf -H "Authorization: $SU" "http://127.0.0.1:8090/api/collections/core_profiles/records/$UID_" | jq -e '.onboarded == true and .modules == ["ernaehrung"]'
+          curl -sf -H "Authorization: $SU" http://127.0.0.1:8090/api/collections/core_reminders/records >/dev/null
       - name: Protokoll bei Fehler
         if: failure()
         run: docker compose logs

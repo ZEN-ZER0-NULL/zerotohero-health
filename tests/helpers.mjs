@@ -26,12 +26,16 @@ export const TEST_REMINDERS = {
  * dir: vorhandenes Verzeichnis einer früheren Instanz weiterverwenden (Neustart).
  * env gilt auch für die Migrationen, wie beim ersten Start im Container.
  */
-export async function startPocketBase({ env = {}, port, catalog = TEST_CATALOG, reminders = TEST_REMINDERS, dir } = {}) {
+/**
+ * from: anderer Stand des Repos (Ordner mit backend/ und modules/), z. B. für den Migrationstest;
+ * catalog = null behält dessen registry.js.
+ */
+export async function startPocketBase({ env = {}, port, catalog = TEST_CATALOG, reminders = TEST_REMINDERS, dir, from = root } = {}) {
   dir = dir || mkdtempSync(join(tmpdir(), "zth-pb-"))
   const runEnv = { ...process.env, ...env }
   // Kern und Module zusammenstellen; Kennzahlen-Katalog durch den der Tests ersetzen
-  const { migrations, hooks } = assembleServer(join(dir, "server"), root)
-  writeFileSync(join(hooks, "lib/registry.js"), `module.exports = { metrics: ${JSON.stringify(catalog)}, reminders: ${JSON.stringify(reminders)} }\n`)
+  const { migrations, hooks } = assembleServer(join(dir, "server"), from)
+  if (catalog) writeFileSync(join(hooks, "lib/registry.js"), `module.exports = { metrics: ${JSON.stringify(catalog)}, reminders: ${JSON.stringify(reminders)} }\n`)
   const args = ["--dir", join(dir, "data"), "--migrationsDir", migrations, "--hooksDir", hooks]
   execFileSync(PB_BIN, ["migrate", "up", ...args], { stdio: "ignore", env: runEnv })
   execFileSync(PB_BIN, ["superuser", "upsert", SUPERUSER.email, SUPERUSER.password, ...args], { stdio: "ignore", env: runEnv })

@@ -231,9 +231,9 @@ Alles in dieser Etappe gehört zum Kern. Der Kern liest dafür nur Kennzahlen (`
 - [x] Vorlage in `docs/betrieb.md` für Betreiber, die eine Instanz für andere öffnen: Gesundheitsdaten nach DSGVO Art. 9, Einwilligung, Auskunft, Löschung, Backups. Ausdrücklich als Vorlage gekennzeichnet, keine Rechtsberatung
 
 ### Version 1.0
-- [ ] Alle Abnahmekriterien der Etappen 1 bis 5 erfüllt, CI grün, Docker-Image startet frisch und mit Daten aus Etappe 4 (Migrationstest)
+- [x] Alle Abnahmekriterien der Etappen 1 bis 5 erfüllt, CI grün, Docker-Image startet frisch und mit Daten aus Etappe 4 (Migrationstest: `tests/migration.test.mjs` mit Code und Daten aus Etappe 4; Docker-Job der CI aktualisiert ein Image aus Etappe 4)
 - [ ] Versionsnummer 1.0.0 in App und Modulen, `CHANGELOG.md`, README auf Stand
-- [ ] Browser-Test „ein Tag im Leben“: einrichten, essen tracken, trainieren, Streaks, Kalender, Wochenbericht, Urlaub, Erinnerung zustellen (mit künstlicher Uhr)
+- [x] Browser-Test „ein Tag im Leben“: einrichten, essen tracken, trainieren, Streaks, Kalender, Wochenbericht, Urlaub, Erinnerung zustellen (mit künstlicher Uhr)
 
 ### Nicht in dieser Etappe
 - Rezepte, Einkaufsliste, Mikronährstoffe, Vorlagen, Mehrsprachigkeit (nach Version 1.0)
