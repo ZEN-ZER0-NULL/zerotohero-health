@@ -26,6 +26,7 @@
         {/if}
       </tbody>
     </table>
+    {#if TE.citation[food.source]}<p class="small muted" data-testid="citation">{TE.citation[food.source]}</p>{/if}
     {#if isCatalog(food)}
       <p class="small muted">{TE.makeCopyHint}</p>
       <button class="btn big secondary" type="button" onclick={oncopy}>{TE.makeCopy}</button>
