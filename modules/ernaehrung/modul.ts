@@ -21,7 +21,7 @@ export default {
     { key: 'ernaehrung.kcal', label: 'Gegessen', unit: 'kcal' },
     { key: 'ernaehrung.wasser_ml', label: 'Getrunken', unit: 'ml' },
   ],
-  reads: ['core.gewicht_kg'],
+  reads: ['core.gewicht_kg', 'bewegung.verbrauch_kcal'],
   onboarding: [
     {
       id: 'sicherheit',

@@ -179,8 +179,8 @@ Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix 
 - [ ] Verbrauch = (MET − 1) × kg × Stunden. Abgezogen wird 1 MET, weil der Ruheumsatz schon im Gesamtumsatz von Ernährung steckt; Formel, Quellen und Ungenauigkeiten in `docs/berechnungen.md` (Regel 9, Unit-Tests). Der korrigierte MET nach Kozey et al. ist eine spätere Verbesserung, nicht Teil dieser Etappe
 - [ ] Ohne Gewicht kein Verbrauch, sondern ein Hinweis
 - [ ] Kennzahlen `bewegung.verbrauch_kcal` und `bewegung.minuten` pro lokalem Tag, vom Server bei jeder Änderung neu berechnet (Test wie `ernaehrung.kcal`)
-- [ ] Ernährung liest `bewegung.verbrauch_kcal` und rechnet davon 50 % ins Tagesbudget, einstellbar von 0 bis 100 % in den Einstellungen von Ernährung; 0 % ist der Aus-Schalter (Entscheidung 4, Browser-Test über beide Module)
-- [ ] Ohne Modul Bewegung bleibt das Budget unverändert; Ernährung funktioniert weiter allein (Test)
+- [x] Ernährung liest `bewegung.verbrauch_kcal` und rechnet davon 50 % ins Tagesbudget, einstellbar von 0 bis 100 % in den Einstellungen von Ernährung; 0 % ist der Aus-Schalter (Entscheidung 4, Browser-Test über beide Module)
+- [x] Ohne Modul Bewegung bleibt das Budget unverändert; Ernährung funktioniert weiter allein (Test)
 - [ ] Nach einem Training zeigt die App den Hinweis, mehr zu trinken; das Wasserziel bleibt gleich (Entscheidung 33)
 
 ### Nicht in dieser Etappe

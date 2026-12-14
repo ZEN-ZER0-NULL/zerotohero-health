@@ -3,7 +3,7 @@
 // Die Werte liegen auch auf dem Gerät, damit sie ohne Netz verfügbar sind.
 import { engine } from './sync.svelte'
 import { auth } from './auth.svelte'
-import { installed } from './modules.svelte'
+import { active, installed } from './modules.svelte'
 import { mayReadMetric } from './registry'
 
 const C = 'core_metrics'
@@ -29,4 +29,13 @@ export async function readMetric(module: string, key: string, opts: { refresh?: 
     await engine.pull(C, `user = "${user}" && key = "${k}"`, (r) => r.user === user && r.key === k)
   }
   return local(user, key)
+}
+
+/**
+ * Nutzt die Person das Modul, das diese Kennzahl liefert? Kennzahlen des Kerns immer.
+ * So kann ein Modul eine fremde Kennzahl ignorieren, wenn die Person das liefernde Modul abgewählt hat.
+ */
+export function metricSourceActive(key: string): boolean {
+  const source = key.split('.')[0]
+  return source === 'core' || active().mods.some((m) => m.id === source)
 }
