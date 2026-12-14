@@ -117,7 +117,7 @@ export const T = {
   setupDone: 'Alles eingerichtet.',
   errSafety: 'Bitte jede Frage mit Ja oder Nein beantworten.',
   errFields: {
-    birth_year: 'Bitte ein Geburtsjahr zwischen 1900 und heute eingeben.',
+    birth_year: 'Bitte ein Geburtsjahr ab 1900 eingeben. Die App ist ab 16 Jahren.',
     sex: 'Bitte eine Auswahl treffen.',
     height_cm: 'Bitte eine Größe zwischen 100 und 250 cm eingeben.',
     activity: 'Bitte eine Stufe wählen.',

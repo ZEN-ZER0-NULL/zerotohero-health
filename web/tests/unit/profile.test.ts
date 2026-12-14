@@ -24,6 +24,9 @@ describe('Profil prüfen', () => {
   it('Grenzen wie auf dem Server', () => {
     expect(Object.keys(checkProfile({ ...base, birth_year: 1899 }, 2026))).toEqual(['birth_year'])
     expect(Object.keys(checkProfile({ ...base, birth_year: 2027 }, 2026))).toEqual(['birth_year'])
+    // Mindestalter 16 nach Geburtsjahr (Entscheidung 20)
+    expect(checkProfile({ ...base, birth_year: 2010 }, 2026)).toEqual({})
+    expect(Object.keys(checkProfile({ ...base, birth_year: 2011 }, 2026))).toEqual(['birth_year'])
     expect(Object.keys(checkProfile({ ...base, height_cm: 99 }, 2026))).toEqual(['height_cm'])
     expect(Object.keys(checkProfile({ ...base, height_cm: 251 }, 2026))).toEqual(['height_cm'])
     expect(Object.keys(checkProfile({ ...base, activity: 6 }, 2026))).toEqual(['activity'])

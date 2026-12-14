@@ -101,6 +101,7 @@ function mirrorWeight(app, userId, date, weight) {
 // ---------------------------------------------------------------------------
 // Profil (core_profiles): Prüfungen, die das Schema allein nicht ausdrückt
 // ---------------------------------------------------------------------------
+const MIN_AGE = 16
 const MODULE_ID = /^[a-z][a-z0-9_]*$/
 const SAFETY_KEY = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/
 
@@ -109,7 +110,8 @@ function profileProblems(record, isCreate) {
   const problems = {}
   if (isCreate && record.id !== record.getString("user")) problems.id = "Die ID des Profils muss die ID der Person sein."
   const year = record.getInt("birth_year")
-  if (year && year > new Date().getFullYear()) problems.birth_year = "Das Geburtsjahr liegt in der Zukunft."
+  // Mindestalter 16 (Entscheidung 20): wer dieses Jahr 16 wird, darf sich einrichten
+  if (year && year > new Date().getFullYear() - MIN_AGE) problems.birth_year = "Die App ist ab 16 Jahren."
   const mods = parseJson(record.getString("modules"))
   if (mods !== null && (!Array.isArray(mods) || mods.length > 50 || mods.some((m) => typeof m !== "string" || !MODULE_ID.test(m)))) {
     problems.modules = "Modulwahl muss eine Liste von Modul-IDs sein."

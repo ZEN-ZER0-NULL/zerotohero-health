@@ -402,6 +402,7 @@ test("Profil: nur für die eigene Person, ID ist die Person, Grenzen geprüft", 
   const bad = [
     { birth_year: 1899 },
     { birth_year: new Date().getFullYear() + 1 },
+    { birth_year: new Date().getFullYear() - 15 },
     { birth_year: 1990.5 },
     { sex: "anders" },
     { height_cm: 99 },
@@ -421,6 +422,7 @@ test("Profil: nur für die eigene Person, ID ist die Person, Grenzen geprüft", 
     assert.equal(r.status, 400, JSON.stringify(patch))
   }
   assert.notEqual((await a.req("PATCH", `${P}/${ua.id}`, { user: ub.id, changed: 2 })).status, 200)
+  assert.equal((await a.req("PATCH", `${P}/${ua.id}`, { birth_year: new Date().getFullYear() - 16, changed: 2 })).status, 200)
   const ok = await a.req("PATCH", `${P}/${ua.id}`, { height_cm: 176.5, modules: [], safety: {}, changed: 3 })
   assert.equal(ok.status, 200)
   assert.equal(ok.json.height_cm, 176.5)

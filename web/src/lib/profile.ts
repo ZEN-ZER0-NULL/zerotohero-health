@@ -25,6 +25,8 @@ export type Profile = {
 /** Grenzen wie auf dem Server (Migration core_profiles). */
 export const LIMITS = {
   birthYearMin: 1900,
+  /** Mindestalter (Entscheidung 20), gerechnet nach Geburtsjahr */
+  minAge: 16,
   heightMin: 100,
   heightMax: 250,
   weightMin: 20,
@@ -41,7 +43,7 @@ export type ProfileField = keyof ProfileInput
 /** Prüft die Grunddaten. Gibt je Feld einen Fehlerschlüssel zurück, leer wenn alles stimmt. */
 export function checkProfile(p: ProfileInput, year = new Date().getFullYear()): Partial<Record<ProfileField, string>> {
   const e: Partial<Record<ProfileField, string>> = {}
-  if (!Number.isInteger(p.birth_year) || p.birth_year < LIMITS.birthYearMin || p.birth_year > year) e.birth_year = 'birth_year'
+  if (!Number.isInteger(p.birth_year) || p.birth_year < LIMITS.birthYearMin || p.birth_year > year - LIMITS.minAge) e.birth_year = 'birth_year'
   if (!SEXES.includes(p.sex as Sex)) e.sex = 'sex'
   if (!(p.height_cm >= LIMITS.heightMin && p.height_cm <= LIMITS.heightMax)) e.height_cm = 'height_cm'
   if (!ACTIVITIES.includes(p.activity as Activity)) e.activity = 'activity'

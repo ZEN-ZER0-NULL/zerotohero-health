@@ -272,7 +272,7 @@ test('Einrichtung prüft Eingaben; Profil änderbar; Einrichtung erneut starten'
 
   // leere Pflichtfelder und Grenzen
   await page.getByRole('button', { name: 'Weiter' }).click()
-  await expect(page.getByText('Bitte ein Geburtsjahr zwischen 1900 und heute eingeben.')).toBeVisible()
+  await expect(page.getByText('Bitte ein Geburtsjahr ab 1900 eingeben. Die App ist ab 16 Jahren.')).toBeVisible()
   await expect(page.getByText('Bitte eine Auswahl treffen.')).toBeVisible()
   await page.getByLabel('Geburtsjahr').fill('1850')
   await page.getByRole('button', { name: 'keine Angabe' }).click()

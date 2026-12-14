@@ -20,5 +20,5 @@ Code: `web/src/lib/weights.ts`, Tests: `web/tests/unit/dates.test.ts`.
 
 Code: `web/src/lib/profile.ts`, Tests: `web/tests/unit/profile.test.ts`, `tests/core.test.mjs`. Der Kern speichert nur Angaben; gerechnet wird in den Modulen (Entscheidung 15).
 
-- **Grenzen** (App und Server gleich): Geburtsjahr 1900 bis zum laufenden Jahr, Größe 100 bis 250 cm, Zielgewicht 20 bis 500 kg oder leer. Grenzen gegen Tippfehler, keine medizinische Aussage. [Festlegung]
+- **Grenzen** (App und Server gleich): Geburtsjahr 1900 bis laufendes Jahr minus 16 (Mindestalter 16, Entscheidung 20; nach Geburtsjahr gerechnet, wer im laufenden Jahr 16 wird, ist zugelassen), Größe 100 bis 250 cm, Zielgewicht 20 bis 500 kg oder leer. Grenzen gegen Tippfehler, keine medizinische Aussage. [Festlegung]
 - **Aktivität in Beruf und Alltag** (ohne Training, Entscheidung 4): fünf Stufen von „Kaum Bewegung“ bis „Körperlich schwer“. Die Beschreibungen folgen den Berufsgruppen der PAL-Tabelle der DGE-Referenzwerte für Energie (PAL 1,2 / 1,4–1,5 / 1,6–1,7 / 1,8–1,9 / 2,0–2,4), ohne die dort genannten Freizeit- und Sportbeispiele, weil Training über das Modul Bewegung kommt. [Trainingswissen] Welchen Faktor ein Modul je Stufe ansetzt, legt das Modul Ernährung in Etappe 3 mit geprüfter Quelle fest. Bis dahin ist die Zuordnung Stufe → PAL-Bereich eine **Annahme**.
