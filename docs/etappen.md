@@ -197,14 +197,14 @@ Alles in dieser Etappe gehört zum Kern. Der Kern liest dafür nur Kennzahlen (`
 ### Streaks
 - [ ] Module melden ihre Streak in der Beschreibungsdatei an: Name, Kennzahl, Regel (täglich oder wöchentlich), Puffer. Das Register prüft die Angaben (Unit-Test)
 - [ ] Ernährung: Tage in Folge mit getrackten Kalorien (Kennzahl `ernaehrung.kcal` vorhanden), egal ob über oder unter dem Budget; kein Puffer
-- [ ] Bewegung: nach dem selbst gesetzten Wochenziel mit einem Joker pro Woche (genaue Regel: Entscheidung 37, vor dem Bau)
+- [ ] Bewegung: Wochen in Folge (Mo–So), in denen das selbst gesetzte Wochenziel erreicht ist (Trainingstage, Entscheidung 35). Joker: Eine Woche mit genau einem Training zu wenig zählt trotzdem, höchstens einmal in vier aufeinanderfolgenden Wochen (Entscheidung 37)
 - [ ] Gerechnet wird am lokalen Kalendertag (Regel 12); der laufende Tag und die laufende Woche brechen eine Streak nicht, solange sie nicht vorbei sind (Unit-Tests mit festen Daten, auch über Sommerzeit und Jahreswechsel)
 - [ ] Anzeige unter „Heute“: aktuelle Streak je Modul und die längste bisher. Reißt eine Streak, zeigt die App einen ruhigen Satz zum Neustart, keinen Verlust in Rot
 - [ ] Nur Module, die die Person nutzt, haben eine Streak; abgewählt heißt ausgeblendet, nicht gerissen
 
 ### Urlaubsmodus
 - [ ] Zeitraum mit Beginn und Ende (lokale Tage) in `core_vacations`, nur für die eigene Person (Test mit zwei Nutzern), über die Warteschlange (Regel 5)
-- [ ] Urlaubstage pausieren alle Streaks: Sie zählen weder als Treffer noch als Lücke (Unit-Test); bei Bewegung zählt eine Woche mit Urlaubstagen anteilig oder gar nicht (Regel in Entscheidung 37)
+- [ ] Urlaubstage pausieren alle Streaks: Sie zählen weder als Treffer noch als Lücke (Unit-Test); bei Bewegung zählt eine Woche mit Urlaubstagen nur, wenn das Ziel trotzdem erreicht ist, sonst ist sie neutral (Entscheidung 37)
 - [ ] Während des Urlaubs keine Erinnerungen
 
 ### Kalender
