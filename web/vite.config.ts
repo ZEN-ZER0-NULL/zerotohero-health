@@ -68,11 +68,13 @@ self.addEventListener('fetch', (e) => {
 export default defineConfig({
   base: './',
   plugins: [svelte(), offlineServiceWorker()],
+  // Module liegen außerhalb von web/: ihre Pakete kommen aus web/node_modules
+  resolve: { dedupe: ['@zxing/browser', '@zxing/library'] },
   build: { sourcemap: false, outDir: 'dist' },
   server: {
     proxy: { '/api': 'http://127.0.0.1:8090', '/_': 'http://127.0.0.1:8090' },
     // Module liegen außerhalb von web/ (modules/)
     fs: { allow: ['..'] },
   },
-  test: { include: ["tests/unit/**/*.test.ts"] },
+  test: { include: ["tests/unit/**/*.test.ts", "../modules/*/tests/**/*.test.ts"] },
 })

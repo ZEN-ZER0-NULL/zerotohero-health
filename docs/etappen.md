@@ -109,14 +109,14 @@ Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfi
 - [ ] Oberflächentexte des Moduls an einer Stelle (Regel 14)
 
 ### Lebensmittel
-- [ ] Gemeinsamer Katalog `ernaehrung_foods`: Einträge mit leerem `user` sind für alle lesbar, eigene Lebensmittel nur für die eigene Person (Test mit zwei Nutzern, Entscheidung 16)
-- [ ] Suche mit Autovervollständigung über Katalog und eigene Lebensmittel; Ernährungsform und Unverträglichkeiten filtern die Treffer
-- [ ] Barcode-Scan mit der Kamera; unbekannter Barcode wird über den eigenen Server bei Open Food Facts nachgeschlagen und im Katalog gespeichert. Das Gerät spricht nie direkt mit Open Food Facts (Regel 6, Browser-Test ohne fremde Anfragen)
-- [ ] Open Food Facts bekommt einen eindeutigen User-Agent (`ZTH_OFF_USER_AGENT`, mit Standardwert)
-- [ ] USDA FoodData Central: Import-Skript, das der Betreiber mit einer selbst geladenen Datei ausführt; die Daten kommen nicht ins Repo
-- [ ] Eigene Lebensmittel anlegen und korrigieren; Korrektur eines Katalog-Eintrags legt eine eigene Fassung an
-- [ ] Kalorien, Eiweiß, Fett, Kohlenhydrate, Ballaststoffe, Zucker und Salz je 100 g oder ml; offizieller Nutri-Score für Packungsware aus Open Food Facts
-- [ ] `docs/datenquellen.md` aus NutriFree übernommen und angepasst (Regel 15)
+- [x] Gemeinsamer Katalog `ernaehrung_foods`: Einträge mit leerem `user` sind für alle lesbar, eigene Lebensmittel nur für die eigene Person (Test mit zwei Nutzern, Entscheidung 16)
+- [ ] Suche mit Autovervollständigung über Katalog und eigene Lebensmittel; Ernährungsform und Unverträglichkeiten filtern die Treffer (Suche steht; der Filter kommt mit den Angaben zu Ernährungsform und Unverträglichkeiten im Schritt Bedarf und Ziel)
+- [x] Barcode-Scan mit der Kamera; unbekannter Barcode wird über den eigenen Server bei Open Food Facts nachgeschlagen und im Katalog gespeichert. Das Gerät spricht nie direkt mit Open Food Facts (Regel 6, Browser-Test ohne fremde Anfragen)
+- [x] Open Food Facts bekommt einen eindeutigen User-Agent (`ZTH_OFF_USER_AGENT`, mit Standardwert)
+- [x] USDA FoodData Central: Import-Skript, das der Betreiber mit einer selbst geladenen Datei ausführt; die Daten kommen nicht ins Repo
+- [x] Eigene Lebensmittel anlegen und korrigieren; Korrektur eines Katalog-Eintrags legt eine eigene Fassung an
+- [x] Kalorien, Eiweiß, Fett, Kohlenhydrate, Ballaststoffe, Zucker und Salz je 100 g oder ml; offizieller Nutri-Score für Packungsware aus Open Food Facts
+- [x] `docs/datenquellen.md` aus NutriFree übernommen und angepasst (Regel 15)
 
 ### Einträge
 - [ ] Einträge pro Mahlzeit und lokalem Kalendertag (Regel 12), über die Warteschlange, auch offline (Browser-Test)

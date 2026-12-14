@@ -51,6 +51,7 @@ export const T = {
   updateAvailable: 'Eine neue Version ist da.',
   reload: 'Neu laden',
   close: 'Hinweis schließen',
+  sheetClose: 'Schließen',
   errWrongLogin: 'E-Mail oder Passwort stimmt nicht.',
   errSignupClosed: 'Auf dieser Instanz ist die Registrierung geschlossen. Frag den Betreiber nach einem Konto.',
   errOffline: 'Keine Verbindung zum Server.',

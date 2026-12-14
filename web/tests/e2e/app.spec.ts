@@ -397,3 +397,83 @@ test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wi
   await nav(page, 'Start').click()
   await expect(page.getByRole('region', { name: 'Kalorienbudget' })).toHaveCount(0)
 })
+
+/** Registrieren und dabei das Modul Ernährung wählen. */
+async function registerWithNutrition(page: Page) {
+  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.test`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Noch kein Konto? Registrieren' }).click()
+  await page.getByLabel('E-Mail').fill(email)
+  await page.getByLabel(/Passwort/).fill(password)
+  await page.getByRole('button', { name: 'Registrieren' }).click()
+  await page.getByLabel('Geburtsjahr').fill('1990')
+  await page.getByRole('button', { name: 'männlich' }).click()
+  await page.getByLabel('Größe in cm').fill('175')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByLabel('Aktuelles Gewicht in kg').fill('80')
+  await page.getByRole('button', { name: /^Sitzend Bürojob/ }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Gewicht halten' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Ernährung: aus' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  const questions = page.getByRole('group')
+  for (let i = 0; i < 4; i++) await questions.nth(i).getByRole('button', { name: 'Nein' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Fertig' }).click()
+  await expect(nav(page, 'Ernährung')).toBeVisible()
+}
+
+test('Lebensmittel: Barcode über den eigenen Server, eigene Fassung, eigenes Lebensmittel, Suche', async ({ page, baseURL }) => {
+  // keine Anfrage verlässt den eigenen Server (Regel 6)
+  const foreign: string[] = []
+  page.on('request', (r) => {
+    if (!r.url().startsWith(baseURL!) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) foreign.push(r.url())
+  })
+  await registerWithNutrition(page)
+  await nav(page, 'Ernährung').click()
+  await expect(page.getByText('Noch keine eigenen Lebensmittel.')).toBeVisible()
+
+  // Barcode von Hand eintippen: der Server fragt Open Food Facts (hier ein Ersatz)
+  await page.getByRole('button', { name: 'Barcode scannen' }).click()
+  const scan = page.getByRole('dialog', { name: 'Barcode scannen' })
+  await scan.getByLabel('Code eintippen').fill('4000000000001')
+  await scan.getByRole('button', { name: 'Suchen' }).click()
+  const details = page.getByRole('dialog', { name: 'Haferdrink' })
+  await expect(details).toContainText('Open Food Facts')
+  await expect(details.getByLabel('Nutri-Score B')).toBeVisible()
+  await expect(details.getByRole('row', { name: /Energie/ })).toContainText('46')
+
+  // eigene Fassung mit korrigiertem Wert
+  await details.getByRole('button', { name: 'Eigene Fassung anlegen' }).click()
+  const form = page.getByRole('dialog', { name: 'Neues Lebensmittel' })
+  await expect(form.getByLabel('Name')).toHaveValue('Haferdrink')
+  await form.getByLabel('Energie (kcal)').fill('50')
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  const mine = page.getByRole('region', { name: 'Meine Lebensmittel' })
+  await expect(mine.getByRole('button', { name: /Haferdrink.*50 kcal/ })).toBeVisible()
+
+  // Suche: die eigene Fassung verdeckt das Original
+  await page.getByLabel('Lebensmittel suchen').fill('hafer')
+  const results = page.getByRole('list', { name: 'Lebensmittel' })
+  await expect(results.getByRole('button')).toHaveCount(1)
+  await expect(results.getByRole('button')).toContainText('eigenes')
+
+  // unbekannter Barcode: Formular mit vorausgefülltem Code
+  await page.getByLabel('Lebensmittel suchen').fill('')
+  await page.getByRole('button', { name: 'Barcode scannen' }).click()
+  await scan.getByLabel('Code eintippen').fill('4000000000099')
+  await scan.getByRole('button', { name: 'Suchen' }).click()
+  await expect(page.getByText(/Zum Barcode 4000000000099 gibt es noch keine Daten/)).toBeVisible()
+  await expect(form.getByLabel('Barcode (optional)')).toHaveValue('4000000000099')
+  await form.getByLabel('Name').fill('Omas Linsensuppe')
+  await form.getByLabel('Energie (kcal)').fill('90,5')
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  await expect(mine.getByRole('button', { name: /Omas Linsensuppe/ })).toBeVisible()
+
+  // bleibt nach dem Neuladen erhalten
+  await page.reload()
+  await nav(page, 'Ernährung').click()
+  await expect(mine.getByRole('button')).toHaveCount(2)
+  expect(foreign).toEqual([])
+})

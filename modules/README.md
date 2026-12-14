@@ -7,6 +7,10 @@ modules/<id>/
   modul.ts         Beschreibung (Pflicht), Standard-Export vom Typ ModuleDescription
   <Seite>.svelte   Seite für den Menüeintrag (optional)
   <Kachel>.svelte  Kacheln für das Dashboard (optional)
+  texte.ts         Oberflächentexte des Moduls (Regel 14)
+  tests/           Unit-Tests (Vitest, laufen mit `npm test` in web/)
+  scripts/         Skripte für den Betreiber, z. B. Importe (optional)
+  server/          Server-Teil (optional, siehe unten)
 ```
 
 Beispiel `modul.ts`:
@@ -48,6 +52,20 @@ Regeln, die beim Bauen geprüft werden (`npm run modules` im Ordner `web`):
 `npm run modules` schreibt danach `backend/pb_hooks/lib/registry.js`. Der Server lehnt Kennzahlen ab, die dort nicht stehen. Die Datei wird mit eingecheckt; die CI prüft, ob sie aktuell ist.
 
 Die Beschreibung wird beim Bauen unter Node ohne Übersetzung geladen. Sie darf deshalb nur Typen importieren (`import type`) und keine Svelte-Komponenten.
+
+## Server-Teil
+
+Tabellen, Regeln und Routen eines Moduls liegen in `modules/<id>/server/` (Entscheidung 26):
+
+```
+server/migrations/  PocketBase-Migrationen, Name mit `_<id>_`, z. B. 1765800000_ernaehrung_foods.js
+server/hooks/       Hooks und Routen, Dateiname beginnt mit `<id>`, z. B. ernaehrung.pb.js
+server/lib/         gemeinsamer Code, im Hook geladen mit require(`${__hooks}/<id>/datei.js`)
+```
+
+`scripts/server-dirs.mjs` fügt `backend/` und alle Module zu einem Ordner für Migrationen und einem für Hooks zusammen. Das passiert im Container-Build, in den Backend-Tests und in den Browser-Tests. Tabellen tragen das Präfix `<id>_` (Regel 2). Routen liegen unter `/api/<id>/` und prüfen, ob das Modul eingeschaltet ist.
+
+Pakete für die Oberfläche (z. B. ZXing) stehen in `web/package.json` (Entscheidung 27).
 
 ## Daten schreiben
 
