@@ -12,11 +12,11 @@ Etappe 1 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist.
 
 ### Betrieb
 - [x] `docker compose up -d --build` startet die App auf `127.0.0.1:8090`
-- [x] `GET /api/health` antwortet mit 200, die Startseite lädt, das Manifest heißt „Zero to Hero Health“ (Startseite vorerst Platzhalter)
+- [x] `GET /api/health` antwortet mit 200, die Startseite lädt, das Manifest heißt „Zero to Hero Health“
 - [x] Daten liegen in `./data`, der Container läuft nicht als root
 
 ### Konten
-- [ ] Konto anlegen, anmelden, abmelden in der App
+- [x] Konto anlegen, anmelden, abmelden in der App
 - [x] Feld `role` am Nutzer (`user` oder `admin`); nur ein Admin kann Rollen ändern
 - [x] `ZTH_OPEN_SIGNUP=false` sperrt die freie Registrierung (Test)
 
@@ -33,8 +33,8 @@ Etappe 1 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist.
 - [ ] Kennzahl-Schlüssel tragen den Modulnamen (`modul.kennzahl`). Ein Hook lehnt Kennzahlen ab, die kein Modul in seiner Beschreibung anmeldet, oder deren Schlüssel nicht zu `source_module` passt (Test). Code-Konvention, keine Sicherheitsgrenze (Entscheidung 8)
 
 ### Offline und Datenschutz
-- [ ] Service Worker: die App startet ohne Netz (Browser-Test)
-- [ ] Browser-Test: Die Seite fragt keine fremden Server an, setzt keine Cookies von Dritten
+- [x] Service Worker: die App startet ohne Netz (Browser-Test)
+- [x] Browser-Test: Die Seite fragt keine fremden Server an, setzt keine Cookies von Dritten
 
 ### CI
 - [ ] GitHub Actions: Typprüfung, Unit-Tests, Backend-Tests gegen echte PocketBase, Browser-Tests, Docker-Build mit Start und Health-Check

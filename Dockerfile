@@ -1,7 +1,14 @@
-# Zero to Hero Health: PocketBase mit Migrationen, Hooks und Web-App in einem Container.
-# Die Web-App (Svelte) kommt als eigene Bau-Stufe dazu; bis dahin liefert
-# backend/pb_public eine Platzhalter-Seite aus.
+# Zero to Hero Health: Web-App bauen und zusammen mit PocketBase ausliefern.
 
+# --- Web-App ------------------------------------------------------------------
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
+# --- Server -------------------------------------------------------------------
 FROM alpine:3.21
 
 ARG PB_VERSION=0.40.6
@@ -18,7 +25,7 @@ RUN apk add --no-cache ca-certificates unzip wget \
 WORKDIR /pb
 COPY backend/pb_migrations ./pb_migrations
 COPY backend/pb_hooks ./pb_hooks
-COPY backend/pb_public ./pb_public
+COPY --from=web /web/dist ./pb_public
 
 USER zth
 EXPOSE 8090

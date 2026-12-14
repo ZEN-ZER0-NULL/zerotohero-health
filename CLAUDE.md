@@ -3,7 +3,7 @@
 Selbst gehostete, quelloffene Gesundheitsplattform aus Modulen. Erste Module: Ernährung und Bewegung.
 
 **Plan (Vision, Anforderungen, Architektur, Fahrplan):** [`docs/plan.md`](docs/plan.md)
-Der Plan ist die Quelle der Wahrheit. Widerspricht eine Aufgabe dem Plan, nachfragen statt raten.
+Verbindlich ist `docs/plan.md`. Widerspricht eine Aufgabe dem Plan, nachfragen statt raten.
 
 Vorgänger, nur als Code-Vorlage (nicht weiterentwickeln):
 - NutriFree: https://github.com/ZEN-ZER0-NULL/NutriFree (Ernährung, PocketBase-Backend, Tests, CI, Docker)
@@ -50,4 +50,5 @@ Vorgänger, nur als Code-Vorlage (nicht weiterentwickeln):
 - App starten: `mkdir -p data && docker compose up -d --build`, danach `http://127.0.0.1:8090`
 - Betreiber-Konto (Superuser): `docker compose exec zth pocketbase superuser upsert MAIL PASSWORT --dir=/pb/pb_data`
 
-Web-App-Befehle (Typprüfung, Unit- und Browser-Tests) folgen mit der Web-App.
+- Web-App (im Ordner `web/`): `npm run dev` (Vite, API über Proxy auf `:8090`), `npm run check` (Typprüfung), `npm test` (Vitest), `PB_BIN=/pfad/zu/pocketbase npm run test:e2e` (Playwright; eigener Chromium über `PW_CHROMIUM=/pfad/zu/chrome`)
+- Icons neu erzeugen: `npm run icons` (aus `web/public/icon.svg`)

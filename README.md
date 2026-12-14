@@ -12,7 +12,7 @@ Vision, Anforderungen, Architektur und Fahrplan stehen in [`docs/plan.md`](docs/
 
 ## Stand
 
-Etappe 1 (Gerüst) läuft. Server, Konten und Kennzahlen-Tabelle stehen; die Web-App fehlt noch, unter `/` liegt eine Platzhalter-Seite. Was jede Etappe abschließt, steht in [`docs/etappen.md`](docs/etappen.md).
+Etappe 1 (Gerüst) läuft. Server, Konten, Kennzahlen-Tabelle und die installierbare Web-App mit Anmeldung stehen. Module gibt es noch keine. Was jede Etappe abschließt, steht in [`docs/etappen.md`](docs/etappen.md).
 
 ## Selbst hosten
 
@@ -44,7 +44,7 @@ Danach unter `http://127.0.0.1:8090/_/` anmelden, in der Sammlung `users` ein Ko
 - Architekturentscheidungen: [`docs/entscheidungen.md`](docs/entscheidungen.md)
 - Abnahmekriterien pro Etappe: [`docs/etappen.md`](docs/etappen.md)
 
-Backend-Tests: `PB_BIN=/pfad/zu/pocketbase npm test` (PocketBase 0.40.6). Neue Module kommen per Pull Request.
+Backend-Tests: `PB_BIN=/pfad/zu/pocketbase npm test` (PocketBase 0.40.6). Web-App: siehe `web/` und die Befehle in [`CLAUDE.md`](CLAUDE.md). Neue Module kommen per Pull Request.
 
 ## Lizenz
 
