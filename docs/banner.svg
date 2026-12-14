@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <rect width="1200" height="300" fill="#121212"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#6c7086">
+    <text x="60" y="70">heute: 1.840 von 2.150 kcal</text>
+    <text x="60" y="100" fill="#a6adc8">training: 30 min · woche 2 von 3</text>
+  </g>
+  <path d="M60 190 H82 L94 160 L108 222 L120 190 H185" fill="none" stroke="#a6e3a1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="215" y="215" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="64" font-weight="700" fill="#e6e6e6">0 to Hero <tspan fill="#6c7086">–</tspan> <tspan fill="#cba6f7">Health</tspan></text>
+  <text x="217" y="258" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" fill="#a6adc8">Ernährung und Bewegung tracken, auf deinem eigenen Server</text>
+  <text x="1140" y="70" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#6c7086">github.com/ZEN-ZER0-NULL/zerotohero-health</text>
+</svg>

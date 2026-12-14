@@ -1,18 +1,89 @@
-# Zero to Hero Health
+<p align="center">
+  <img src="docs/banner.svg" alt="0 to Hero – Health: Ernährung und Bewegung tracken, auf deinem eigenen Server" width="100%">
+</p>
 
-Eine quelloffene, selbst gehostete Gesundheitsplattform aus Modulen. Die ersten Module sind Ernährung und Bewegung.
+<p align="center">
+  <a href="#selbst-hosten"><img src="https://img.shields.io/badge/Selbst-hosten-cba6f7?style=for-the-badge&labelColor=1a1a1a" alt="Selbst hosten"></a>
+</p>
 
-## Zweck
+<p align="center">
+  <a href="https://github.com/ZEN-ZER0-NULL/zerotohero-health/actions/workflows/ci.yml"><img src="https://github.com/ZEN-ZER0-NULL/zerotohero-health/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/Etappe_4_von_6-Bewegung_fertig-a6e3a1?labelColor=2a2a2a" alt="Etappe 4 von 6: Bewegung fertig">
+  <img src="https://img.shields.io/badge/geplant-Version_1.0_mit_Etappe_5-f9e2af?labelColor=2a2a2a" alt="Geplant: Version 1.0 mit Etappe 5">
+  <img src="https://img.shields.io/badge/kostenlos-ohne_Abo_und_Tracking-cba6f7?labelColor=2a2a2a" alt="Kostenlos, ohne Abo und Tracking">
+  <img src="https://img.shields.io/badge/Lizenz-AGPL--3.0-a0a0a0?labelColor=2a2a2a" alt="Lizenz: AGPL-3.0">
+</p>
 
-Die App hilft dabei, das eigene Gewicht, die Ernährung und die Bewegung zu tracken, ohne Abo, ohne Werbung und ohne Tracking. Die Daten liegen auf dem eigenen Server und gehören dem Nutzer: Sie lassen sich vollständig exportieren und löschen. Eine Instanz kann mehrere Nutzer haben, etwa für Familie oder Freunde.
+<p align="center">
+  <em>Eine Gesundheits-App, die dir gehört:<br>ohne Abo, ohne Werbung, mit Formeln, die ihre Quellen nennen.</em>
+</p>
 
-Die App ist kein Medizinprodukt. Sie erfasst und zeigt an, stellt aber keine Diagnosen und gibt keine Therapieempfehlungen.
+---
 
-Vision, Anforderungen, Architektur und Fahrplan stehen in [`docs/plan.md`](docs/plan.md).
+**0 to Hero – Health** ist eine quelloffene Plattform zum Selbsthosten. Sie hilft dir, Gewicht, Ernährung und Training zu tracken. Die Daten liegen auf deinem eigenen Server, lassen sich vollständig herunterladen und löschen. Eine Instanz kann mehrere Personen haben, etwa Familie oder Freunde. Die App besteht aus Modulen, und jede Person schaltet nur ein, was sie braucht.
 
-## Stand
+> [!IMPORTANT]
+> **Kein Medizinprodukt.** Die App erfasst und zeigt an. Sie stellt keine Diagnosen und gibt keine Therapie- oder Dosishinweise.
 
-Etappe 1 (Gerüst) ist abgeschlossen: Server, Konten mit Rollen, Kennzahlen-Tabelle, Modul-Register und die installierbare Web-App mit Anmeldung stehen. Module gibt es noch keine; ihr Aufbau steht in [`modules/README.md`](modules/README.md). Als Nächstes folgt Etappe 2 (Kern). Was jede Etappe abschließt, steht in [`docs/etappen.md`](docs/etappen.md).
+## Die Module
+
+| Modul | Was es kann | Stand |
+| --- | --- | :---: |
+| **Kern** | Konten mit Rollen und Einladungen, Einrichtung mit Profil und Modulwahl, Gewichtsverlauf, Dashboard „Heute“, Export und Löschen aller Daten, nächtliche Backups | ✅ |
+| **Ernährung** | Kalorien tracken mit Suche, Barcode und eigenen Lebensmitteln (Open Food Facts, USDA, BLS), Tagesbudget nach Ziel und Tempo, Makros, Plan-Check gegen den echten Gewichtsverlauf, Wasser, Fasten (optional) | ✅ |
+| **Bewegung** | Übungskatalog mit MET-Werten aus dem Compendium 2024, eigene Übungen, Training frei erfassen, eigene Abläufe mit Timer und Piepton, Wochenziel. Der geschätzte Verbrauch erhöht das Budget in Ernährung anteilig | ✅ |
+| **Motivation und Alltag** | Streaks mit Joker-Tag, Kalender, Wochenbericht, Urlaubsmodus, Erinnerungen | 🔜 |
+
+✅ nutzbar · 🔜 geplant
+
+Weitere Module, etwa für Schlaf, können folgen, auch von anderen. Module tauschen nur Kennzahlen über den Kern aus und lesen keine fremden Tabellen. Wie ein Modul aufgebaut ist, steht in [`modules/README.md`](modules/README.md).
+
+## So funktioniert die App
+
+| | |
+| --- | --- |
+| **Offline zuerst** | Einträge landen sofort auf dem Gerät und werden abgeglichen, sobald der Server erreichbar ist. Bei zwei Geräten gewinnt die letzte Änderung. |
+| **Installierbar** | Eine Web-App für Handy und Browser, ohne App-Store. |
+| **Dein Tag in Ortszeit** | Budget, Wochenziel und Kennzahlen hängen am lokalen Kalendertag, nicht an UTC. |
+| **Keine fremden Server** | Keine CDNs, keine fremden Schriften, kein Tracking. Nur der eigene Server fragt Open Food Facts nach einem Barcode. |
+| **Kein Druck** | Keine Bestenlisten, kein Teilen. Das Wochenziel setzt du selbst, die App bewertet nichts. |
+| **Formeln mit Quelle** | Jede Rechnung steht mit Beleg in [`docs/berechnungen.md`](docs/berechnungen.md). Wo eine Studie fehlt, steht dort „Annahme“ oder „Festlegung“. |
+| **Deine Daten** | Download als JSON und Löschen des Kontos samt allen Einträgen in der App (DSGVO Art. 17 und 20). |
+
+## Fahrplan
+
+| Etappe | Inhalt | Stand |
+| :---: | --- | :---: |
+| 1 | Gerüst: Server, Docker, CI, Modul-Register, Kennzahlen, Anmeldung | ✅ |
+| 2 | Kern: Konten und Einladungen, Einrichtung, Profil, Gewicht, Dashboard, Export und Löschen, Backups | ✅ |
+| 3 | Ernährung: Umzug aus NutriFree, dazu der Bundeslebensmittelschlüssel | ✅ |
+| 4 | Bewegung: Übungskatalog, freies Erfassen, Abläufe mit Timer, Verbrauch fürs Budget | ✅ |
+| 5 | Motivation und Alltag. Ergebnis: **Version 1.0** | 🔜 |
+| 6 | Ergänzungen | 🔜 |
+
+Was jede Etappe abschließt, steht in [`docs/etappen.md`](docs/etappen.md), Vision und Anforderungen in [`docs/plan.md`](docs/plan.md).
+
+## Warum so?
+
+Die wichtigsten Rechnungen und ihre Belege. Alle Formeln, Grenzen und Ungenauigkeiten stehen in [`docs/berechnungen.md`](docs/berechnungen.md).
+
+| Rechnung | Befund | Quelle |
+| --- | --- | --- |
+| Grundumsatz nach Mifflin-St Jeor | im systematischen Review die genaueste der verglichenen Formeln | Frankenfield et al. (2005), [PubMed 15883556](https://pubmed.ncbi.nlm.nih.gov/15883556/) |
+| Eiweiß 1,6 g je kg beim Ab- und Zunehmen | ab diesem Wert kein weiterer Muskelzuwachs bei Krafttraining (49 RCTs). Der Übertrag aufs Abnehmen ist eine Festlegung | Morton et al. (2018), [PubMed 28698222](https://pubmed.ncbi.nlm.nih.gov/28698222/) |
+| Wasser 1,6 l (Frauen) bzw. 2,0 l (Männer) aus Getränken | 80 % der angemessenen Gesamtzufuhr nach EFSA | EFSA (2010), [doi:10.2903/j.efsa.2010.1459](https://doi.org/10.2903/j.efsa.2010.1459) |
+| Verbrauch beim Training = (MET − 1) × kg × Stunden | MET-Werte unverändert aus dem Compendium. Das Compendium sagt selbst, dass es keine genauen Werte für Einzelpersonen liefert. Deshalb geht nur ein Anteil (Standard 50 %) ins Budget | Herrmann et al. (2024), [doi:10.1016/j.jshs.2023.10.010](https://doi.org/10.1016/j.jshs.2023.10.010) |
+| Kein höheres Wasserziel nach dem Training | Schweißraten schwanken stark. Die App zeigt nur einen Hinweis | Sawka et al. (2007), [PubMed 17277604](https://pubmed.ncbi.nlm.nih.gov/17277604/) |
+
+Datenquellen und ihre Lizenzen (Open Food Facts, USDA, BLS, Compendium) stehen in [`docs/datenquellen.md`](docs/datenquellen.md).
+
+## Was du brauchst
+
+- Einen Rechner oder Server, der dauerhaft läuft: Homeserver oder gemieteter Server.
+- Docker mit Compose.
+- Für den Zugriff von anderen Geräten: Tailscale oder einen Reverse Proxy mit HTTPS.
+
+Einen Ein-Klick-Installer gibt es bewusst nicht. Irgendjemand muss die Daten hosten. Wer eine Instanz betreibt, kann sie für andere öffnen.
 
 ## Selbst hosten
 
@@ -59,14 +130,78 @@ Die Instanz sichert sich jede Nacht selbst (PocketBase-Backups). Admins sehen in
 
 Alternativ stellt `/_/` ein Backup direkt wieder her (Settings > Backups > Wiederherstellen); PocketBase startet dabei neu.
 
-## Entwicklung
+## Mitmachen
 
-- Regeln fürs Bauen: [`CLAUDE.md`](CLAUDE.md)
-- Architekturentscheidungen: [`docs/entscheidungen.md`](docs/entscheidungen.md)
-- Abnahmekriterien pro Etappe: [`docs/etappen.md`](docs/etappen.md)
+Fehler gefunden, eine Formel ohne Beleg oder Lust auf ein eigenes Modul? Beiträge sind willkommen, jeweils per Pull Request. Die Regeln fürs Bauen stehen in [`CLAUDE.md`](CLAUDE.md), der Aufbau eines Moduls in [`modules/README.md`](modules/README.md).
 
-Backend-Tests: `PB_BIN=/pfad/zu/pocketbase npm test` (PocketBase 0.40.6). Web-App: siehe `web/` und die Befehle in [`CLAUDE.md`](CLAUDE.md). Neue Module kommen per Pull Request.
+Am meisten hilft gerade:
+
+- [ ] **Testen im Alltag.** Ernährung und Bewegung täglich nutzen und melden, wo etwas hakt.
+- [ ] **Selbst hosten.** Auf anderer Hardware und hinter anderen Reverse Proxys aufsetzen und berichten.
+- [ ] **Belege prüfen.** Quellen in [`docs/berechnungen.md`](docs/berechnungen.md) gegenlesen, besonders die als Annahme oder Festlegung markierten Stellen.
+- [ ] **Ideen für Module nach Version 1.0.** Geplant sind unter anderem Rezepte, Einkaufsliste und Mikronährstoffe.
+- [x] Kern, Ernährung und Bewegung (Etappe 1 bis 4)
+- [ ] Motivation und Alltag, Version 1.0 (Etappe 5)
+
+## Entstehung
+
+> [!NOTE]
+> Diese App entsteht mit Unterstützung von **Claude**, einer KI von Anthropic. Die KI ist für dieses Projekt verändert und auf wissenschaftliches Arbeiten ausgelegt.
+
+- **Belege zuerst:** Formeln stützen sich bevorzugt auf systematische Reviews und Meta-Analysen, begutachtete Studien und Stellungnahmen von Fachgremien wie der EFSA. Foren, Blogs und soziale Medien gelten nicht als Beleg.
+- **Kennzeichnung:** In [`docs/berechnungen.md`](docs/berechnungen.md) ist jede Aussage als belegt, als Fachstand oder als Festlegung des Projekts markiert.
+- **Entscheidungen nachvollziehbar:** Jede Abweichung vom Plan steht mit Begründung und Datum in [`docs/entscheidungen.md`](docs/entscheidungen.md).
+
+Idee, Ziele und Entscheidungen kommen von **ZEN-ZER0-NULL** ([@ZEN-ZER0-NULL](https://github.com/ZEN-ZER0-NULL)), der das Projekt betreut. Code, Tests und Texte schreibt die KI, ein Mensch prüft sie und gibt sie frei. In der Git-Historie steht Claude als Co-Autor. Auch so können Fehler drinstecken. Wenn dir etwas falsch vorkommt, [öffne ein Issue](https://github.com/ZEN-ZER0-NULL/zerotohero-health/issues). Hinweise mit Quelle helfen am meisten.
+
+Vorgänger sind [NutriFree](https://github.com/ZEN-ZER0-NULL/NutriFree) (Ernährung) und [STRIKES](https://github.com/ZEN-ZER0-NULL/STRIKES-body-push) (Timer-Idee). Beide werden mit Version 1.0 archiviert.
+
+## Für Entwickler
+
+<details>
+<summary><strong>Lokal starten</strong></summary>
+
+Voraussetzung: Node.js 22 und PocketBase 0.40.6.
+
+```bash
+# Server
+mkdir -p data && docker compose up -d --build
+
+# Web-App mit Hot Reload (API über Proxy auf :8090)
+cd web
+npm install
+npm run dev
+```
+
+Tests: `PB_BIN=/pfad/zu/pocketbase npm test` (Backend gegen eine echte PocketBase), in `web/`: `npm run check` (Typen), `npm test` (Vitest), `PB_BIN=/pfad/zu/pocketbase npm run test:e2e` (Playwright).
+</details>
+
+<details>
+<summary><strong>Technik</strong></summary>
+
+PocketBase als Server in einem Docker-Container, dazu eine Web-App mit Svelte 5, TypeScript und Vite, installierbar und offline-fähig. Keine externen Dienste zur Laufzeit.
+
+| Pfad | Inhalt |
+| --- | --- |
+| `backend/` | Migrationen und Hooks des Kerns, Modul-Register für den Server |
+| `modules/<id>/` | ein Ordner pro Modul: Beschreibung `modul.ts`, Oberfläche, Texte, Server-Teil, Tests |
+| `web/src/lib/sync.svelte.ts` | Warteschlange und Abgleich für den Offline-Betrieb |
+| `web/src/lib/metrics.svelte.ts` | Kennzahlen lesen, der einzige Weg zwischen Modulen |
+| `tests/` | Backend-Tests gegen eine echte PocketBase |
+| `docs/` | Plan, Etappen, Entscheidungen, Berechnungen, Datenquellen |
+</details>
+
+<details>
+<summary><strong>Eigenes Modul</strong></summary>
+
+Ordner unter `modules/` anlegen, Beschreibung in `modul.ts` schreiben, `npm run modules` in `web/` ausführen und per Pull Request einreichen. Tabellen tragen das Präfix des Moduls, jede Tabelle mit Nutzerdaten braucht einen Test mit zwei Personen. Details in [`modules/README.md`](modules/README.md).
+</details>
 
 ## Lizenz
 
-[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only).
+| Was | Lizenz |
+| --- | --- |
+| Code | [GNU AGPL v3.0](LICENSE) (AGPL-3.0-only) |
+| Daten aus Open Food Facts | ODbL 1.0, siehe [`docs/datenquellen.md`](docs/datenquellen.md) |
+| MET-Werte | Compendium of Physical Activities 2024, frei nutzbar mit Quellenangabe, Werte unverändert |
+| Schrift | Systemschriften, keine eingebundenen Schriftdateien |
