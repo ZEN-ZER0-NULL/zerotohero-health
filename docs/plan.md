@@ -266,6 +266,7 @@ Jede Etappe bekommt vor dem Start Abnahmekriterien in `docs/etappen.md` im Repo;
 
 | Vor Etappe | Punkt |
 | --- | --- |
+| 3 | Rechenweg bei „keine Angabe“ zum Geschlecht in `docs/berechnungen.md` festhalten, mit Begründung (Entscheidung 14) |
 | 3 | Eigene Daten aus NutriFree übernehmen? Falls dort schon echte Einträge liegen, braucht es einen Import über den JSON-Export |
 | 4 | Quelle für den Übungskatalog und die MET-Werte samt Lizenz, zum Beispiel die offene Übungsdatenbank von wger. Lizenz vor Übernahme prüfen |
 | 5 | Push-Erinnerungen: Web-Push braucht VAPID-Schlüssel und verschlüsselte Nachrichten. Prüfen, ob PocketBase-Hooks das können oder ob ein kleiner Zusatzdienst nötig ist |
