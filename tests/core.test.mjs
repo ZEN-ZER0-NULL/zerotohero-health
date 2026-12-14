@@ -590,3 +590,31 @@ test("Erinnerungen: Versand läuft jede Minute als Cron-Job", async () => {
   assert.equal(r.status, 200)
   assert.deepEqual(r.json.find((j) => j.id === "zth_push"), { id: "zth_push", expression: "* * * * *" })
 })
+
+test("Datenschutz: Betreiber trägt ein Admin ein, lesen dürfen alle Angemeldeten", async () => {
+  const { c: admin } = await userViaSuperuser(pb.url, "betreiber-admin@example.test", { role: "admin" })
+  const u = client(pb.url)
+  await u.signup("betreiber-user@example.test")
+  assert.deepEqual((await u.req("GET", "/api/core/operator")).json, { name: "", contact: "" })
+  assert.equal((await client(pb.url).req("GET", "/api/core/operator")).status, 401)
+
+  const s = (await admin.req("GET", "/api/collections/core_settings/records?filter=" + encodeURIComponent("key = 'operator'"))).json.items[0]
+  const S = `/api/collections/core_settings/records/${s.id}`
+  assert.equal((await admin.req("PATCH", S, { value: { name: "x".repeat(201), contact: "" } })).status, 400)
+  assert.equal((await admin.req("PATCH", S, { value: { name: "A", evil: "B" } })).status, 400)
+  assert.equal((await admin.req("PATCH", S, { value: ["A"] })).status, 400)
+  assert.equal((await u.req("PATCH", S, { value: { name: "Ich", contact: "" } })).status, 404)
+  const ok = await admin.req("PATCH", S, { value: { name: "Familie Muster", contact: "betrieb@example.test" } })
+  assert.equal(ok.status, 200, JSON.stringify(ok.json))
+  assert.deepEqual((await u.req("GET", "/api/core/operator")).json, { name: "Familie Muster", contact: "betrieb@example.test" })
+})
+
+test("Haftungshinweis: Bestätigung im Profil", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("hinweis@example.test")).user
+  const P = "/api/collections/core_profiles/records"
+  const r = await a.req("POST", P, { id: ua.id, user: ua.id, disclaimer_at: 1797000000000, changed: 1 })
+  assert.equal(r.status, 200, JSON.stringify(r.json))
+  assert.equal(r.json.disclaimer_at, 1797000000000)
+  assert.equal((await a.req("PATCH", `${P}/${ua.id}`, { disclaimer_at: -1, changed: 2 })).status, 400)
+})

@@ -237,4 +237,25 @@ function checkVacation(record) {
   if (days > 365) throw new BadRequestError("Ein Urlaub dauert höchstens ein Jahr.", { to: new ValidationError("too_long", "Höchstens ein Jahr.") })
 }
 
-module.exports = { checkVacation, applyBackupEnv, backupStatus, userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, setMetric, mirrorWeight, CORE_METRICS }
+/** Betreiber für die Seite „Datenschutz“: Name und Kontakt, leer wenn nicht eingetragen. */
+function operatorInfo(app) {
+  try {
+    const v = JSON.parse(String(app.findFirstRecordByFilter("core_settings", "key = 'operator'").get("value") || "{}")) || {}
+    return { name: typeof v.name === "string" ? v.name : "", contact: typeof v.contact === "string" ? v.contact : "" }
+  } catch (_) {
+    return { name: "", contact: "" }
+  }
+}
+
+/** Einstellung "operator" prüfen: { name, contact } als Text, je höchstens 200 Zeichen */
+function checkSetting(record) {
+  if (record.getString("key") !== "operator") return
+  let v = null
+  try {
+    v = JSON.parse(String(record.get("value") || "null"))
+  } catch (_) {}
+  const ok = v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).every((k) => (k === "name" || k === "contact") && typeof v[k] === "string" && v[k].length <= 200)
+  if (!ok) throw new BadRequestError("Name und Kontakt sind Text mit höchstens 200 Zeichen.", { value: new ValidationError("invalid", "Ungültige Angaben.") })
+}
+
+module.exports = { operatorInfo, checkSetting, checkVacation, applyBackupEnv, backupStatus, userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, setMetric, mirrorWeight, CORE_METRICS }

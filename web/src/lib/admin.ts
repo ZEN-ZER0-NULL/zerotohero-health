@@ -58,3 +58,19 @@ export async function setRole(id: string, role: Role): Promise<void> {
   await pb.collection('users').update(id, { role })
   if (id === pb.authStore.record?.id) await pb.collection('users').authRefresh()
 }
+
+export type Operator = { name: string; contact: string }
+
+/** Betreiber für die Seite „Datenschutz“; null, wenn der Server nicht erreichbar ist. */
+export async function getOperator(): Promise<Operator | null> {
+  try {
+    return await pb.send<Operator>('/api/core/operator', { method: 'GET' })
+  } catch {
+    return null
+  }
+}
+
+export async function setOperator(op: Operator): Promise<void> {
+  const s = await pb.collection('core_settings').getFirstListItem<Setting>('key = "operator"')
+  await pb.collection('core_settings').update(s.id, { value: { name: op.name.trim(), contact: op.contact.trim() } })
+}
