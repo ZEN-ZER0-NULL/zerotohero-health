@@ -8,6 +8,7 @@ import {
   dashboardTiles,
   tilesIn,
   metricCatalog,
+  mayReadMetric,
   RegistryError,
   type ModuleDescription,
 } from '../../src/lib/registry'
@@ -107,5 +108,15 @@ describe('Prüfung beim Bauen (scripts/modules.ts)', () => {
   it('fehlende Komponente wird erkannt', () => {
     const p = problems(() => validateModules([{ folder: 'testmodul', description: mod({ menu: { label: 'T', icon: '', page: 'Fehlt' } }) }], hasFile))
     expect(p.join('\n')).toMatch(/Fehlt\.svelte“ fehlt/)
+  })
+})
+
+describe('Kennzahlen lesen', () => {
+  it('nur angegebene oder eigene Kennzahlen', () => {
+    const mods = [mod({ reads: ['core.gewicht_kg'] })]
+    expect(mayReadMetric(mods, 'testmodul', 'core.gewicht_kg')).toBe(true)
+    expect(mayReadMetric(mods, 'testmodul', 'testmodul.wert')).toBe(true)
+    expect(mayReadMetric(mods, 'testmodul', 'bewegung.verbrauch_kcal')).toBe(false)
+    expect(mayReadMetric(mods, 'unbekannt', 'core.gewicht_kg')).toBe(false)
   })
 })

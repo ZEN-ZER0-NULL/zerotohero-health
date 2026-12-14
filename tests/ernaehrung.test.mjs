@@ -223,3 +223,107 @@ test("BLS: Import-Skript legt Katalog-Einträge an, zweiter Lauf aktualisiert", 
   // falscher Zugang: Abbruch mit Meldung
   await assert.rejects(promisify(execFile)("node", [script, file], { env: { ...env, ZTH_SUPERUSER_PASSWORD: "falsch" } }), /Superuser/)
 })
+
+const E = "/api/collections/ernaehrung_entries/records"
+const FAV = "/api/collections/ernaehrung_favorites/records"
+const M = "/api/collections/core_metrics/records"
+const entry = (user, over = {}) => ({ user, name: "Brot", date: "2026-12-14", meal: "breakfast", amount: 50, unit: "g", kcal: 120, changed: 1, ...over })
+const kcalOf = async (c, date) => {
+  const items = (await c.req("GET", `${M}?filter=${encodeURIComponent(`key="ernaehrung.kcal" && date="${date}"`)}`)).json.items
+  return items.length ? items[0].value : null
+}
+
+test("Einträge und Favoriten nur für die eigene Person", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("entry-a@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("entry-b@example.test")).user
+
+  const e1 = await a.req("POST", E, entry(ua.id))
+  assert.equal(e1.status, 200)
+  assert.notEqual((await a.req("POST", E, entry(ub.id))).status, 200)
+  assert.equal((await b.req("GET", E)).json.items.length, 0)
+  assert.equal((await b.req("GET", `${E}/${e1.json.id}`)).status, 404)
+  assert.equal((await b.req("PATCH", `${E}/${e1.json.id}`, { kcal: 1 })).status, 404)
+  assert.equal((await b.req("DELETE", `${E}/${e1.json.id}`)).status, 404)
+  assert.notEqual((await a.req("PATCH", `${E}/${e1.json.id}`, { user: ub.id })).status, 200)
+  // lokaler Kalendertag als Text, keine Zeitangabe
+  assert.equal((await a.req("POST", E, entry(ua.id, { date: "2026-12-14T10:00:00Z" }))).status, 400)
+  assert.equal((await a.req("POST", E, entry(ua.id, { meal: "brunch" }))).status, 400)
+
+  const apple = (await a.req("GET", `${F}?filter=${encodeURIComponent('name="Apfel, roh"')}`)).json.items[0]
+  const fav = await a.req("POST", FAV, { user: ua.id, food: apple.id, changed: 1 })
+  assert.equal(fav.status, 200)
+  assert.notEqual((await b.req("POST", FAV, { user: ua.id, food: apple.id, changed: 1 })).status, 200)
+  assert.equal((await b.req("GET", FAV)).json.items.length, 0)
+  assert.equal((await b.req("DELETE", `${FAV}/${fav.json.id}`)).status, 404)
+
+  // Export enthält die eigenen Einträge und Favoriten
+  const exp = (await a.req("GET", "/api/core/export")).json
+  const tables = exp.tables || exp
+  assert.equal(tables.ernaehrung_entries.length, 1)
+  assert.equal(tables.ernaehrung_favorites.length, 1)
+})
+
+test("Kennzahl ernaehrung.kcal folgt jeder Änderung der Einträge eines Tages", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("metric-a@example.test")).user
+  const b = client(pb.url)
+  await b.signup("metric-b@example.test")
+
+  const e1 = (await a.req("POST", E, entry(ua.id, { kcal: 120.4 }))).json
+  assert.equal(await kcalOf(a, "2026-12-14"), 120)
+  const e2 = (await a.req("POST", E, entry(ua.id, { name: "Schnelleintrag", amount: 0, unit: "", kcal: 300, meal: "lunch" }))).json
+  assert.equal(await kcalOf(a, "2026-12-14"), 420)
+  assert.equal(await kcalOf(b, "2026-12-14"), null)
+
+  await a.req("PATCH", `${E}/${e2.id}`, { kcal: 350, changed: 2 })
+  assert.equal(await kcalOf(a, "2026-12-14"), 470)
+  // Tag geändert: beide Tage neu
+  await a.req("PATCH", `${E}/${e2.id}`, { date: "2026-12-13", changed: 3 })
+  assert.equal(await kcalOf(a, "2026-12-14"), 120)
+  assert.equal(await kcalOf(a, "2026-12-13"), 350)
+  await a.req("DELETE", `${E}/${e2.id}`)
+  assert.equal(await kcalOf(a, "2026-12-13"), null)
+  await a.req("DELETE", `${E}/${e1.id}`)
+  assert.equal(await kcalOf(a, "2026-12-14"), null)
+})
+
+test("Einträge: Modul abgeschaltet heißt keine neuen Einträge; Konto löschen entfernt alles", async () => {
+  const su = client(pb.url)
+  await su.superuser()
+  const a = client(pb.url)
+  const ua = (await a.signup("entry-del@example.test", "passwort-12345")).user
+  assert.equal((await a.req("POST", E, entry(ua.id))).status, 200)
+
+  const off = await su.req("POST", "/api/collections/core_modules/records", { module: "ernaehrung", enabled: false })
+  assert.equal((await a.req("POST", E, entry(ua.id))).status, 403)
+  await su.req("DELETE", `/api/collections/core_modules/records/${off.json.id}`)
+
+  assert.equal((await a.req("DELETE", `/api/collections/users/records/${ua.id}`)).status, 204)
+  const left = async (c) => (await su.req("GET", `/api/collections/${c}/records?filter=${encodeURIComponent(`user="${ua.id}"`)}`)).json.items.length
+  assert.equal(await left("ernaehrung_entries"), 0)
+  assert.equal(await left("core_metrics"), 0)
+})
+
+test("Einstellungen: eine pro Person, ID = Person, nur für die eigene Person", async () => {
+  const S = "/api/collections/ernaehrung_settings/records"
+  const a = client(pb.url)
+  const ua = (await a.signup("settings-a@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("settings-b@example.test")).user
+
+  assert.notEqual((await a.req("POST", S, { id: "abcdefghijklmno", user: ua.id })).status, 200)
+  assert.notEqual((await a.req("POST", S, { id: ub.id, user: ub.id })).status, 200)
+  const ok = await a.req("POST", S, { id: ua.id, user: ua.id, pace: 0.5, diet: "vegetarian", avoid: ["milk", "Koriander"], changed: 1 })
+  assert.equal(ok.status, 200)
+  assert.notEqual((await a.req("POST", S, { id: ua.id, user: ua.id })).status, 200)
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { avoid: [1, 2], changed: 2 })).status, 400)
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { pace: 2, changed: 2 })).status, 400)
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { kcal_goal: 1800, plan_start: "2026-12-14", changed: 2 })).status, 200)
+  assert.equal((await b.req("GET", `${S}/${ua.id}`)).status, 404)
+  assert.equal((await b.req("PATCH", `${S}/${ua.id}`, { pace: 0.25 })).status, 404)
+  assert.equal((await b.req("GET", S)).json.items.length, 0)
+  const exp = (await a.req("GET", "/api/core/export")).json
+  assert.equal((exp.tables || exp).ernaehrung_settings[0].diet, "vegetarian")
+})

@@ -47,7 +47,7 @@ Regeln, die beim Bauen geprüft werden (`npm run modules` im Ordner `web`):
 - Gelesene Kennzahlen muss ein anderes Modul oder der Kern liefern (`core.gewicht_kg`).
 - Seiten und Kacheln verweisen auf vorhandene `.svelte`-Dateien im Modulordner.
 - Einrichtungsschritte und Sicherheitsfragen haben gültige, einmalige IDs; jede Frage hat einen Hinweis, der bei „Ja“ erscheint.
-- Ein Einrichtungsschritt kann eine eigene Komponente zeigen (`component`). Sie bekommt die Prop `onvalidate` und meldet damit eine Funktion an, die vor „Weiter“ prüft, die Angaben des Moduls über die Warteschlange speichert und `true` zurückgibt, wenn es weitergehen darf (Typ `OnboardingStepProps`).
+- Ein Einrichtungsschritt kann eine eigene Komponente zeigen (`component`). Sie bekommt die Props `onvalidate` und `goal` (Ziel aus dem vorigen Schritt) und meldet mit `onvalidate` eine Funktion an, die vor „Weiter“ prüft, die Angaben des Moduls über die Warteschlange speichert und `true` zurückgibt, wenn es weitergehen darf (Typ `OnboardingStepProps`).
 
 `npm run modules` schreibt danach `backend/pb_hooks/lib/registry.js`. Der Server lehnt Kennzahlen ab, die dort nicht stehen. Die Datei wird mit eingecheckt; die CI prüft, ob sie aktuell ist.
 
@@ -71,8 +71,14 @@ Pakete für die Oberfläche (z. B. ZXing) stehen in `web/package.json` (Entschei
 
 Module schreiben ihre Daten über die Warteschlange des Kerns (`engine` aus `web/src/lib/sync.svelte.ts`), nie direkt mit PocketBase. So funktioniert alles auch offline. Jede Tabelle, die so beschrieben wird, braucht ein Feld `changed` (Zahl, ganzzahlig) und ein Feld `user` mit `cascadeDelete` (Entscheidungen 16 und 17).
 
+Zwischenspeicher, die nicht in die Warteschlange gehören (z. B. Lebensmittel aus dem Katalog für die Anzeige ohne Netz), liegen in der Ablage pro Person (`web/src/lib/userstorage.ts`). Abmelden leert sie (Entscheidung 29).
+
+Kennzahlen, die aus mehreren Zeilen entstehen (z. B. Summe eines Tages), rechnet am besten ein Hook des Moduls auf dem Server mit `setMetric` aus `${__hooks}/lib/core.js` (Entscheidung 28).
+
 ## Profil lesen
 
 Module lesen das Profil nur über `getProfile('<id>')` aus `web/src/lib/profile.svelte.ts` (Entscheidung 12), nie aus `core_profiles`. Die Funktion liefert Geburtsjahr, Geschlecht für die Berechnung, Größe, Aktivitätsstufe, Ziel, Zielgewicht und nur die Antworten auf die eigenen Sicherheitsfragen. Das Gewicht kommt als Kennzahl `core.gewicht_kg`.
+
+Kennzahlen lesen Module mit `readMetric('<id>', '<schlüssel>')` aus `web/src/lib/metrics.svelte.ts`, nur Schlüssel aus `reads` oder `provides` (Entscheidung 30).
 
 Sicherheitsfragen erfassen und zeigen einen Hinweis. Sie stellen keine Diagnose und geben keine Therapie- oder Dosishinweise (Regel 8).
