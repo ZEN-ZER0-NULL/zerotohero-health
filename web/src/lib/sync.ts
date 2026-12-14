@@ -41,6 +41,14 @@ export class SyncEngine {
   private lock: Promise<unknown> = Promise.resolve()
   private running: Promise<void> | null = null
   private again = false
+  /** Lokale Änderungen, solange ein Holen läuft: Schlüssel → laufende Nummer (gegen Wettläufe in pull) */
+  private touched = new Map<string, number>()
+  private seq = 0
+  private pulls = 0
+
+  private touch(collection: string, id: string) {
+    if (this.pulls > 0) this.touched.set(`${collection}/${id}`, ++this.seq)
+  }
 
   constructor(
     private remote: Remote,
@@ -72,6 +80,7 @@ export class SyncEngine {
   async create(collection: string, data: Record<string, unknown>): Promise<LocalRecord> {
     const rec: LocalRecord = { ...data, id: (data.id as string) || newId(), changed: this.now() }
     await this.local.putRecord(collection, rec)
+    this.touch(collection, rec.id)
     await this.queue({ op: 'create', collection, id: rec.id, body: { ...rec } })
     void this.sync()
     return rec
@@ -81,6 +90,7 @@ export class SyncEngine {
     const before = (await this.local.getRecord(collection, id)) ?? { id, changed: 0 }
     const rec: LocalRecord = { ...before, ...patch, id, changed: this.now() }
     await this.local.putRecord(collection, rec)
+    this.touch(collection, id)
     await this.queue({ op: 'update', collection, id, body: { ...patch, changed: rec.changed } })
     void this.sync()
     return rec
@@ -88,6 +98,7 @@ export class SyncEngine {
 
   async remove(collection: string, id: string): Promise<void> {
     await this.local.deleteRecord(collection, id)
+    this.touch(collection, id)
     await this.queue({ op: 'delete', collection, id })
     void this.sync()
   }
@@ -101,27 +112,37 @@ export class SyncEngine {
    * prune: lokale Datensätze, die dazu passen und beim Server fehlen, werden entfernt.
    */
   async pull(collection: string, filter?: string, prune?: (r: LocalRecord) => boolean): Promise<void> {
-    let remote: LocalRecord[]
+    // Was während der Anfrage lokal geändert wird, kennt die Antwort des Servers noch nicht.
+    // Solche Datensätze bleiben, auch wenn ihre Änderung inzwischen abgeglichen ist.
+    this.pulls++
+    const start = this.seq
+    const changedSince = (id: string) => (this.touched.get(`${collection}/${id}`) ?? 0) > start
     try {
-      remote = await this.remote.list(collection, filter)
-      this.set({ online: true })
-    } catch (err) {
-      if (offline(err)) return this.set({ online: false })
-      throw err
-    }
-    await this.locked(async () => {
-      const ops = await this.local.outbox()
-      const seen = new Set<string>()
-      for (const r of remote) {
-        seen.add(r.id)
-        if (!hasPending(ops, collection, r.id)) await this.local.putRecord(collection, r)
+      let remote: LocalRecord[]
+      try {
+        remote = await this.remote.list(collection, filter)
+        this.set({ online: true })
+      } catch (err) {
+        if (offline(err)) return this.set({ online: false })
+        throw err
       }
-      if (prune) {
-        for (const r of await this.local.listRecords(collection)) {
-          if (!seen.has(r.id) && prune(r) && !hasPending(ops, collection, r.id)) await this.local.deleteRecord(collection, r.id)
+      await this.locked(async () => {
+        const ops = await this.local.outbox()
+        const keep = (id: string) => hasPending(ops, collection, id) || changedSince(id)
+        const seen = new Set<string>()
+        for (const r of remote) {
+          seen.add(r.id)
+          if (!keep(r.id)) await this.local.putRecord(collection, r)
         }
-      }
-    })
+        if (prune) {
+          for (const r of await this.local.listRecords(collection)) {
+            if (!seen.has(r.id) && prune(r) && !keep(r.id)) await this.local.deleteRecord(collection, r.id)
+          }
+        }
+      })
+    } finally {
+      if (--this.pulls === 0) this.touched.clear()
+    }
   }
 
   /** Abgleich starten. Läuft schon einer, folgt direkt danach ein weiterer. */
