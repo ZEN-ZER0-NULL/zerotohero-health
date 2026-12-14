@@ -91,3 +91,48 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 - [x] IDs erzeugt das Gerät (15 Zeichen, a-z und 0-9, wie `ids.ts` in NutriFree). Wird ein Eintrag erneut gesendet, entsteht er nicht doppelt (Test, Entscheidung 17)
 - [x] Konflikte: Die letzte Änderung gewinnt (Unit-Test, Entscheidung 17)
 - [x] Abmelden löscht die lokalen Daten der Person auf dem Gerät; warten noch Änderungen, warnt die App vorher (Browser-Test)
+
+## Etappe 3: Ernährung
+
+**Entwurf, noch nicht abgenommen.** Etappe 3 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist. Ergebnis: erster Stand für den täglichen Eigengebrauch; danach kann NutriFree abgeschaltet werden (Plan, Fahrplan).
+
+Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfix `ernaehrung_`. Code aus NutriFree wird übernommen und an Präfixe, Modulstruktur, Warteschlange und Profil des Kerns angepasst.
+
+### Modul und Kern
+- [ ] Beschreibungsdatei mit Menüeintrag, Kacheln (Kalorienbudget und Wasser oben unter „Heute“), gelieferten und gelesenen Kennzahlen, Einrichtungsschritten
+- [ ] Das Register kennt die Kennzahlen des Kerns (`core.gewicht_kg`), damit Module sie in `reads` angeben dürfen (Test)
+- [ ] Einrichtungsschritte können eine eigene Komponente des Moduls zeigen (für Tempo, Ernährungsform, Unverträglichkeiten), nicht nur Sicherheitsfragen (Unit-Test mit dem Testmodul)
+- [ ] Das Modul liest Körperdaten nur über `getProfile('ernaehrung')` und das Gewicht nur als Kennzahl `core.gewicht_kg` (Entscheidung 12)
+- [ ] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen aus Etappe 2 erfassen sie ohne Zusatzcode (Test)
+- [ ] Oberflächentexte des Moduls an einer Stelle (Regel 14)
+
+### Lebensmittel
+- [ ] Gemeinsamer Katalog `ernaehrung_foods`: Einträge mit leerem `user` sind für alle lesbar, eigene Lebensmittel nur für die eigene Person (Test mit zwei Nutzern, Entscheidung 16)
+- [ ] Suche mit Autovervollständigung über Katalog und eigene Lebensmittel; Ernährungsform und Unverträglichkeiten filtern die Treffer
+- [ ] Barcode-Scan mit der Kamera; unbekannter Barcode wird über den eigenen Server bei Open Food Facts nachgeschlagen und im Katalog gespeichert. Das Gerät spricht nie direkt mit Open Food Facts (Regel 6, Browser-Test ohne fremde Anfragen)
+- [ ] Open Food Facts bekommt einen eindeutigen User-Agent (`ZTH_OFF_USER_AGENT`, mit Standardwert)
+- [ ] USDA FoodData Central: Import-Skript, das der Betreiber mit einer selbst geladenen Datei ausführt; die Daten kommen nicht ins Repo
+- [ ] Eigene Lebensmittel anlegen und korrigieren; Korrektur eines Katalog-Eintrags legt eine eigene Fassung an
+- [ ] Kalorien, Eiweiß, Fett, Kohlenhydrate, Ballaststoffe, Zucker und Salz je 100 g oder ml; offizieller Nutri-Score für Packungsware aus Open Food Facts
+- [ ] `docs/datenquellen.md` aus NutriFree übernommen und angepasst (Regel 15)
+
+### Einträge
+- [ ] Einträge pro Mahlzeit und lokalem Kalendertag (Regel 12), über die Warteschlange, auch offline (Browser-Test)
+- [ ] Schnelleintrag nur mit kcal; Favoriten; „Wie gestern“; Mahlzeit auf heute kopieren
+- [ ] Tagesübersicht mit Kalorienbudget, Makros, Ballaststoffen, Zucker und Salz
+- [ ] Das Budget wird im Wochenschnitt bewertet, nicht Tag für Tag (Plan, Streaks und Motivation). In der App heißt es „Kalorien tracken“
+- [ ] Kennzahlen: `ernaehrung.kcal` (gegessen pro Tag) und `ernaehrung.wasser_ml`; jede Änderung aktualisiert die Kennzahl des Tages (Test)
+
+### Bedarf, Ziel und Plan-Check
+- [ ] Grundumsatz, Gesamtumsatz, Tempo, Untergrenzen und Makros wie in NutriFree, jede Zahl mit Quelle in `docs/berechnungen.md` (Regel 9, Unit-Tests aus NutriFree übernommen)
+- [ ] Gesamtumsatz mit den Aktivitätsstufen des Kerns (Beruf und Alltag ohne Training, Entscheidung 4); Faktor je Stufe mit geprüfter Quelle
+- [ ] Rechenweg bei „keine Angabe“ zum Geschlecht mit Begründung in `docs/berechnungen.md` (Entscheidung 14)
+- [ ] Sicherheitsfragen des Moduls über den Rahmen des Kerns: Schwangerschaft, Stillzeit, Essstörung, Diabetes mit Insulin oder Sulfonylharnstoffen. Bei „Ja“ kein Defizit bzw. Hinweis, keine Therapie- oder Dosishinweise (Regel 8)
+- [ ] Plan-Check alle 14 Tage: Trend über alle Wiegewerte (Ausgleichsgerade, mindestens 4 Werte über 14 Tage), Vorschlag höchstens ±200 kcal, die Person bestätigt (Unit-Tests)
+
+### Wasser und Fasten
+- [ ] Wasser standardmäßig an; Tagesziel nach EFSA statt 35 ml je kg, Quelle in `docs/berechnungen.md`
+- [ ] Fasten optional und standardmäßig aus, beschrieben als Werkzeug zum Durchhalten, nicht als Beschleuniger; Timer über Mitternacht in Ortszeit (Test)
+
+### Übernahme aus NutriFree
+- [ ] Siehe offene Frage A
