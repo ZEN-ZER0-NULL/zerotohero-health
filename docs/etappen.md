@@ -105,8 +105,8 @@ Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfi
 - [x] Das Register kennt die Kennzahlen des Kerns (`core.gewicht_kg`), damit Module sie in `reads` angeben dürfen (Test)
 - [x] Einrichtungsschritte können eine eigene Komponente des Moduls zeigen (für Tempo, Ernährungsform, Unverträglichkeiten), nicht nur Sicherheitsfragen (Unit-Test mit dem Testmodul)
 - [x] Das Modul liest Körperdaten nur über `getProfile('ernaehrung')` und das Gewicht nur als Kennzahl `core.gewicht_kg` (Entscheidung 12)
-- [ ] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen aus Etappe 2 erfassen sie ohne Zusatzcode (Test)
-- [ ] Oberflächentexte des Moduls an einer Stelle (Regel 14)
+- [x] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen aus Etappe 2 erfassen sie ohne Zusatzcode (Test)
+- [x] Oberflächentexte des Moduls an einer Stelle (Regel 14): `texte.ts`, dazu Menü, Kacheln und Sicherheitsfragen in `modul.ts` (Test `tests/texte.test.ts`)
 
 ### Lebensmittel
 - [x] Gemeinsamer Katalog `ernaehrung_foods`: Einträge mit leerem `user` sind für alle lesbar, eigene Lebensmittel nur für die eigene Person (Test mit zwei Nutzern, Entscheidung 16)

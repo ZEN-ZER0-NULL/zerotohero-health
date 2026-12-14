@@ -180,6 +180,7 @@ export const TE = {
   waterAddLabel: (ml: number) => `${ml} ml trinken`,
   waterOwn: 'Andere Menge in ml',
   waterOwnAdd: 'Eintragen',
+  waterChip: (ml: string) => `${ml} ml ✕`,
   waterRemove: (ml: string, time: string) => `${ml} ml von ${time} löschen`,
   waterGoalHint: 'Ziel nach EFSA: etwa 80 % der empfohlenen Wassermenge aus Getränken, der Rest kommt mit dem Essen.',
   waterOff: 'Wasser ist ausgeschaltet. Du kannst es unter Ernährung einschalten.',

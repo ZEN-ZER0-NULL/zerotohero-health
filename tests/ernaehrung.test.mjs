@@ -359,3 +359,40 @@ test("Wasser und Fasten: nur eigene Person, Kennzahl ernaehrung.wasser_ml, Ende 
   assert.equal((await b.req("GET", `${FA}/${f.json.id}`)).status, 404)
   assert.notEqual((await a.req("POST", FA, { user: ub.id, date: "2026-12-14", start })).status, 200)
 })
+
+test("Alle Tabellen des Moduls: user mit cascadeDelete, changed, im Export und beim Löschen erfasst", async () => {
+  const su = client(pb.url)
+  await su.superuser()
+  const cols = (await su.req("GET", `/api/collections?perPage=200&filter=${encodeURIComponent('name~"ernaehrung_%"')}`)).json.items
+  const names = cols.map((c) => c.name).sort()
+  // neue Tabelle: hier eintragen und unten einen Datensatz anlegen
+  assert.deepEqual(names, ["ernaehrung_entries", "ernaehrung_fasts", "ernaehrung_favorites", "ernaehrung_foods", "ernaehrung_settings", "ernaehrung_water"])
+  for (const c of cols) {
+    const user = c.fields.find((f) => f.name === "user")
+    assert.ok(user?.cascadeDelete, `${c.name}: user mit cascadeDelete`)
+    assert.ok(c.fields.some((f) => f.name === "changed" && f.type === "number"), `${c.name}: changed`)
+    for (const rule of ["listRule", "viewRule", "updateRule", "deleteRule"]) assert.match(c[rule] ?? "", /@request\.auth\.id/, `${c.name}: ${rule}`)
+  }
+
+  const a = client(pb.url)
+  const ua = (await a.signup("alle-tabellen@example.test")).user
+  const food = (await a.req("POST", F, own(ua.id))).json
+  const created = [
+    await a.req("POST", E, entry(ua.id, { food: food.id })),
+    await a.req("POST", FAV, { user: ua.id, food: food.id, changed: 1 }),
+    await a.req("POST", "/api/collections/ernaehrung_settings/records", { id: ua.id, user: ua.id, pace: 0.5, diet: "mixed", changed: 1 }),
+    await a.req("POST", "/api/collections/ernaehrung_water/records", { user: ua.id, date: "2026-12-14", ml: 250, changed: 1 }),
+    await a.req("POST", "/api/collections/ernaehrung_fasts/records", { user: ua.id, date: "2026-12-14", start: 1, end: 0, goal_hours: 16, changed: 1 }),
+  ]
+  for (const r of created) assert.equal(r.status, 200, JSON.stringify(r.json))
+
+  const exp = (await a.req("GET", "/api/core/export")).json
+  const tables = exp.tables || exp
+  for (const n of names) assert.equal(tables[n]?.length, 1, `Export: ${n}`)
+
+  assert.equal((await a.req("DELETE", `/api/collections/users/records/${ua.id}`)).status, 204)
+  for (const n of [...names, "core_metrics"]) {
+    const left = (await su.req("GET", `/api/collections/${n}/records?filter=${encodeURIComponent(`user="${ua.id}"`)}`)).json.items.length
+    assert.equal(left, 0, `nach dem Löschen: ${n}`)
+  }
+})
