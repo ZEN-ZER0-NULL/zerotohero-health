@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adjust, bmr, kcalFloor, macros, makePlan, safetyCheck, tdee, trend, weekStatus } from '../plan'
+import { adjust, bmr, exerciseBonus, exerciseShare, kcalFloor, macros, makePlan, safetyCheck, tdee, trend, weekStatus } from '../plan'
 
 const base = { sex: 'female' as const, kg: 80, cm: 170, years: 35, activity: 2, targetKg: 70, pace: 0, today: '2027-01-01' }
 
@@ -122,5 +122,31 @@ describe('Plan-Check', () => {
   it('Untergrenze gilt, kleine Abweichung ändert nichts', () => {
     expect(adjust({ weights, currentKcal: 1300, plannedPace: 0.5, floor: 1200, goal: 'lose' })!.kcal).toBe(1200)
     expect(adjust({ weights, currentKcal: 1800, plannedPace: 0.1, floor: 1200, goal: 'lose' })!.change).toBe(0)
+  })
+})
+
+describe('Training im Budget (Entscheidung 4)', () => {
+  it('Anteil: leer heißt 50 %, 0 heißt aus, Unbekanntes fällt auf 50 % zurück', () => {
+    expect(exerciseShare('')).toBe(50)
+    expect(exerciseShare(undefined)).toBe(50)
+    expect(exerciseShare('0')).toBe(0)
+    expect(exerciseShare('100')).toBe(100)
+    expect(exerciseShare('33')).toBe(50)
+  })
+  it('Zuschlag = Verbrauch × Anteil, auf 10 kcal gerundet', () => {
+    expect(exerciseBonus(300, 50)).toBe(150)
+    expect(exerciseBonus(287, 50)).toBe(140)
+    expect(exerciseBonus(287, 75)).toBe(220)
+    expect(exerciseBonus(300, 0)).toBe(0)
+    expect(exerciseBonus(0, 50)).toBe(0)
+  })
+  it('Wochenschnitt vergleicht mit dem Budget der getrackten Tage', () => {
+    const daily = [
+      { date: '2026-12-14', kcal: 2100 },
+      { date: '2026-12-15', kcal: 1900 },
+    ]
+    // Montag mit Training: Budget 2100, Dienstag 1900 → im Schnitt genau im Budget
+    const budget = (d: string) => (d === '2026-12-14' ? 2100 : 1900)
+    expect(weekStatus(daily, budget, '2026-12-16')).toEqual({ start: '2026-12-14', trackedDays: 2, average: 2000, difference: 0 })
   })
 })

@@ -405,7 +405,7 @@ test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wi
 })
 
 /** Registrieren und dabei das Modul Ernährung wählen. */
-async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Gewicht halten'; target?: string; diet?: string } = {}) {
+async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Gewicht halten'; target?: string; diet?: string; bewegung?: boolean } = {}) {
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.test`
   await page.goto('/')
   await page.getByRole('button', { name: 'Noch kein Konto? Registrieren' }).click()
@@ -423,8 +423,17 @@ async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Ge
   if (opts.target) await page.getByLabel('Zielgewicht in kg (optional)').fill(opts.target)
   await page.getByRole('button', { name: 'Weiter' }).click()
   await page.getByRole('button', { name: 'Ernährung: aus' }).click()
+  if (opts.bewegung) await page.getByRole('button', { name: 'Bewegung: aus' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
   const questions = page.getByRole('group')
+  // Schritte der Module in der Reihenfolge des Registers: Bewegung vor Ernährung
+  if (opts.bewegung) {
+    await expect(page.getByRole('heading', { name: 'Vor dem Training' })).toBeVisible()
+    for (let i = 0; i < 5; i++) await questions.nth(i).getByRole('button', { name: 'Nein' }).click()
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    await expect(page.getByRole('heading', { name: 'Dein Wochenziel' })).toBeVisible()
+    await page.getByRole('button', { name: 'Weiter' }).click()
+  }
   for (let i = 0; i < 4; i++) await questions.nth(i).getByRole('button', { name: 'Nein' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await page.getByRole('button', { name: opts.diet ?? 'Mischkost' }).click()
@@ -758,4 +767,44 @@ test('Bewegung: Sicherheitsfragen, Wochenziel, Kachel, Einstellungen', async ({ 
   await expect(page.getByLabel('Piepton beim Wechsel im Timer')).not.toBeChecked()
   await nav(page, 'Start').click()
   await expect(page.getByRole('region', { name: 'Training' })).toContainText('Wochenziel: 2 Trainings')
+})
+
+test('Training im Budget: Anteil des Verbrauchs aus Bewegung, einstellbar, 0 % schaltet aus', async ({ page }) => {
+  await registerWithNutrition(page, { bewegung: true })
+  // Verbrauch von heute, wie ihn später das Modul Bewegung schreibt
+  await page.evaluate(async () => {
+    const auth = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
+    const d = new Date()
+    const pad = (n: number) => String(n).padStart(2, '0')
+    const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+    await fetch('/api/collections/core_metrics/records', {
+      method: 'POST',
+      headers: { Authorization: auth.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: auth.record.id, date, key: 'bewegung.verbrauch_kcal', value: 300, unit: 'kcal', source_module: 'bewegung', changed: 1 }),
+    })
+  })
+  await nav(page, 'Ernährung').click()
+  const de = (n: number) => n.toLocaleString('de-DE')
+  // Gewicht halten, männlich, 80 kg, 175 cm, PAL 1,45
+  const years = new Date().getFullYear() - 1990
+  const base = Math.round(((10 * 80 + 6.25 * 175 - 5 * years + 5) * 1.45) / 10) * 10
+  await expect(page.getByTestId('budget-kcal')).toHaveText(de(base + 150))
+  await expect(page.getByTestId('budget-exercise')).toHaveText('Davon 150 kcal durch Training (50 % von 300 kcal geschätztem Verbrauch).')
+
+  const card = page.getByRole('region', { name: 'Training im Budget' })
+  await expect(card.getByRole('button', { name: '50 % (Standard)' })).toHaveAttribute('aria-pressed', 'true')
+  await card.getByRole('button', { name: '100 %' }).click()
+  await expect(page.getByTestId('budget-kcal')).toHaveText(de(base + 300))
+  await card.getByRole('button', { name: 'nichts' }).click()
+  await expect(page.getByTestId('budget-kcal')).toHaveText(de(base))
+  await expect(page.getByTestId('budget-exercise')).toHaveCount(0)
+
+  // Bewegung abwählen: Budget ohne Training, Einstellung verschwindet
+  await card.getByRole('button', { name: '50 % (Standard)' }).click()
+  await expect(page.getByTestId('budget-kcal')).toHaveText(de(base + 150))
+  await nav(page, 'Konto').click()
+  await page.getByRole('region', { name: 'Meine Module' }).getByRole('button', { name: 'Bewegung: an' }).click()
+  await nav(page, 'Ernährung').click()
+  await expect(page.getByTestId('budget-kcal')).toHaveText(de(base))
+  await expect(page.getByRole('region', { name: 'Training im Budget' })).toHaveCount(0)
 })

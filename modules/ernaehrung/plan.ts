@@ -192,12 +192,34 @@ export interface WeekStatus {
   difference: number
 }
 
-export function weekStatus(daily: { date: string; kcal: number }[], budget: number, today: string): WeekStatus {
+export function weekStatus(daily: { date: string; kcal: number }[], budget: number | ((date: string) => number), today: string): WeekStatus {
   const start = weekStart(today)
   const days = daily.filter((d) => d.date >= start && d.date <= today && d.kcal > 0)
   const sum = days.reduce((s, d) => s + d.kcal, 0)
   const average = days.length ? Math.round(sum / days.length) : 0
-  return { start, trackedDays: days.length, average, difference: days.length ? average - budget : 0 }
+  // Budget je Tag (mit Training verschieden): verglichen wird mit dem Schnitt der Budgets der getrackten Tage
+  const budgetOf = typeof budget === 'number' ? () => budget : budget
+  const avgBudget = days.length ? Math.round(days.reduce((s, d) => s + budgetOf(d.date), 0) / days.length) : 0
+  return { start, trackedDays: days.length, average, difference: days.length ? average - avgBudget : 0 }
+}
+
+// ---------------------------------------------------------------------------
+// Training: Anteil des Verbrauchs aus dem Modul Bewegung (Entscheidung 4)
+// ---------------------------------------------------------------------------
+/** Wählbare Anteile in Prozent; 0 schaltet die Anrechnung aus. */
+export const EXERCISE_SHARES = [0, 25, 50, 75, 100]
+export const DEFAULT_EXERCISE_SHARE = 50
+
+/** Gespeicherter Wert ('' = Standard) als Prozent. */
+export function exerciseShare(stored: string | undefined | null): number {
+  const n = stored === '' || stored == null ? DEFAULT_EXERCISE_SHARE : Number(stored)
+  return EXERCISE_SHARES.includes(n) ? n : DEFAULT_EXERCISE_SHARE
+}
+
+/** Zusätzliche kcal im Tagesbudget: Anteil des geschätzten Trainingsverbrauchs, auf 10 kcal gerundet. */
+export function exerciseBonus(burnedKcal: number, sharePercent: number): number {
+  if (!(burnedKcal > 0) || !(sharePercent > 0)) return 0
+  return Math.round((burnedKcal * sharePercent) / 100 / 10) * 10
 }
 
 // ---------------------------------------------------------------------------

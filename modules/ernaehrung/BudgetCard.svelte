@@ -4,7 +4,7 @@
   import { fmt, type Nutrients } from './foods'
   import { weekStatus } from './plan'
   import { totals, type Entry } from './entries'
-  import { currentBudget } from './ziel.svelte'
+  import { currentBudget, exerciseFor } from './ziel.svelte'
   import { localDate } from '../../web/src/lib/dates'
 
   let { sum, date, entries }: { sum: Nutrients; date: string; entries: Entry[] } = $props()
@@ -15,7 +15,7 @@
     if (!b.ok || date !== localDate()) return null
     const days = new Map<string, Entry[]>()
     for (const e of entries) days.set(e.date, [...(days.get(e.date) || []), e])
-    return weekStatus([...days].map(([d, list]) => ({ date: d, kcal: totals(list).kcal })), b.budget, date)
+    return weekStatus([...days].map(([d, list]) => ({ date: d, kcal: totals(list).kcal })), (d) => b.base + exerciseFor(d).bonus, date)
   })
   const bars = $derived(b.ok ? ([['protein', b.macros.protein], ['carbs', b.macros.carbs], ['fat', b.macros.fat], ['fiber', b.macros.fiber]] as const) : [])
   const pct = (v: number, goal: number) => (goal > 0 ? Math.min(100, (v / goal) * 100) : 0)
@@ -31,6 +31,7 @@
     <div class="track" role="progressbar" aria-label={TE.budgetTitle} aria-valuemin="0" aria-valuemax={b.budget} aria-valuenow={sum.kcal}>
       <div class="fill" style:width="{pct(sum.kcal, b.budget)}%"></div>
     </div>
+    {#if b.exercise.bonus > 0}<p class="small" data-testid="budget-exercise">{TE.budgetExercise(fmt(b.exercise.bonus, 0), b.exercise.share, fmt(b.exercise.burned, 0))}</p>{/if}
     {#if b.fromCheck}<p class="small muted">{TE.budgetFromCheck}</p>{/if}
     {#each bars as [k, goal] (k)}
       <div class="macro">

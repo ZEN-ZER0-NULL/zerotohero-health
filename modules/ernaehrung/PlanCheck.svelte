@@ -23,7 +23,7 @@
         {#if a.estimatedTdee}{TE.checkTdee(fmt(a.estimatedTdee, 0))}{/if}
       </p>
       {#if a.change !== 0 && b.ok}
-        <p data-testid="plan-suggestion">{TE.checkSuggestion(fmt(a.kcal, 0), fmt(b.budget, 0), `${a.change > 0 ? '+' : '−'}${fmt(Math.abs(a.change), 0)}`)}</p>
+        <p data-testid="plan-suggestion">{TE.checkSuggestion(fmt(a.kcal, 0), fmt(b.base, 0), `${a.change > 0 ? '+' : '−'}${fmt(Math.abs(a.change), 0)}`)}</p>
         <p class="small muted">{TE.checkBasis[a.basis]} {TE.checkLimits}</p>
         <div class="row">
           <button class="btn secondary grow" type="button" onclick={() => answerReview(null)}>{TE.checkKeep}</button>
