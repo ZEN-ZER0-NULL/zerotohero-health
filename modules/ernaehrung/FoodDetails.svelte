@@ -5,7 +5,7 @@
   import { TE } from './texte'
   import NutriScore from './NutriScore.svelte'
 
-  let { food, onedit, oncopy, onclose }: { food: Food; onedit: () => void; oncopy: () => void; onclose: () => void } = $props()
+  let { food, onedit, oncopy, ontrack, onclose }: { food: Food; onedit: () => void; oncopy: () => void; ontrack?: () => void; onclose: () => void } = $props()
 </script>
 
 <Sheet title={food.name} {onclose}>
@@ -26,6 +26,7 @@
         {/if}
       </tbody>
     </table>
+    {#if ontrack}<button class="btn big" type="button" onclick={ontrack}>{TE.track}</button>{/if}
     {#if isCatalog(food)}
       <p class="small muted">{TE.makeCopyHint}</p>
       <button class="btn big secondary" type="button" onclick={oncopy}>{TE.makeCopy}</button>

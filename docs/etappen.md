@@ -119,11 +119,11 @@ Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfi
 - [x] `docs/datenquellen.md` aus NutriFree übernommen und angepasst (Regel 15)
 
 ### Einträge
-- [ ] Einträge pro Mahlzeit und lokalem Kalendertag (Regel 12), über die Warteschlange, auch offline (Browser-Test)
-- [ ] Schnelleintrag nur mit kcal; Favoriten; „Wie gestern“; Mahlzeit auf heute kopieren
-- [ ] Tagesübersicht mit Kalorienbudget, Makros, Ballaststoffen, Zucker und Salz
+- [x] Einträge pro Mahlzeit und lokalem Kalendertag (Regel 12), über die Warteschlange, auch offline (Browser-Test)
+- [x] Schnelleintrag nur mit kcal; Favoriten; „Wie gestern“; Mahlzeit auf heute kopieren
+- [ ] Tagesübersicht mit Kalorienbudget, Makros, Ballaststoffen, Zucker und Salz (Summen stehen; das Budget kommt mit Bedarf und Ziel)
 - [ ] Das Budget wird im Wochenschnitt bewertet, nicht Tag für Tag (Plan, Streaks und Motivation). In der App heißt es „Kalorien tracken“
-- [ ] Kennzahlen: `ernaehrung.kcal` (gegessen pro Tag) und `ernaehrung.wasser_ml`; jede Änderung aktualisiert die Kennzahl des Tages (Test)
+- [ ] Kennzahlen: `ernaehrung.kcal` (gegessen pro Tag) und `ernaehrung.wasser_ml`; jede Änderung aktualisiert die Kennzahl des Tages (Test) (`ernaehrung.kcal` steht; Wasser folgt mit Wasser und Fasten)
 
 ### Bedarf, Ziel und Plan-Check
 - [ ] Grundumsatz, Gesamtumsatz, Tempo, Untergrenzen und Makros wie in NutriFree, jede Zahl mit Quelle in `docs/berechnungen.md` (Regel 9, Unit-Tests aus NutriFree übernommen)

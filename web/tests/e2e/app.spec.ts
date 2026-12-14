@@ -441,6 +441,7 @@ test('Lebensmittel: Barcode über den eigenen Server, eigene Fassung, eigenes Le
   await scan.getByRole('button', { name: 'Suchen' }).click()
   const details = page.getByRole('dialog', { name: 'Haferdrink' })
   await expect(details).toContainText('Open Food Facts')
+  await expect(details.getByRole('button', { name: 'Eintragen' })).toBeVisible()
   await expect(details.getByLabel('Nutri-Score B')).toBeVisible()
   await expect(details.getByRole('row', { name: /Energie/ })).toContainText('46')
 
@@ -476,4 +477,89 @@ test('Lebensmittel: Barcode über den eigenen Server, eigene Fassung, eigenes Le
   await nav(page, 'Ernährung').click()
   await expect(mine.getByRole('button')).toHaveCount(2)
   expect(foreign).toEqual([])
+})
+
+test('Tagebuch: Mahlzeiten, Wie gestern, auf heute kopieren, Favorit, Schnelleintrag offline, Kennzahl', async ({ page, context }) => {
+  await registerWithNutrition(page)
+  await nav(page, 'Ernährung').click()
+  const meal = (name: string) => page.getByRole('region', { name, exact: true })
+  const add = page.getByRole('dialog')
+  const quick = async (mealName: string, name: string, kcal: string) => {
+    await page.getByRole('button', { name: `${mealName}: hinzufügen` }).click()
+    await add.getByLabel('Bezeichnung (optional)').fill(name)
+    await add.getByLabel('Kalorien (kcal)').fill(kcal)
+    await add.getByRole('button', { name: 'Hinzufügen', exact: true }).click()
+    await expect(add).toHaveCount(0)
+  }
+
+  // gestern: zwei Schnelleinträge
+  await page.getByRole('button', { name: 'Vorheriger Tag' }).click()
+  await quick('Frühstück', 'Müsli', '300')
+  await quick('Mittagessen', 'Suppe', '200')
+  await expect(page.getByTestId('day-kcal')).toHaveText('500')
+  await meal('Frühstück').getByRole('button', { name: 'Auf heute kopieren' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Auf heute kopiert.' })).toBeVisible()
+
+  // heute: Frühstück ist kopiert, Mittagessen „wie gestern“
+  await page.getByRole('button', { name: 'Nächster Tag' }).click()
+  await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible()
+  await expect(meal('Frühstück')).toContainText('Müsli')
+  await meal('Mittagessen').getByRole('button', { name: 'Mittagessen von gestern übernehmen' }).click()
+  await expect(meal('Mittagessen')).toContainText('Suppe')
+  await expect(page.getByTestId('day-kcal')).toHaveText('500')
+
+  // Abendessen: eigenes Lebensmittel anlegen und gleich die Menge wählen
+  await page.getByRole('button', { name: 'Abendessen: hinzufügen' }).click()
+  await add.getByRole('button', { name: 'Eigenes Lebensmittel' }).click()
+  const form = page.getByRole('dialog', { name: 'Neues Lebensmittel' })
+  await form.getByLabel('Name').fill('Haferflocken')
+  await form.getByLabel('Energie (kcal)').fill('372')
+  await form.getByLabel('Eiweiß (g)').fill('13,5')
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  const entry = page.getByRole('dialog', { name: 'Haferflocken' })
+  await entry.getByLabel('Menge in g').fill('50')
+  await expect(entry.getByTestId('preview-kcal')).toHaveText('186 kcal')
+  await entry.getByRole('button', { name: 'Eintragen' }).click()
+  await expect(meal('Abendessen')).toContainText('186 kcal')
+  await expect(page.getByTestId('day-kcal')).toHaveText('686')
+
+  // Snack über die Suche, dabei als Favorit merken
+  await page.getByRole('button', { name: 'Snacks: hinzufügen' }).click()
+  await add.getByLabel('Lebensmittel suchen').fill('Haferfl')
+  await add.getByRole('list', { name: 'Lebensmittel' }).getByRole('button', { name: /Haferflocken/ }).click()
+  await entry.getByRole('button', { name: '☆ Als Favorit merken' }).click()
+  await expect(entry.getByRole('button', { name: '★ Favorit' })).toBeVisible()
+  await entry.getByRole('button', { name: 'Eintragen' }).click()
+  await expect(page.getByTestId('day-kcal')).toHaveText('1.058')
+  await page.getByRole('button', { name: 'Snacks: hinzufügen' }).click()
+  await expect(add.getByRole('region', { name: 'Favoriten' })).toContainText('Haferflocken')
+  await add.getByRole('button', { name: 'Schließen' }).click()
+
+  // Eintrag bearbeiten: Menge ändern
+  await meal('Abendessen').getByRole('button', { name: /Haferflocken/ }).click()
+  await page.getByRole('dialog', { name: 'Eintrag bearbeiten' }).getByLabel('Menge in g').fill('100')
+  await page.getByRole('dialog', { name: 'Eintrag bearbeiten' }).getByRole('button', { name: 'Speichern' }).click()
+  await expect(page.getByTestId('day-kcal')).toHaveText('1.244')
+
+  // ohne Netz eintragen, danach gleicht die App ab
+  await context.setOffline(true)
+  await quick('Snacks', 'Apfel', '100')
+  await expect(page.getByTestId('day-kcal')).toHaveText('1.344')
+  await context.setOffline(false)
+
+  // Kennzahl ernaehrung.kcal je lokalem Tag auf dem Server
+  const metrics = () =>
+    page.evaluate(async () => {
+      const token = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}').token
+      const r = await fetch('/api/collections/core_metrics/records?filter=' + encodeURIComponent('key="ernaehrung.kcal"'), { headers: { Authorization: token } })
+      const pad = (n: number) => String(n).padStart(2, '0')
+      const d = new Date()
+      const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+      return ((await r.json()).items as { date: string; value: number }[]).map((m) => `${m.date === today ? 'heute' : 'gestern'}:${m.value}`).sort()
+    })
+  await expect.poll(metrics, { timeout: 10_000 }).toEqual(['gestern:500', 'heute:1344'])
+
+  // Kachel unter „Heute“
+  await nav(page, 'Start').click()
+  await expect(page.getByRole('region', { name: 'Kalorienbudget' })).toContainText('1.344 kcal getrackt')
 })

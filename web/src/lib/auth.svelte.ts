@@ -1,6 +1,7 @@
 // Anmeldung und Sitzung. Offline zuerst (Regel 5): Ein gespeichertes Login gilt auch ohne Netz;
 // abgeglichen wird, sobald der Server erreichbar ist.
 import { pb } from './pb'
+import { clearUserStorage } from './userstorage'
 import { isOffline } from './errors'
 import { T } from './texte'
 import { engine, syncState } from './sync.svelte'
@@ -65,6 +66,7 @@ export async function register(email: string, password: string, invite = ''): Pr
 export async function logout(confirmLoss: (pending: number) => boolean = (n) => window.confirm(T.confirmLogoutPending(n))): Promise<boolean> {
   if (syncState.pending > 0 && !confirmLoss(syncState.pending)) return false
   await engine.clear()
+  clearUserStorage()
   pb.authStore.clear()
   return true
 }
