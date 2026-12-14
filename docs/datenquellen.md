@@ -50,3 +50,33 @@ Folge für das Projekt:
 - **Quellenangabe in der App:** Die Details jedes BLS-Eintrags zeigen die Quellenangabe des MRI mit DOI.
 - Wer eine Instanz betreibt, gibt die Daten nur innerhalb der eigenen Instanz an deren Nutzer weiter. Eine Veröffentlichung der Datenbank als Ganzes ist nicht vorgesehen.
 - Nennt das MRI später eine offene Lizenz mit Weitergabe (z. B. CC BY 4.0), wird diese Seite angepasst.
+
+## Compendium of Physical Activities (MET-Werte)
+
+Geprüft am 14.12.2026 an der Primärquelle [pacompendium.com](https://pacompendium.com/) (Abschnitt „Using the Compendium“).
+
+- Nutzung: „The Adult, Older Adult, and Wheelchair Compendia are free to use for commercial purposes.“ Eine Nutzung in Apps ist nicht eigens genannt, aber durch die freie Nutzung auch für kommerzielle Zwecke gedeckt. [Primärquelle, kein Peer-Review]
+- Auflagen: „Please do not change MET values or combine activities with different MET levels.“ und „Please cite the Compendium website or publication(s).“ Die App übernimmt die Werte deshalb unverändert, mit Code der Aktivität, und nennt die Quelle.
+- Quelle: Herrmann SD, Willis EA, Ainsworth BE et al. (2024): 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. J Sport Health Sci 13(1):6–12. DOI [10.1016/j.jshs.2023.10.010](https://doi.org/10.1016/j.jshs.2023.10.010)
+- Der Artikel steht unter CC BY-NC-ND 4.0. Das betrifft den Text des Artikels. Die App übernimmt nur einzelne MET-Werte und Codes, keine Texte, und beschreibt die Aktivitäten in eigenen Worten.
+- Nicht geklärt: Eine benannte Lizenz für die Wertetabelle selbst gibt es nicht. Für Fragen nennt die Seite eine Kontaktadresse.
+
+Folge: Der Startkatalog von Bewegung (Etappe 4) darf mit MET-Werten aus dem Compendium im Repo liegen, mit Code, unverändertem Wert und Quellenangabe.
+
+## wger (Übungen)
+
+Geprüft am 14.12.2026 an der Primärquelle ([README des Projekts](https://github.com/wger-project/wger)).
+
+- Code: AGPL-3.0-or-later. Übungsdaten: „Creative Commons (see individual entries)“. Die Lizenz hängt also am einzelnen Eintrag.
+- wger liefert keine MET-Werte. Für den Verbrauch braucht jede Übung trotzdem einen Wert aus dem Compendium.
+
+Folge: In Etappe 4 nicht nötig. Übernommen wird nur, wenn die Lizenz jedes Eintrags geprüft und in der App genannt ist.
+
+## PAR-Q+ (Vorbild für Sicherheitsfragen)
+
+Geprüft am 14.12.2026 am Fragebogen selbst (Fassung 2025).
+
+- „Copyright © 2025 PAR-Q+ Collaboration“. „You are encouraged to photocopy the PAR-Q+. You must use the entire questionnaire and NO changes are permitted.“ [Primärquelle, kein Peer-Review]
+
+Folge: Die App übernimmt den PAR-Q+ nicht, weder ganz noch in Teilen. Bewegung stellt wenige eigene Fragen zu denselben Themen und verweist für die vollständige Prüfung auf Ärztin oder Arzt.
+
