@@ -739,7 +739,7 @@ test('Bewegung: Sicherheitsfragen, Wochenziel, Kachel, Einstellungen', async ({ 
   await page.getByRole('button', { name: 'Fertig' }).click()
 
   await expect(nav(page, 'Bewegung')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Training' })).toContainText('Wochenziel: 4 Trainings')
+  await expect(page.getByRole('region', { name: 'Training' })).toContainText('0 von 4 Trainings diese Woche')
 
   await nav(page, 'Bewegung').click()
   const ziel = page.getByRole('region', { name: 'Wochenziel' })
@@ -766,7 +766,7 @@ test('Bewegung: Sicherheitsfragen, Wochenziel, Kachel, Einstellungen', async ({ 
   await expect(page.getByRole('region', { name: 'Wochenziel' }).getByRole('button', { name: '2 Trainings' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByLabel('Piepton beim Wechsel im Timer')).not.toBeChecked()
   await nav(page, 'Start').click()
-  await expect(page.getByRole('region', { name: 'Training' })).toContainText('Wochenziel: 2 Trainings')
+  await expect(page.getByRole('region', { name: 'Training' })).toContainText('0 von 2 Trainings diese Woche')
 })
 
 test('Training im Budget: Anteil des Verbrauchs aus Bewegung, einstellbar, 0 % schaltet aus', async ({ page }) => {
@@ -855,4 +855,87 @@ test('Übungskatalog: suchen, eigene Übung mit Compendium-Aktivität anlegen un
   await nav(page, 'Bewegung').click()
   await page.getByLabel('Übung suchen').fill('treppe')
   await expect(page.getByRole('list', { name: 'Übungen' }).getByRole('listitem')).toHaveCount(2)
+})
+
+test('Training frei erfassen: eintragen, ändern, offline, Kennzahlen für Ernährung, löschen', async ({ page, context }) => {
+  await registerWithNutrition(page, { bewegung: true })
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active && !!navigator.serviceWorker.controller)
+  const metrics = () =>
+    page.evaluate(async () => {
+      const a = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
+      const items = (await (await fetch('/api/collections/core_metrics/records?perPage=200', { headers: { Authorization: a.token } })).json()).items
+      return Object.fromEntries(
+        items.filter((m: { key: string }) => m.key.startsWith('bewegung.')).map((m: { key: string; value: number }) => [m.key, m.value]),
+      )
+    })
+
+  await nav(page, 'Bewegung').click()
+  const card = page.getByRole('region', { name: 'Training', exact: true })
+  await expect(card).toContainText('An diesem Tag ist kein Training eingetragen.')
+  await expect(card.getByTestId('training-week')).toHaveText('Diese Woche: 0 von 3 Trainings')
+
+  // Ergometer mittel (6,0 MET), 80 kg, 30 min: (6 − 1) × 80 × 0,5 = 200 kcal
+  await card.getByRole('button', { name: 'Training eintragen' }).click()
+  const form = page.getByRole('dialog', { name: 'Training eintragen' })
+  await form.getByLabel('Übung suchen').fill('ergometer')
+  await form.getByRole('button', { name: /Fahrradergometer/ }).click()
+  await expect(form.getByRole('button', { name: 'mittel' })).toHaveAttribute('aria-pressed', 'true')
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Bitte die Dauer in ganzen Minuten eingeben (1 bis 1440).')
+  await form.getByLabel('Dauer in Minuten').fill('30')
+  await expect(form.getByTestId('entry-estimate')).toHaveText('Geschätzter Verbrauch: etwa 200 kcal')
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  await expect(form).toHaveCount(0)
+  const list = card.getByRole('list', { name: 'Training' })
+  await expect(list).toContainText('Fahrradergometer')
+  await expect(list).toContainText('mittel · 30 min')
+  await expect(card.getByTestId('training-total')).toHaveText('30 min · etwa 200 kcal')
+  await expect(card.getByTestId('training-week')).toHaveText('Diese Woche: 1 von 3 Trainings')
+  await expect(card.getByTestId('drink-hint')).toBeVisible()
+
+  // ändern: 45 min intensiv (8,0 MET): 7 × 80 × 0,75 = 420 kcal
+  await list.getByRole('button', { name: /Fahrradergometer/ }).click()
+  const edit = page.getByRole('dialog', { name: 'Training bearbeiten' })
+  await edit.getByRole('button', { name: 'intensiv' }).click()
+  await edit.getByLabel('Dauer in Minuten').fill('45')
+  await edit.getByRole('button', { name: 'Speichern' }).click()
+  await expect(card.getByTestId('training-total')).toHaveText('45 min · etwa 420 kcal')
+  await expect.poll(metrics).toEqual({ 'bewegung.minuten': 45, 'bewegung.verbrauch_kcal': 420 })
+
+  // offline: Kniebeugen 3 × 15, 10 min mittel (3,8 MET): 2,8 × 80 / 6 = 37 kcal
+  await context.setOffline(true)
+  await card.getByRole('button', { name: 'Training eintragen' }).click()
+  await form.getByLabel('Übung suchen').fill('kniebeugen')
+  await form.getByRole('button', { name: /Kniebeugen/ }).click()
+  await form.getByLabel('Sätze').fill('3')
+  await form.getByLabel('Wiederholungen je Satz').fill('15')
+  await form.getByLabel('Dauer in Minuten').fill('10')
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  await expect(list).toContainText('mittel · 3 × 15 · 10 min')
+  await expect(card.getByTestId('training-total')).toHaveText('55 min · etwa 457 kcal')
+  // mehrere Einträge am selben Tag zählen als ein Training
+  await expect(card.getByTestId('training-week')).toHaveText('Diese Woche: 1 von 3 Trainings')
+  await expect(page.getByTestId('sync-status')).toHaveText(/Offline|wartend/)
+  await context.setOffline(false)
+  await page.getByTestId('sync-status').click()
+  await expect(page.getByTestId('sync-status')).toHaveText('Synchron')
+  await expect.poll(metrics).toEqual({ 'bewegung.minuten': 55, 'bewegung.verbrauch_kcal': 457 })
+
+  // Kachel unter „Heute“ und Budget von Ernährung (50 % von 457, auf 10 gerundet)
+  await nav(page, 'Start').click()
+  const tile = page.getByRole('region', { name: 'Training', exact: true })
+  await expect(tile.getByTestId('tile-week')).toHaveText('1 von 3 Trainings diese Woche')
+  await expect(tile.getByTestId('tile-today')).toHaveText('Heute 55 min')
+  await nav(page, 'Ernährung').click()
+  await expect(page.getByTestId('budget-exercise')).toContainText('von 457 kcal geschätztem Verbrauch')
+
+  // löschen: Kennzahlen verschwinden mit dem letzten Eintrag
+  await nav(page, 'Bewegung').click()
+  for (const name of [/Fahrradergometer/, /Kniebeugen/]) {
+    page.once('dialog', (d) => d.accept())
+    await list.getByRole('button', { name }).click()
+    await page.getByRole('dialog', { name: 'Training bearbeiten' }).getByRole('button', { name: 'Löschen' }).click()
+  }
+  await expect(card).toContainText('An diesem Tag ist kein Training eingetragen.')
+  await expect.poll(metrics).toEqual({})
 })

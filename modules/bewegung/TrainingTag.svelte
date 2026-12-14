@@ -1,0 +1,60 @@
+<script lang="ts">
+  // Trainings eines Tages mit Dauer und geschätztem Verbrauch, dazu der Wochenstand.
+  import { addDays, localDate, shortDate } from '../../web/src/lib/dates'
+  import TrainingForm from './TrainingForm.svelte'
+  import { training, weightOn } from './training.svelte'
+  import { daySum, volume, weekTrainings, type Entry } from './training'
+  import { einstellungen } from './einstellungen.svelte'
+  import { TB } from './texte'
+
+  let day = $state(localDate())
+  let form = $state<{ entry: Entry | null } | null>(null)
+
+  const today = localDate()
+  const list = $derived(training.entries.filter((e) => e.date === day))
+  const sum = $derived(daySum(training.entries, day))
+  const week = $derived(weekTrainings(training.entries, day))
+  const goal = $derived(einstellungen.settings?.weekly_goal ?? 0)
+</script>
+
+<div class="stack">
+  <div class="row nav">
+    <button class="btn icon secondary" type="button" aria-label={TB.dayPrev} onclick={() => (day = addDays(day, -1))}>‹</button>
+    <p class="grow center" data-testid="training-day">{day === today ? TB.today : shortDate(day)}</p>
+    <button class="btn icon secondary" type="button" aria-label={TB.dayNext} disabled={day >= today} onclick={() => (day = addDays(day, 1))}>›</button>
+  </div>
+
+  {#if list.length}
+    <ul class="list" aria-label={TB.trainingTitle}>
+      {#each list as e (e.id)}
+        <li>
+          <button class="item" type="button" onclick={() => (form = { entry: e })}>
+            <span class="grow">
+              <span class="title">{e.name}</span>
+              <span class="small muted">{TB.entryLine(TB.intensity[e.intensity], volume(e), e.minutes)}</span>
+            </span>
+            {#if e.kcal}<span class="small">{TB.kcalShort(Math.round(e.kcal))}</span>{/if}
+          </button>
+        </li>
+      {/each}
+    </ul>
+    <p data-testid="training-total">{TB.dayTotal(sum.minutes, sum.kcal || null)}</p>
+    {#if !weightOn(day)}<p class="banner warn">{TB.noWeight}</p>{/if}
+    {#if day === today}<p class="small muted" data-testid="drink-hint">{TB.drinkHint}</p>{/if}
+  {:else}
+    <p class="muted">{TB.noTraining}</p>
+  {/if}
+
+  <button class="btn big" type="button" onclick={() => (form = { entry: null })}>{TB.addTraining}</button>
+
+  <p data-testid="training-week">{goal ? TB.weekStatus(week, goal) : TB.weekStatusNoGoal(week)}</p>
+  <p class="small muted">{TB.weekCountHint}</p>
+</div>
+
+{#if form}<TrainingForm entry={form.entry} date={day} onclose={() => (form = null)} />{/if}
+
+<style>
+  .nav p { margin: 0; font-weight: 600; }
+  .title { display: block; }
+  p { margin: 0; }
+</style>
