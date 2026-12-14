@@ -53,3 +53,17 @@ onRecordDeleteRequest((e) => {
   e.next()
   require(`${__hooks}/bewegung/metrics.js`).updateDay(e.app, e.record.getString("user"), e.record.getString("date"))
 }, "bewegung_entries")
+
+// ---------------------------------------------------------------------------
+// Abläufe: nur bei eingeschaltetem Modul neu anlegen; Übungen prüfen
+// ---------------------------------------------------------------------------
+onRecordCreateRequest((e) => {
+  if (!require(`${__hooks}/lib/core.js`).moduleEnabled(e.app, "bewegung")) throw new ForbiddenError("Das Modul Bewegung ist auf dieser Instanz abgeschaltet.")
+  require(`${__hooks}/bewegung/checks.js`).checkItems(e.record)
+  e.next()
+}, "bewegung_routines")
+
+onRecordUpdateRequest((e) => {
+  require(`${__hooks}/bewegung/checks.js`).checkItems(e.record)
+  e.next()
+}, "bewegung_routines")
