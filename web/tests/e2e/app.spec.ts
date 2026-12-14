@@ -102,3 +102,76 @@ test('Admin sieht die Module der Instanz, normale Nutzer nicht', async ({ page, 
   await expect(section).toBeVisible()
   await expect(section).toContainText('Es sind keine Module eingebaut.')
 })
+
+test('Gewicht eintragen, ändern, vom Server laden', async ({ page }) => {
+  await register(page)
+  await expect(page.getByTestId('weight-empty')).toBeVisible()
+  await page.getByLabel('Gewicht in kg').fill('92,4')
+  await page.getByRole('button', { name: 'Eintragen' }).click()
+  await expect(page.getByTestId('weight-today')).toHaveText('Heute: 92,4 kg')
+  await expect(page.getByTestId('week-avg')).toContainText('92,4 kg')
+  await expect(page.getByTestId('sync-status')).toHaveText('Synchron')
+  // gleicher Tag: ändern statt neu anlegen
+  await page.getByLabel('Gewicht in kg').fill('92,0')
+  await page.getByRole('button', { name: 'Ändern' }).click()
+  await expect(page.getByTestId('weight-today')).toHaveText('Heute: 92,0 kg')
+  await expect(page.getByTestId('sync-status')).toHaveText('Synchron')
+  // Server hat den Wert: lokale Daten löschen und neu laden
+  await page.evaluate(() => new Promise((r) => { const q = indexedDB.deleteDatabase('zth'); q.onsuccess = q.onerror = q.onblocked = () => r(null) }))
+  await page.reload()
+  await expect(page.getByTestId('weight-today')).toHaveText('Heute: 92,0 kg')
+  // ungültige Eingabe
+  await page.getByLabel('Gewicht in kg').fill('5')
+  await page.getByRole('button', { name: 'Ändern' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Bitte ein Gewicht zwischen 20 und 500 kg eingeben.')
+})
+
+test('Gewicht offline eintragen, später abgleichen; Abmelden warnt bei wartenden Änderungen', async ({ page, context }) => {
+  await register(page)
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active && !!navigator.serviceWorker.controller)
+  await context.setOffline(true)
+  await page.getByLabel('Gewicht in kg').fill('88,8')
+  await page.getByRole('button', { name: 'Eintragen' }).click()
+  await expect(page.getByTestId('weight-today')).toHaveText('Heute: 88,8 kg')
+  await expect(page.getByTestId('sync-status')).toHaveText(/Offline|1 wartend/)
+
+  // offline neu laden: Wert kommt aus IndexedDB
+  await page.reload()
+  await expect(page.getByTestId('weight-today')).toHaveText('Heute: 88,8 kg')
+
+  // Abmelden abbrechen: Daten bleiben
+  await nav(page, 'Konto').click()
+  page.once('dialog', (d) => d.dismiss())
+  await page.getByRole('button', { name: 'Abmelden' }).click()
+  await expect(page.getByRole('button', { name: 'Abmelden' })).toBeVisible()
+
+  // wieder online: abgleichen
+  await context.setOffline(false)
+  await page.getByTestId('sync-status').click()
+  await expect(page.getByTestId('sync-status')).toHaveText('Synchron')
+  await nav(page, 'Start').click()
+  await page.evaluate(() => new Promise((r) => { const q = indexedDB.deleteDatabase('zth'); q.onsuccess = q.onerror = q.onblocked = () => r(null) }))
+  await page.reload()
+  await expect(page.getByTestId('weight-today')).toHaveText('Heute: 88,8 kg')
+
+  // Abmelden ohne wartende Änderungen: keine Rückfrage, lokale Daten weg
+  let asked = false
+  page.on('dialog', (d) => ((asked = true), d.dismiss()))
+  await nav(page, 'Konto').click()
+  await page.getByRole('button', { name: 'Abmelden' }).click()
+  await expect(page.getByRole('heading', { name: 'Anmelden' })).toBeVisible()
+  expect(asked).toBe(false)
+  const left = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const q = indexedDB.open('zth')
+        q.onsuccess = () => {
+          const tx = q.result.transaction(['records', 'outbox'])
+          const a = tx.objectStore('records').count()
+          const b = tx.objectStore('outbox').count()
+          tx.oncomplete = () => resolve(a.result + b.result)
+        }
+      }),
+  )
+  expect(left).toBe(0)
+})

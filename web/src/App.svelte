@@ -6,6 +6,8 @@
   import { T } from './lib/texte'
   import Login from './components/Login.svelte'
   import AdminModules from './components/AdminModules.svelte'
+  import WeightCard from './components/WeightCard.svelte'
+  import { localDate, shortDate } from './lib/dates'
 
   // 'start', 'account' oder 'mod:<id>'
   let tab = $state('start')
@@ -76,7 +78,9 @@
     {/if}
 
     {#if tab === 'start'}
-      <h1>{T.hello}</h1>
+      <h1>{T.today}</h1>
+      <p class="muted">{shortDate(localDate())}</p>
+      <WeightCard />
       {#if view.tiles.length === 0}
         <section class="card" aria-label="Dashboard" data-testid="dashboard-empty">
           <h2>{T.noModules}</h2>

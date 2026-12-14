@@ -204,3 +204,51 @@ test("Abgleich: ein älterer Stand überschreibt keinen neueren (409)", async ()
   // ohne `changed` (z. B. Admin-Bereich): angenommen
   assert.equal((await a.req("PATCH", `/api/collections/core_metrics/records/${id}`, { value: 4 })).status, 200)
 })
+
+test("Gewicht: nur die eigene Person, ein Wert pro Tag, Grenzen geprüft", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("nora@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("otto@example.test")).user
+  const w = (user, over = {}) => ({ user, date: "2026-12-14", weight_kg: 92.4, changed: 1, ...over })
+
+  const created = await a.req("POST", "/api/collections/core_weights/records", w(ua.id))
+  assert.equal(created.status, 200)
+  const id = created.json.id
+  assert.equal((await b.req("GET", `/api/collections/core_weights/records/${id}`)).status, 404)
+  assert.equal((await b.req("GET", "/api/collections/core_weights/records")).json.items.length, 0)
+  assert.equal((await b.req("PATCH", `/api/collections/core_weights/records/${id}`, { weight_kg: 50 })).status, 404)
+  assert.equal((await b.req("DELETE", `/api/collections/core_weights/records/${id}`)).status, 404)
+  assert.notEqual((await b.req("POST", "/api/collections/core_weights/records", w(ua.id, { date: "2026-12-15" }))).status, 200)
+  assert.notEqual((await a.req("PATCH", `/api/collections/core_weights/records/${id}`, { user: ub.id })).status, 200)
+
+  assert.equal((await a.req("POST", "/api/collections/core_weights/records", w(ua.id))).status, 400) // gleicher Tag
+  assert.equal((await a.req("POST", "/api/collections/core_weights/records", w(ua.id, { date: "2026-12-16", weight_kg: 10 }))).status, 400)
+  assert.equal((await a.req("POST", "/api/collections/core_weights/records", w(ua.id, { date: "2026-12-16", weight_kg: 900 }))).status, 400)
+  assert.equal((await a.req("POST", "/api/collections/core_weights/records", w(ua.id, { date: "16.12.2026" }))).status, 400)
+})
+
+test("Gewicht: jede Änderung landet als Kennzahl core.gewicht_kg", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("paul@example.test")).user
+  const metricsOf = async (date) =>
+    (await a.req("GET", `/api/collections/core_metrics/records?filter=${encodeURIComponent(`date="${date}" && key="core.gewicht_kg"`)}`)).json.items
+
+  const r = await a.req("POST", "/api/collections/core_weights/records", { user: ua.id, date: "2026-12-14", weight_kg: 92.4, changed: 1 })
+  let m = await metricsOf("2026-12-14")
+  assert.equal(m.length, 1)
+  assert.equal(m[0].value, 92.4)
+  assert.equal(m[0].source_module, "core")
+  assert.equal(m[0].unit, "kg")
+
+  await a.req("PATCH", `/api/collections/core_weights/records/${r.json.id}`, { weight_kg: 91.8, changed: 2 })
+  assert.equal((await metricsOf("2026-12-14"))[0].value, 91.8)
+
+  // Datum geändert: Kennzahl wandert mit
+  await a.req("PATCH", `/api/collections/core_weights/records/${r.json.id}`, { date: "2026-12-13", changed: 3 })
+  assert.equal((await metricsOf("2026-12-14")).length, 0)
+  assert.equal((await metricsOf("2026-12-13"))[0].value, 91.8)
+
+  assert.equal((await a.req("DELETE", `/api/collections/core_weights/records/${r.json.id}`)).status, 204)
+  assert.equal((await metricsOf("2026-12-13")).length, 0)
+})

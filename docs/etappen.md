@@ -63,15 +63,15 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 - [ ] Module lesen das Profil nur über eine Funktion des Kerns, nie direkt aus Kern-Tabellen (Entscheidung 12); Unit-Test mit dem Testmodul
 
 ### Gewichtsverlauf
-- [ ] Tabelle `core_weights` (user, date, weight_kg), ein Wert pro Tag, nur für die eigene Person (Test mit zwei Nutzern)
-- [ ] Gewicht eintragen, ändern, löschen; Datum als lokaler Kalendertag (Regel 12, Test über Mitternacht in einer anderen Zeitzone)
-- [ ] Verlauf als Diagramm mit Wochenschnitt; Formel und Quelle in `docs/berechnungen.md`
-- [ ] Jeder Eintrag aktualisiert die Kennzahl `core.gewicht_kg` für den Tag, damit Module neu rechnen können; `core` liefert Kennzahlen wie ein Modul (Test, Entscheidung 12)
-- [ ] Offline eingetragenes Gewicht erscheint sofort und wird nach dem Abgleich auf dem Server gespeichert (Browser-Test)
+- [x] Tabelle `core_weights` (user, date, weight_kg), ein Wert pro Tag, nur für die eigene Person (Test mit zwei Nutzern)
+- [x] Gewicht eintragen, ändern, löschen; Datum als lokaler Kalendertag (Regel 12, Test über Mitternacht in einer anderen Zeitzone)
+- [x] Verlauf als Diagramm mit Wochenschnitt; Formel und Quelle in `docs/berechnungen.md`
+- [x] Jeder Eintrag aktualisiert die Kennzahl `core.gewicht_kg` für den Tag, damit Module neu rechnen können; `core` liefert Kennzahlen wie ein Modul (Test, Entscheidung 12)
+- [x] Offline eingetragenes Gewicht erscheint sofort und wird nach dem Abgleich auf dem Server gespeichert (Browser-Test)
 
 ### Dashboard
 - [ ] Oben „Heute“, darunter „Fortschritt“ mit Gewichtsverlauf und Wochenschnitt, danach die Kacheln der Module (Reihenfolge nach Plan)
-- [ ] Ohne Gewichtseinträge zeigt „Fortschritt“ einen Hinweis zum ersten Eintrag
+- [x] Ohne Gewichtseinträge zeigt „Fortschritt“ einen Hinweis zum ersten Eintrag
 
 ### Export und Löschen
 - [ ] Nutzer laden alle eigenen Daten als JSON herunter: Profil und alle Tabellen mit Feld `user`, auch die von Modulen (Test mit einer Modul-Tabelle, Entscheidung 16)
@@ -90,4 +90,4 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 - [x] Warteschlange im Kern: Änderungen landen in IndexedDB und werden in der richtigen Reihenfolge abgeglichen; Status in der Kopfzeile („Synchron“, „n wartend“, „Offline“)
 - [x] IDs erzeugt das Gerät (15 Zeichen, a-z und 0-9, wie `ids.ts` in NutriFree). Wird ein Eintrag erneut gesendet, entsteht er nicht doppelt (Test, Entscheidung 17)
 - [x] Konflikte: Die letzte Änderung gewinnt (Unit-Test, Entscheidung 17)
-- [ ] Abmelden löscht die lokalen Daten der Person auf dem Gerät; warten noch Änderungen, warnt die App vorher (Browser-Test)
+- [x] Abmelden löscht die lokalen Daten der Person auf dem Gerät; warten noch Änderungen, warnt die App vorher (Browser-Test)
