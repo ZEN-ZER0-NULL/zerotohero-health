@@ -23,7 +23,7 @@ Vorgänger, nur als Code-Vorlage (nicht weiterentwickeln):
 2. **Tabellen tragen ein Präfix pro Modul:** `core_`, `ernaehrung_`, `bewegung_`. Bezeichner nach dem Präfix auf Englisch (`core_metrics`, `ernaehrung_entries`).
 3. **Kein Modul greift auf Tabellen eines anderen Moduls zu.** Austausch nur über die Kennzahlen-Tabelle des Kerns (Nutzer, Datum, Kennzahl, Wert, Einheit, Quellmodul). Jedes Modul erklärt in seiner Beschreibungsdatei, welche Kennzahlen es liefert und liest. Schlüssel tragen den Modulnamen (`bewegung.verbrauch_kcal`); ein Hook im Kern lehnt nicht angemeldete Kennzahlen und Schlüssel ab, die nicht zu `source_module` passen. Das ist eine Code-Konvention, keine Sicherheitsgrenze (Entscheidung 8).
 4. **Jede Tabelle mit Nutzerdaten** hat API-Regeln, die nur der eigenen Person Zugriff geben. Dafür gibt es immer einen Test mit zwei Nutzern.
-5. **Offline zuerst:** Einträge landen auf dem Gerät und werden abgeglichen, sobald der Server erreichbar ist.
+5. **Offline zuerst:** Einträge landen auf dem Gerät und werden abgeglichen, sobald der Server erreichbar ist. Geschrieben wird nur über die Warteschlange des Kerns (`web/src/lib/sync.svelte.ts`, `engine.create/update/remove`). IDs erzeugt das Gerät; jede so beschriebene Tabelle hat ein Feld `changed` (Zahl, ms), damit die letzte Änderung gewinnt (Entscheidung 17).
 6. **Keine Drittanbieter zur Laufzeit:** keine CDNs, keine fremden Schriften, kein Tracking, keine Analyse. Externe Anfragen nur dort, wo der Plan sie vorsieht (Open Food Facts, über den eigenen Server).
 7. **Keine Funktionen mit laufenden Kosten** (bezahlte APIs, KI-Dienste).
 8. **Kein Medizinprodukt:** erfassen und anzeigen, keine Diagnosen, keine Therapie- oder Dosishinweise.

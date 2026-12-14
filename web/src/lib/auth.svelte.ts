@@ -3,6 +3,7 @@
 import { pb } from './pb'
 import { isOffline } from './errors'
 import { T } from './texte'
+import { engine, syncState } from './sync.svelte'
 
 export type Role = 'user' | 'admin'
 export type User = { id: string; email: string; name?: string; role: Role }
@@ -49,6 +50,7 @@ export function startAuth(): void {
 export async function login(email: string, password: string): Promise<void> {
   await pb.collection('users').authWithPassword(email, password)
   auth.notice = ''
+  void engine.sync()
 }
 
 export async function register(email: string, password: string): Promise<void> {
@@ -56,6 +58,13 @@ export async function register(email: string, password: string): Promise<void> {
   await login(email, password)
 }
 
-export function logout(): void {
+/**
+ * Abmelden löscht alle lokalen Daten der Person auf dem Gerät.
+ * Warten noch Änderungen, fragt die App vorher nach. Gibt false zurück, wenn abgebrochen.
+ */
+export async function logout(confirmLoss: (pending: number) => boolean = (n) => window.confirm(T.confirmLogoutPending(n))): Promise<boolean> {
+  if (syncState.pending > 0 && !confirmLoss(syncState.pending)) return false
+  await engine.clear()
   pb.authStore.clear()
+  return true
 }

@@ -37,3 +37,7 @@ Regeln, die beim Bauen geprüft werden (`npm run modules` im Ordner `web`):
 `npm run modules` schreibt danach `backend/pb_hooks/lib/registry.js`. Der Server lehnt Kennzahlen ab, die dort nicht stehen. Die Datei wird mit eingecheckt; die CI prüft, ob sie aktuell ist.
 
 Die Beschreibung wird beim Bauen unter Node ohne Übersetzung geladen. Sie darf deshalb nur Typen importieren (`import type`) und keine Svelte-Komponenten.
+
+## Daten schreiben
+
+Module schreiben ihre Daten über die Warteschlange des Kerns (`engine` aus `web/src/lib/sync.svelte.ts`), nie direkt mit PocketBase. So funktioniert alles auch offline. Jede Tabelle, die so beschrieben wird, braucht ein Feld `changed` (Zahl, ganzzahlig) und ein Feld `user` mit `cascadeDelete` (Entscheidungen 16 und 17).

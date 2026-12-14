@@ -87,7 +87,7 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 - [ ] README beschreibt, wie man ein Backup wiederherstellt
 
 ### Offline
-- [ ] Warteschlange im Kern: Änderungen landen in IndexedDB und werden in der richtigen Reihenfolge abgeglichen; Status in der Kopfzeile („Synchron“, „n wartend“, „Offline“)
-- [ ] IDs erzeugt das Gerät (15 Zeichen, a-z und 0-9, wie `ids.ts` in NutriFree). Wird ein Eintrag erneut gesendet, entsteht er nicht doppelt (Test, Entscheidung 17)
-- [ ] Konflikte: Die letzte Änderung gewinnt (Unit-Test, Entscheidung 17)
+- [x] Warteschlange im Kern: Änderungen landen in IndexedDB und werden in der richtigen Reihenfolge abgeglichen; Status in der Kopfzeile („Synchron“, „n wartend“, „Offline“)
+- [x] IDs erzeugt das Gerät (15 Zeichen, a-z und 0-9, wie `ids.ts` in NutriFree). Wird ein Eintrag erneut gesendet, entsteht er nicht doppelt (Test, Entscheidung 17)
+- [x] Konflikte: Die letzte Änderung gewinnt (Unit-Test, Entscheidung 17)
 - [ ] Abmelden löscht die lokalen Daten der Person auf dem Gerät; warten noch Änderungen, warnt die App vorher (Browser-Test)
