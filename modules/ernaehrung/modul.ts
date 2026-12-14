@@ -39,5 +39,6 @@ export default {
         },
       ],
     },
+    { id: 'ziel', title: 'Tempo und Ernährungsform', component: 'Ziel' },
   ],
 } satisfies ModuleDescription

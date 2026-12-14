@@ -15,6 +15,11 @@
   import Scanner from './Scanner.svelte'
   import AddSheet from './AddSheet.svelte'
   import EntrySheet from './EntrySheet.svelte'
+  import BudgetCard from './BudgetCard.svelte'
+  import PlanCheck from './PlanCheck.svelte'
+  import Ziel from './Ziel.svelte'
+  import { loadZiel, afterSync as zielAfterSync } from './ziel.svelte'
+  import { getProfile } from '../../web/src/lib/profile.svelte'
 
   type View =
     | { kind: 'add'; meal: Meal }
@@ -38,9 +43,13 @@
   onMount(() => {
     void loadOwnFoods()
     void loadDiary()
+    void loadZiel()
   })
   $effect(() => {
-    if (!syncState.syncing) void afterSync()
+    if (!syncState.syncing) {
+      void afterSync()
+      void zielAfterSync()
+    }
   })
 
   async function byBarcode(code: string, meal?: Meal) {
@@ -81,15 +90,8 @@
   <button class="btn icon secondary" type="button" aria-label={TE.nextDay} disabled={date >= today} onclick={() => (date = addDays(date, 1))}>›</button>
 </nav>
 
-<section class="card stack" aria-label={TE.dayTotal}>
-  <p class="total"><strong data-testid="day-kcal">{fmt(sum.kcal, 0)}</strong> {TE.kcal} {TE.dayTotal.toLowerCase()}</p>
-  <dl class="macros">
-    {#each ['protein', 'carbs', 'fat', 'fiber', 'sugar', 'salt'] as const as k (k)}
-      <div><dt>{TE.macroShort[k]}</dt><dd>{fmt(sum[k])} g</dd></div>
-    {/each}
-  </dl>
-  <p class="small muted">{TE.budgetSoon}</p>
-</section>
+<BudgetCard {sum} {date} entries={diary.entries} />
+{#if date === today}<PlanCheck />{/if}
 
 {#if message}<p class="banner warn" role="status">{message}<button type="button" aria-label={T.sheetClose} onclick={() => (message = '')}>✕</button></p>{/if}
 
@@ -136,6 +138,11 @@
     <button class="btn secondary grow" type="button" onclick={() => (view = { kind: 'scan' })}>{TE.scan}</button>
     <button class="btn secondary grow" type="button" onclick={() => (view = { kind: 'form', food: null, preset: { name: query.trim() } })}>{TE.newFood}</button>
   </div>
+</section>
+
+<section class="card stack" aria-labelledby="ern-ziel">
+  <h2 id="ern-ziel">{TE.zielTitle}</h2>
+  <Ziel goal={getProfile('ernaehrung')?.goal ?? ''} onsaved={() => {}} />
 </section>
 
 <section class="card stack" aria-labelledby="ern-meine">
@@ -202,11 +209,5 @@
 <style>
   .daynav { margin-bottom: var(--gap); }
   .center { text-align: center; margin: 0; }
-  .total { margin: 0; font-size: 1.05rem; }
-  .total strong { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
-  .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin: 0; }
-  .macros div { display: flex; flex-direction: column; }
-  .macros dt { font-size: .82rem; color: var(--subtext0); }
-  .macros dd { margin: 0; font-variant-numeric: tabular-nums; }
   .wrap { flex-wrap: wrap; }
 </style>

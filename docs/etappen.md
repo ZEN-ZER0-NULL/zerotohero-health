@@ -104,13 +104,13 @@ Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfi
 - [ ] Beschreibungsdatei mit Menüeintrag, Kacheln (Kalorienbudget und Wasser oben unter „Heute“), gelieferten und gelesenen Kennzahlen, Einrichtungsschritten
 - [x] Das Register kennt die Kennzahlen des Kerns (`core.gewicht_kg`), damit Module sie in `reads` angeben dürfen (Test)
 - [x] Einrichtungsschritte können eine eigene Komponente des Moduls zeigen (für Tempo, Ernährungsform, Unverträglichkeiten), nicht nur Sicherheitsfragen (Unit-Test mit dem Testmodul)
-- [ ] Das Modul liest Körperdaten nur über `getProfile('ernaehrung')` und das Gewicht nur als Kennzahl `core.gewicht_kg` (Entscheidung 12)
+- [x] Das Modul liest Körperdaten nur über `getProfile('ernaehrung')` und das Gewicht nur als Kennzahl `core.gewicht_kg` (Entscheidung 12)
 - [ ] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen aus Etappe 2 erfassen sie ohne Zusatzcode (Test)
 - [ ] Oberflächentexte des Moduls an einer Stelle (Regel 14)
 
 ### Lebensmittel
 - [x] Gemeinsamer Katalog `ernaehrung_foods`: Einträge mit leerem `user` sind für alle lesbar, eigene Lebensmittel nur für die eigene Person (Test mit zwei Nutzern, Entscheidung 16)
-- [ ] Suche mit Autovervollständigung über Katalog und eigene Lebensmittel; Ernährungsform und Unverträglichkeiten filtern die Treffer (Suche steht; der Filter kommt mit den Angaben zu Ernährungsform und Unverträglichkeiten im Schritt Bedarf und Ziel)
+- [x] Suche mit Autovervollständigung über Katalog und eigene Lebensmittel; Ernährungsform und Unverträglichkeiten filtern die Treffer
 - [x] Barcode-Scan mit der Kamera; unbekannter Barcode wird über den eigenen Server bei Open Food Facts nachgeschlagen und im Katalog gespeichert. Das Gerät spricht nie direkt mit Open Food Facts (Regel 6, Browser-Test ohne fremde Anfragen)
 - [x] Open Food Facts bekommt einen eindeutigen User-Agent (`ZTH_OFF_USER_AGENT`, mit Standardwert)
 - [x] USDA FoodData Central: Import-Skript, das der Betreiber mit einer selbst geladenen Datei ausführt; die Daten kommen nicht ins Repo
@@ -122,16 +122,16 @@ Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfi
 ### Einträge
 - [x] Einträge pro Mahlzeit und lokalem Kalendertag (Regel 12), über die Warteschlange, auch offline (Browser-Test)
 - [x] Schnelleintrag nur mit kcal; Favoriten; „Wie gestern“; Mahlzeit auf heute kopieren
-- [ ] Tagesübersicht mit Kalorienbudget, Makros, Ballaststoffen, Zucker und Salz (Summen stehen; das Budget kommt mit Bedarf und Ziel)
-- [ ] Das Budget wird im Wochenschnitt bewertet, nicht Tag für Tag (Plan, Streaks und Motivation). In der App heißt es „Kalorien tracken“
+- [x] Tagesübersicht mit Kalorienbudget, Makros, Ballaststoffen, Zucker und Salz
+- [x] Das Budget wird im Wochenschnitt bewertet, nicht Tag für Tag (Plan, Streaks und Motivation). In der App heißt es „Kalorien tracken“
 - [ ] Kennzahlen: `ernaehrung.kcal` (gegessen pro Tag) und `ernaehrung.wasser_ml`; jede Änderung aktualisiert die Kennzahl des Tages (Test) (`ernaehrung.kcal` steht; Wasser folgt mit Wasser und Fasten)
 
 ### Bedarf, Ziel und Plan-Check
-- [ ] Grundumsatz, Gesamtumsatz, Tempo, Untergrenzen und Makros wie in NutriFree, jede Zahl mit Quelle in `docs/berechnungen.md` (Regel 9, Unit-Tests aus NutriFree übernommen)
-- [ ] Gesamtumsatz mit den Aktivitätsstufen des Kerns (Beruf und Alltag ohne Training), Faktoren 1,25 bis 2,2 nach DGE (Entscheidung 24)
-- [ ] Grundumsatz und Untergrenze nach biologischem Geschlecht, nur weiblich oder männlich (Entscheidung 23)
-- [ ] Sicherheitsfragen des Moduls über den Rahmen des Kerns: Schwangerschaft, Stillzeit, Essstörung, Diabetes mit Insulin oder Sulfonylharnstoffen. Bei „Ja“ kein Defizit bzw. Hinweis, keine Therapie- oder Dosishinweise (Regel 8). Kein Defizit unter 16 Jahren (Entscheidung 25)
-- [ ] Plan-Check alle 14 Tage: Trend über alle Wiegewerte (Ausgleichsgerade, mindestens 4 Werte über 14 Tage), Vorschlag höchstens ±200 kcal, die Person bestätigt (Unit-Tests)
+- [x] Grundumsatz, Gesamtumsatz, Tempo, Untergrenzen und Makros wie in NutriFree, jede Zahl mit Quelle in `docs/berechnungen.md` (Regel 9, Unit-Tests aus NutriFree übernommen)
+- [x] Gesamtumsatz mit den Aktivitätsstufen des Kerns (Beruf und Alltag ohne Training), Faktoren 1,25 bis 2,2 nach DGE (Entscheidung 24)
+- [x] Grundumsatz und Untergrenze nach biologischem Geschlecht, nur weiblich oder männlich (Entscheidung 23)
+- [x] Sicherheitsfragen des Moduls über den Rahmen des Kerns: Schwangerschaft, Stillzeit, Essstörung, Diabetes mit Insulin oder Sulfonylharnstoffen. Bei „Ja“ kein Defizit bzw. Hinweis, keine Therapie- oder Dosishinweise (Regel 8). Kein Defizit unter 16 Jahren (Entscheidung 25)
+- [x] Plan-Check alle 14 Tage: Trend über alle Wiegewerte (Ausgleichsgerade, mindestens 4 Werte über 14 Tage), Vorschlag höchstens ±200 kcal, die Person bestätigt (Unit-Tests)
 
 ### Wasser und Fasten
 - [ ] Wasser standardmäßig an; Tagesziel nach EFSA je biologischem Geschlecht statt 35 ml je kg, Quelle in `docs/berechnungen.md` (Entscheidung 25)

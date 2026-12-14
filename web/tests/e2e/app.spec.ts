@@ -368,7 +368,7 @@ test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wi
 
   // Ernährung wählen: Schritt des Moduls erscheint
   await page.getByRole('button', { name: 'Ernährung: aus' }).click()
-  await expect(page.getByText(/Schritt 4 von 6/)).toBeVisible()
+  await expect(page.getByText(/Schritt 4 von 7/)).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.getByRole('heading', { name: 'Vor dem Start' })).toBeVisible()
   // ohne Antworten geht es nicht weiter
@@ -379,6 +379,12 @@ test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wi
   // „Ja“ zeigt den Hinweis des Moduls
   await questions.nth(0).getByRole('button', { name: 'Ja' }).click()
   await expect(page.getByRole('note')).toContainText('kein Kaloriendefizit')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  // Schritt mit eigener Komponente: Ernährungsform ist Pflicht
+  await expect(page.getByRole('heading', { name: 'Tempo und Ernährungsform' })).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Bitte eine Ernährungsform wählen.')
+  await page.getByRole('button', { name: 'Mischkost' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
 
@@ -399,7 +405,7 @@ test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wi
 })
 
 /** Registrieren und dabei das Modul Ernährung wählen. */
-async function registerWithNutrition(page: Page) {
+async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Gewicht halten'; target?: string; diet?: string } = {}) {
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.test`
   await page.goto('/')
   await page.getByRole('button', { name: 'Noch kein Konto? Registrieren' }).click()
@@ -413,12 +419,15 @@ async function registerWithNutrition(page: Page) {
   await page.getByLabel('Aktuelles Gewicht in kg').fill('80')
   await page.getByRole('button', { name: /^Sitzend Bürojob/ }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
-  await page.getByRole('button', { name: 'Gewicht halten' }).click()
+  await page.getByRole('button', { name: opts.goal ?? 'Gewicht halten' }).click()
+  if (opts.target) await page.getByLabel('Zielgewicht in kg (optional)').fill(opts.target)
   await page.getByRole('button', { name: 'Weiter' }).click()
   await page.getByRole('button', { name: 'Ernährung: aus' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
   const questions = page.getByRole('group')
   for (let i = 0; i < 4; i++) await questions.nth(i).getByRole('button', { name: 'Nein' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: opts.diet ?? 'Mischkost' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(nav(page, 'Ernährung')).toBeVisible()
@@ -562,4 +571,77 @@ test('Tagebuch: Mahlzeiten, Wie gestern, auf heute kopieren, Favorit, Schnellein
   // Kachel unter „Heute“
   await nav(page, 'Start').click()
   await expect(page.getByRole('region', { name: 'Kalorienbudget' })).toContainText('1.344 kcal getrackt')
+})
+
+test('Budget: Bedarf aus Profil und Gewicht, Tempo, Wochenschnitt, Filter nach Ernährungsform', async ({ page }) => {
+  await registerWithNutrition(page, { goal: 'abnehmen', target: '75', diet: 'Vegetarisch' })
+  await nav(page, 'Ernährung').click()
+  // Mifflin-St Jeor, männlich, 80 kg, 175 cm; PAL 1,45 (Stufe 2); 0,5 kg pro Woche = 550 kcal weniger
+  const years = new Date().getFullYear() - 1990
+  const tdee = (10 * 80 + 6.25 * 175 - 5 * years + 5) * 1.45
+  const budget = Math.round((tdee - 550) / 10) * 10
+  const de = (n: number) => n.toLocaleString('de-DE')
+  await expect(page.getByTestId('budget-kcal')).toHaveText(de(budget))
+  await expect(page.getByTestId('left-kcal')).toHaveText(de(budget))
+  await expect(page.getByRole('progressbar', { name: 'Eiweiß' })).toBeVisible()
+  await expect(page.getByText('Diese Woche noch nichts getrackt.')).toBeVisible()
+
+  // Tempo ändern: Budget folgt
+  const ziel = page.getByRole('region', { name: 'Tempo und Ernährungsform' })
+  await expect(ziel.getByRole('button', { name: /0,5 kg pro Woche/ })).toHaveAttribute('aria-pressed', 'true')
+  await ziel.getByRole('button', { name: /0,25 kg pro Woche/ }).click()
+  await ziel.getByRole('button', { name: 'Speichern' }).click()
+  await expect(ziel.getByRole('status')).toHaveText('Gespeichert.')
+  const slower = Math.round((tdee - 275) / 10) * 10
+  await expect(page.getByTestId('budget-kcal')).toHaveText(de(slower))
+
+  // Schnelleintrag: übrig und Wochenschnitt
+  await page.getByRole('button', { name: 'Mittagessen: hinzufügen' }).click()
+  const add = page.getByRole('dialog')
+  await add.getByLabel('Kalorien (kcal)').fill('500')
+  await add.getByRole('button', { name: 'Hinzufügen', exact: true }).click()
+  await expect(page.getByTestId('left-kcal')).toHaveText(de(slower - 500))
+  await expect(page.getByTestId('week-status')).toContainText('Schnitt 500 kcal an 1 getracktem Tag')
+
+  // vegetarisch: ein Lebensmittel mit Fleisch wird in der Suche ausgeblendet
+  await page.getByRole('button', { name: 'Eigenes Lebensmittel' }).click()
+  const form = page.getByRole('dialog', { name: 'Neues Lebensmittel' })
+  await form.getByLabel('Name').fill('Testsalami')
+  await form.getByLabel('Energie (kcal)').fill('400')
+  await form.getByRole('button', { name: 'Mit Fleisch oder Fisch' }).click()
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  await page.getByLabel('Lebensmittel suchen').fill('Testsalami')
+  const toggle = page.getByLabel('Nur passende zeigen (1 ausgeblendet)')
+  await expect(toggle).toBeChecked()
+  await expect(page.getByRole('list', { name: 'Lebensmittel' })).toHaveCount(0)
+  await toggle.uncheck()
+  await expect(page.getByRole('list', { name: 'Lebensmittel' })).toContainText('Passt nicht zu deinen Angaben: nicht vegetarisch')
+
+  // Kachel unter „Heute“
+  await nav(page, 'Start').click()
+  await expect(page.getByRole('region', { name: 'Kalorienbudget' })).toContainText(`${de(slower - 500)} kcal übrig`)
+
+  // Plan-Check: Plan seit drei Wochen, Gewicht gleich geblieben statt 0,25 kg pro Woche weniger
+  await page.evaluate(async () => {
+    const auth = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
+    const pad = (n: number) => String(n).padStart(2, '0')
+    const day = (offset: number) => {
+      const d = new Date()
+      d.setDate(d.getDate() + offset)
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+    }
+    const send = (method: string, path: string, body: unknown) =>
+      fetch(path, { method, headers: { Authorization: auth.token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    for (const offset of [-21, -14, -7]) await send('POST', '/api/collections/core_weights/records', { user: auth.record.id, date: day(offset), weight_kg: 80, changed: 1 })
+    await send('PATCH', `/api/collections/ernaehrung_settings/records/${auth.record.id}`, { plan_start: day(-21), changed: Date.now() })
+  })
+  await page.reload()
+  await nav(page, 'Ernährung').click()
+  const check = page.getByRole('region', { name: /Plan-Check nach 3 Wochen/ })
+  await expect(check).toContainText('Du hast im Schnitt 0 kg pro Woche abgenommen. Geplant waren 0,25 kg.')
+  await expect(check.getByTestId('plan-suggestion')).toHaveText(`Vorschlag: ${de(slower - 200)} kcal statt ${de(slower)} (−200).`)
+  await check.getByRole('button', { name: 'Übernehmen' }).click()
+  await expect(check).toHaveCount(0)
+  await expect(page.getByTestId('budget-kcal')).toHaveText(de(slower - 200))
+  await expect(page.getByText('Ziel aus dem Plan-Check')).toBeVisible()
 })

@@ -92,3 +92,19 @@ onRecordDeleteRequest((e) => {
   e.next()
   require(`${__hooks}/ernaehrung/metrics.js`).updateDay(e.app, e.record.getString("user"), e.record.getString("date"))
 }, "ernaehrung_entries")
+
+// ---------------------------------------------------------------------------
+// Einstellungen: ID = ID der Person, Unverträglichkeiten als Liste kurzer Texte
+// ---------------------------------------------------------------------------
+onRecordCreateRequest((e) => {
+  if (e.record.id !== e.record.getString("user")) {
+    throw new BadRequestError("Die ID der Einstellungen muss die ID der Person sein.", { id: new ValidationError("id_not_user", "ID muss die ID der Person sein.") })
+  }
+  require(`${__hooks}/ernaehrung/settings.js`).checkAvoid(e.record)
+  e.next()
+}, "ernaehrung_settings")
+
+onRecordUpdateRequest((e) => {
+  require(`${__hooks}/ernaehrung/settings.js`).checkAvoid(e.record)
+  e.next()
+}, "ernaehrung_settings")

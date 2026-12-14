@@ -268,3 +268,25 @@ test("Einträge: Modul abgeschaltet heißt keine neuen Einträge; Konto löschen
   assert.equal(await left("ernaehrung_entries"), 0)
   assert.equal(await left("core_metrics"), 0)
 })
+
+test("Einstellungen: eine pro Person, ID = Person, nur für die eigene Person", async () => {
+  const S = "/api/collections/ernaehrung_settings/records"
+  const a = client(pb.url)
+  const ua = (await a.signup("settings-a@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("settings-b@example.test")).user
+
+  assert.notEqual((await a.req("POST", S, { id: "abcdefghijklmno", user: ua.id })).status, 200)
+  assert.notEqual((await a.req("POST", S, { id: ub.id, user: ub.id })).status, 200)
+  const ok = await a.req("POST", S, { id: ua.id, user: ua.id, pace: 0.5, diet: "vegetarian", avoid: ["milk", "Koriander"], changed: 1 })
+  assert.equal(ok.status, 200)
+  assert.notEqual((await a.req("POST", S, { id: ua.id, user: ua.id })).status, 200)
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { avoid: [1, 2], changed: 2 })).status, 400)
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { pace: 2, changed: 2 })).status, 400)
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { kcal_goal: 1800, plan_start: "2026-12-14", changed: 2 })).status, 200)
+  assert.equal((await b.req("GET", `${S}/${ua.id}`)).status, 404)
+  assert.equal((await b.req("PATCH", `${S}/${ua.id}`, { pace: 0.25 })).status, 404)
+  assert.equal((await b.req("GET", S)).json.items.length, 0)
+  const exp = (await a.req("GET", "/api/core/export")).json
+  assert.equal((exp.tables || exp).ernaehrung_settings[0].diet, "vegetarian")
+})

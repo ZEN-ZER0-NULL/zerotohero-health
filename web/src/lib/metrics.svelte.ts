@@ -1,0 +1,32 @@
+// Kennzahlen lesen (Entscheidung 3 und 12): Module lesen core_metrics nur über diese Funktion
+// und nur Kennzahlen, die sie in ihrer Beschreibung unter `reads` angeben oder selbst liefern.
+// Die Werte liegen auch auf dem Gerät, damit sie ohne Netz verfügbar sind.
+import { engine } from './sync.svelte'
+import { auth } from './auth.svelte'
+import { installed } from './modules.svelte'
+import { mayReadMetric } from './registry'
+
+const C = 'core_metrics'
+
+import type { MetricPoint } from './metrics'
+export type { MetricPoint } from './metrics'
+export { latest } from './metrics'
+
+async function local(user: string, key: string): Promise<MetricPoint[]> {
+  return ((await engine.list(C)) as unknown as { user: string; key: string; date: string; value: number }[])
+    .filter((m) => m.user === user && m.key === key)
+    .map((m) => ({ date: m.date, value: m.value }))
+    .sort((a, b) => (a.date < b.date ? -1 : 1))
+}
+
+/** Verlauf einer Kennzahl, nach Datum aufsteigend. Erst der Stand auf dem Gerät, dann (online) vom Server. */
+export async function readMetric(module: string, key: string, opts: { refresh?: boolean } = { refresh: true }): Promise<MetricPoint[]> {
+  if (!mayReadMetric(installed, module, key)) throw new Error(`Modul „${module}“ hat die Kennzahl „${key}“ nicht angemeldet.`)
+  const user = auth.user?.id
+  if (!user) return []
+  if (opts.refresh) {
+    const k = key.replace(/[^a-z0-9_.]/g, '')
+    await engine.pull(C, `user = "${user}" && key = "${k}"`, (r) => r.user === user && r.key === k)
+  }
+  return local(user, key)
+}
