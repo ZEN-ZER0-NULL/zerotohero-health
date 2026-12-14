@@ -67,6 +67,17 @@ export type OnboardingStepProps = {
   goal: 'lose' | 'maintain' | 'gain' | ''
 }
 
+/**
+ * Streak eines Moduls (Plan, „Streaks und Motivation“). Gerechnet wird im Kern aus Kennzahlen
+ * des Moduls: Ein Tag zählt, wenn es für `key` an diesem Tag einen Wert gibt.
+ * - period "day": Tage in Folge, kein Puffer
+ * - period "week": Wochen in Folge (Mo–So), in denen die Zahl dieser Tage das Ziel aus `goalKey`
+ *   erreicht; optional ein Joker (Entscheidung 37)
+ */
+export type StreakDef =
+  | { label: string; key: string; period: 'day' }
+  | { label: string; key: string; period: 'week'; goalKey: string; joker?: { short: number; every: number } }
+
 /** Beschreibungsdatei eines Moduls: modules/<id>/modul.ts, Standard-Export. */
 export type ModuleDescription = {
   id: string
@@ -80,6 +91,8 @@ export type ModuleDescription = {
   reads: string[]
   /** eigene Schritte in der Einrichtung */
   onboarding?: OnboardingStep[]
+  /** Streak des Moduls, aus eigenen Kennzahlen */
+  streak?: StreakDef
 }
 
 /** Kennzahlen, die der Kern selbst liefert (Entscheidung 12). Module dürfen sie lesen. */
@@ -154,6 +167,17 @@ export function validateModules(
         if (!q.question?.trim() || !q.hint?.trim()) problems.push(`${at}: Sicherheitsfrage „${q.id}“ braucht Frage und Hinweis.`)
       }
     }
+    if (m.streak) {
+      const st = m.streak
+      const own = (k: string) => (m.provides ?? []).some((p) => p.key === k)
+      if (!st.label?.trim()) problems.push(`${at}: Streak ohne Bezeichnung.`)
+      if (!own(st.key)) problems.push(`${at}: Streak zählt „${st.key}“, das das Modul nicht liefert.`)
+      if (st.period === 'week') {
+        if (!own(st.goalKey)) problems.push(`${at}: Wochenziel „${st.goalKey}“ liefert das Modul nicht.`)
+        const j = st.joker
+        if (j && !(Number.isInteger(j.short) && j.short >= 1 && Number.isInteger(j.every) && j.every >= 1)) problems.push(`${at}: Joker der Streak ist ungültig.`)
+      } else if (st.period !== 'day') problems.push(`${at}: Streak mit unbekanntem Zeitraum „${(st as { period: string }).period}“.`)
+    }
     for (const k of m.provides ?? []) {
       if (!KEY_PATTERN.test(k.key)) problems.push(`${at}: Kennzahl „${k.key}“ ist ungültig (modul.kennzahl).`)
       else if (k.key.split('.')[0] !== m.id) problems.push(`${at}: Kennzahl „${k.key}“ muss mit „${m.id}.“ beginnen.`)
@@ -208,4 +232,9 @@ export function safetyKey(module: string, question: string): string {
 /** Einrichtungsschritte der gewählten Module, in Modul-Reihenfolge. */
 export function onboardingSteps(mods: ModuleDescription[]): { module: string; accent: Accent; step: OnboardingStep }[] {
   return mods.flatMap((m) => (m.onboarding ?? []).map((step) => ({ module: m.id, accent: m.accent, step })))
+}
+
+/** Streaks der Module, in Modul-Reihenfolge. */
+export function streakDefs(mods: ModuleDescription[]): { module: string; accent: Accent; streak: StreakDef }[] {
+  return mods.flatMap((m) => (m.streak ? [{ module: m.id, accent: m.accent, streak: m.streak }] : []))
 }

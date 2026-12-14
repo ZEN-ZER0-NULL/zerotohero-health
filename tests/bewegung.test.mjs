@@ -40,6 +40,20 @@ test("Einstellungen: eine pro Person, ID = Person, nur für die eigene Person", 
   assert.equal((await b.req("GET", S)).json.items.length, 0)
 })
 
+test("Wochenziel als Kennzahl bewegung.wochenziel am Tag der Änderung", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("bew-goal@example.test")).user
+  const goals = async () =>
+    (await a.req("GET", `${M}?filter=${encodeURIComponent('key="bewegung.wochenziel"')}&sort=date`)).json.items.map((m) => [m.date, m.value])
+  assert.equal((await a.req("POST", S, { id: ua.id, user: ua.id, weekly_goal: 3, goal_date: "2026-12-14", changed: 1 })).status, 200)
+  assert.deepEqual(await goals(), [["2026-12-14", 3]])
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { weekly_goal: 4, goal_date: "2026-12-14", changed: 2 })).status, 200)
+  assert.deepEqual(await goals(), [["2026-12-14", 4]])
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { weekly_goal: 2, goal_date: "2026-12-21", changed: 3 })).status, 200)
+  assert.deepEqual(await goals(), [["2026-12-14", 4], ["2026-12-21", 2]])
+  assert.equal((await a.req("PATCH", `${S}/${ua.id}`, { goal_date: "21.12.2026", changed: 4 })).status, 400)
+})
+
 test("Eigene Übungen: nur für die eigene Person, Stufen mit Compendium-Code", async () => {
   const a = client(pb.url)
   const ua = (await a.signup("bew-ex-a@example.test")).user

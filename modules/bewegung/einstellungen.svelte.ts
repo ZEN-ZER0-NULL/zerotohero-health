@@ -1,6 +1,7 @@
 // Einstellungen des Moduls Bewegung, über die Warteschlange (Regel 5). ID = ID der Person.
 import { engine } from '../../web/src/lib/sync.svelte'
 import { auth } from '../../web/src/lib/auth.svelte'
+import { localDate } from '../../web/src/lib/dates'
 
 const C = 'bewegung_settings'
 
@@ -14,6 +15,8 @@ export interface Settings {
   weekly_goal: number
   /** Piepton im Timer aus (Standard: an) */
   beep_off: boolean
+  /** lokaler Tag der letzten Änderung des Wochenziels (Kennzahl bewegung.wochenziel) */
+  goal_date?: string
 }
 
 export const einstellungen = $state({ settings: null as Settings | null, loaded: false })
@@ -35,8 +38,9 @@ export async function loadEinstellungen(): Promise<void> {
 
 export async function saveEinstellungen(patch: Partial<Omit<Settings, 'id' | 'user'>>): Promise<void> {
   const me = auth.user!.id
+  if (patch.weekly_goal !== undefined) patch = { ...patch, goal_date: localDate() }
   if (einstellungen.settings) await engine.update(C, einstellungen.settings.id, patch)
-  else await engine.create(C, { id: me, user: me, weekly_goal: DEFAULT_WEEKLY_GOAL, beep_off: false, ...patch })
+  else await engine.create(C, { id: me, user: me, weekly_goal: DEFAULT_WEEKLY_GOAL, beep_off: false, goal_date: localDate(), ...patch })
   await refresh()
 }
 

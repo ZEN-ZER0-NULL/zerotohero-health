@@ -22,6 +22,8 @@ export default {
     { key: 'ernaehrung.wasser_ml', label: 'Getrunken', unit: 'ml' },
   ],
   reads: ['core.gewicht_kg', 'bewegung.verbrauch_kcal'],
+  // Tage in Folge mit getrackten Kalorien, egal ob über oder unter dem Budget; kein Puffer
+  streak: { label: 'Kalorien getrackt', key: 'ernaehrung.kcal', period: 'day' },
   onboarding: [
     {
       id: 'sicherheit',

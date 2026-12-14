@@ -39,3 +39,17 @@ export function metricSourceActive(key: string): boolean {
   const source = key.split('.')[0]
   return source === 'core' || active().mods.some((m) => m.id === source)
 }
+
+/**
+ * Kennzahl für den Kern (Streaks, Kalender, Wochenbericht). Der Kern darf alle Kennzahlen lesen;
+ * Module nutzen readMetric mit ihrer Beschreibung.
+ */
+export async function readCoreMetric(key: string, opts: { refresh?: boolean } = { refresh: true }): Promise<MetricPoint[]> {
+  const user = auth.user?.id
+  if (!user) return []
+  if (opts.refresh) {
+    const k = key.replace(/[^a-z0-9_.]/g, '')
+    await engine.pull(C, `user = "${user}" && key = "${k}"`, (r) => r.user === user && r.key === k)
+  }
+  return local(user, key)
+}

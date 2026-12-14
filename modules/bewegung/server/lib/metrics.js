@@ -18,4 +18,11 @@ function updateDay(app, userId, date) {
   core.setMetric(app, userId, date, "bewegung.verbrauch_kcal", "bewegung", "kcal", kcal > 0 ? kcal : null)
 }
 
-module.exports = { updateDay }
+/** bewegung.wochenziel am lokalen Tag, an dem das Ziel gesetzt wurde (goal_date vom Gerät). */
+function updateGoal(app, record) {
+  const date = record.getString("goal_date")
+  if (!date) return
+  require(`${__hooks}/lib/core.js`).setMetric(app, record.getString("user"), date, "bewegung.wochenziel", "bewegung", "Trainings", record.getInt("weekly_goal"))
+}
+
+module.exports = { updateDay, updateGoal }

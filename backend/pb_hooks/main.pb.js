@@ -185,3 +185,16 @@ routerAdd("GET", "/api/core/backups", (e) => {
   if (e.auth.getString("role") !== "admin") throw new ForbiddenError("Nur für Admins.")
   return e.json(200, require(`${__hooks}/lib/core.js`).backupStatus(e.app))
 }, $apis.requireAuth("users"))
+
+// ---------------------------------------------------------------------------
+// Urlaub: Ende nicht vor dem Beginn, höchstens ein Jahr am Stück
+// ---------------------------------------------------------------------------
+onRecordCreateRequest((e) => {
+  require(`${__hooks}/lib/core.js`).checkVacation(e.record)
+  e.next()
+}, "core_vacations")
+
+onRecordUpdateRequest((e) => {
+  require(`${__hooks}/lib/core.js`).checkVacation(e.record)
+  e.next()
+}, "core_vacations")

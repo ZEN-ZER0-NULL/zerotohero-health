@@ -12,6 +12,13 @@ onRecordCreateRequest((e) => {
     throw new BadRequestError("Die ID der Einstellungen muss die ID der Person sein.", { id: new ValidationError("id_not_user", "ID muss die ID der Person sein.") })
   }
   e.next()
+  require(`${__hooks}/bewegung/metrics.js`).updateGoal(e.app, e.record)
+}, "bewegung_settings")
+
+// Wochenziel als Kennzahl am Tag der Änderung (Streak im Kern, Entscheidung 37)
+onRecordUpdateRequest((e) => {
+  e.next()
+  require(`${__hooks}/bewegung/metrics.js`).updateGoal(e.app, e.record)
 }, "bewegung_settings")
 
 // ---------------------------------------------------------------------------

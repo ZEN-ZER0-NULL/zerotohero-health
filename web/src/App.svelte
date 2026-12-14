@@ -10,6 +10,8 @@
   import AdminAccounts from './components/AdminAccounts.svelte'
   import AdminBackups from './components/AdminBackups.svelte'
   import WeightCard from './components/WeightCard.svelte'
+  import StreakCard from './components/StreakCard.svelte'
+  import VacationCard from './components/VacationCard.svelte'
   import Onboarding from './components/Onboarding.svelte'
   import ProfileCard from './components/ProfileCard.svelte'
   import AccountData from './components/AccountData.svelte'
@@ -122,6 +124,7 @@
       {#each tilesIn(view.tiles, 'today') as t (t.module + '/' + t.tile.id)}
         {@render tile(t)}
       {/each}
+      <StreakCard />
       <WeightCard />
       {#if view.tiles.length === 0}
         <section class="card" aria-label="Dashboard" data-testid="dashboard-empty">
@@ -141,6 +144,7 @@
         <button class="btn big secondary" onclick={async () => { if (await logout()) tab = 'start' }}>{T.logout}</button>
       </section>
       {#if profile.current}<ProfileCard />{/if}
+      <VacationCard />
       <AccountData />
       {#if auth.user.role === 'admin'}
         <AdminModules />
