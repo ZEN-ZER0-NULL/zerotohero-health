@@ -4,7 +4,7 @@ Jede Berechnung der App steht hier mit Quelle (Regel 9). Gerechnet wird auf dem 
 
 Kennzeichnung: **[Belegt]** = Quelle in dieser Datei verlinkt und geprüft, **[Trainingswissen]** = gängiger Fachstand, hier nicht erneut gegen die Originalquelle geprüft, **[Festlegung]** = Entscheidung des Projekts ohne eigene Studienbasis.
 
-Die Abschnitte zu Grundumsatz, Gesamtumsatz, Tempo, Makros und Plan-Check kommen mit dem Modul Ernährung (Etappe 3) aus `docs/berechnungen.md` von NutriFree. Biologisches Geschlecht nur weiblich oder männlich (Entscheidung 23), ein Rechenweg für „keine Angabe“ entfällt.
+Die Abschnitte zum Modul Ernährung stammen aus `docs/berechnungen.md` von NutriFree und sind angepasst. Biologisches Geschlecht nur weiblich oder männlich (Entscheidung 23), ein Rechenweg für „keine Angabe“ entfällt.
 
 ## Kern: Gewichtsverlauf
 
@@ -32,3 +32,49 @@ Code: `web/src/lib/profile.ts`, Tests: `web/tests/unit/profile.test.ts`, `tests/
   | 5 Körperlich schwer | 2,0–2,4 | 2,2 | körperlich anstrengende Arbeit, z. B. Bau, Landwirtschaft |
 
   Faktor = Mitte des DGE-Bereichs. [Festlegung] Die DGE nennt in Stufe 5 auch Leistungssport und erlaubt für regelmäßigen Sport (30–60 Minuten, 4- bis 5-mal pro Woche) 0,3 PAL zusätzlich. Beides nutzt die App nicht, weil Training über das Modul Bewegung erfasst wird. [Belegt]
+
+## Ernährung: Bedarf, Ziel und Budget
+
+Code: `modules/ernaehrung/plan.ts` und `modules/ernaehrung/ziel.svelte.ts`, Tests: `modules/ernaehrung/tests/plan.test.ts`, Browser-Test „Budget“. Eingaben: Profil über `getProfile('ernaehrung')`, Gewicht als letzter Wert der Kennzahl `core.gewicht_kg` (Entscheidung 12).
+
+- **Grundumsatz** nach Mifflin-St Jeor (1990): `10 × kg + 6,25 × cm − 5 × Alter + 5` (männlich) bzw. `− 161` (weiblich). Alter = laufendes Jahr minus Geburtsjahr (Entscheidung 13). [Trainingswissen: Formel] Ein systematischer Review fand Mifflin-St Jeor als genaueste der verglichenen Formeln; bei Nicht-Adipösen lagen rund 80 %, bei Adipösen rund 70 % der Schätzungen innerhalb ±10 % des gemessenen Werts (Frankenfield et al. 2005). [Belegt: Review; die Prozentwerte sind Trainingswissen]
+- **Gesamtumsatz** = Grundumsatz × PAL der Aktivitätsstufe (Tabelle oben, Entscheidung 24). Sport kommt erst mit dem Modul Bewegung dazu (Entscheidung 4). Die Selbsteinschätzung ist eine große Fehlerquelle, deshalb gibt es den Plan-Check. [Festlegung]
+- **1 kg Körpergewicht ≈ 7.700 kcal.** Statische Näherung; sie überschätzt den Verlust über Monate, weil sich der Körper anpasst (Hall et al. 2011). [Trainingswissen] Ausgleich: Plan-Check.
+- **Tempo:** Abnehmen 0,25 / 0,5 (Standard) / 0,75 / 1 kg pro Woche, höchstens 1 % des Körpergewichts; Zunehmen 0,25 (Standard) / 0,5 kg, höchstens 0,5 %. Zunehmen ohne Wunschgewicht: +250 kcal. [Festlegung, angelehnt an verbreitete Empfehlungen von 0,5–1 kg bzw. 0,5–1 % pro Woche]
+- **Untergrenze:** 1.200 kcal (weiblich), 1.500 kcal (männlich). Wird sie unterschritten, hält die App die Grenze und zeigt das erreichbare Tempo. [Festlegung, übliche Praxisgrenze; eine Primärquelle für genau diese Werte ist nicht verifizierbar]
+- **Unter dem Grundumsatz:** Hinweis, kein Verbot. [Festlegung]
+- **Budget** = Tageskalorien des Plans, auf 10 kcal gerundet. Hat die Person im Plan-Check ein Ziel übernommen, gilt dieses, außer die Sicherheitsfragen schließen ein Defizit aus. Ein neues Tempo startet den Plan neu und verwirft das übernommene Ziel. [Festlegung]
+
+## Ernährung: Sicherheit
+
+Kein Kaloriendefizit (Budget = Gesamtumsatz) bei Schwangerschaft, Stillzeit, Essstörung (aktuell oder früher) und BMI unter 18,5 (WHO-Grenze für Untergewicht bei Erwachsenen). Diabetes mit Insulin oder Sulfonylharnstoffen: Defizit möglich, Hinweis auf Unterzuckerung und Rücksprache mit dem Diabetes-Team, keine Dosis- oder Therapiehinweise (Regel 8). Unter 16 Jahren gibt es kein Konto (Entscheidung 20 und 25). [Festlegung; BMI-Grenze: Trainingswissen]
+
+## Ernährung: Makros
+
+- **Eiweiß:** 0,8 g je kg Bezugsgewicht beim Halten (DGE-Referenzwert, ab 65 Jahren 1,0 g), 1,6 g beim Ab- und Zunehmen. Der Wert 1,6 g/kg stammt aus einer Meta-Regression, ab der zusätzliches Eiweiß bei Krafttraining keinen weiteren Muskelzuwachs brachte (Morton et al. 2018, 49 RCTs). [Belegt: Studie; der Übertrag auf das Abnehmen ist eine Festlegung]
+- **Bezugsgewicht:** höchstens das Gewicht bei BMI 25, sonst fällt der Wert bei Adipositas zu hoch aus. Eiweiß höchstens 35 % der Energie. [Festlegung]
+- **Fett** 30 % der Energie, **Kohlenhydrate** der Rest, **Ballaststoffe** 30 g (DGE). [Trainingswissen]
+- Zucker und Salz werden angezeigt, aber ohne Ziel. [Festlegung]
+
+## Ernährung: Wochenschnitt
+
+Bewertet wird nicht der einzelne Tag, sondern der Schnitt der getrackten Tage der laufenden Woche (Montag bis heute, Ortszeit) im Vergleich zum Budget. Ein Tag zählt, wenn er mindestens einen Eintrag hat. Abweichungen unter 50 kcal gelten als „im Budget“. [Festlegung, Plan: Streaks und Motivation]
+
+## Ernährung: Plan-Check
+
+Alle 14 Tage nach Planbeginn bzw. dem letzten Plan-Check:
+
+1. Mindestens 4 Gewichtswerte seit Planbeginn über mindestens 14 Tage, sonst nur ein Hinweis.
+2. Tempo = Steigung der Ausgleichsgeraden durch alle Werte (glättet Wasserschwankungen).
+3. Mit mindestens 10 getrackten Tagen in den letzten 14 Tagen (ein Tag zählt ab dem halben Budget): tatsächlicher Umsatz = Ø gegessen + beobachteter Verlust × 7.700 / 7; neues Ziel = Umsatz − geplantes Defizit.
+4. Sonst: Ziel + (beobachtet − geplant) × 7.700 / 7.
+5. Änderung höchstens ±200 kcal pro Schritt, unter 50 kcal keine Änderung, nie unter die Untergrenze. Die Person entscheidet. [Festlegung]
+
+## Quellen (Ernährung)
+
+- Mifflin MD et al. (1990): A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr 51(2):241–247. DOI 10.1093/ajcn/51.2.241 [Trainingswissen]
+- Frankenfield D et al. (2005): Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review. J Am Diet Assoc 105(5):775–789. https://pubmed.ncbi.nlm.nih.gov/15883556/
+- Hall KD et al. (2011): Quantification of the effect of energy imbalance on bodyweight. Lancet 378(9793):826–837. DOI 10.1016/S0140-6736(11)60812-X [Trainingswissen]
+- Morton RW et al. (2018): A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med 52(6):376–384. https://pubmed.ncbi.nlm.nih.gov/28698222/ (Korrektur: https://pubmed.ncbi.nlm.nih.gov/32943392/)
+- DGE (2015): FAQ Energie, PAL-Tabelle (siehe oben).
+

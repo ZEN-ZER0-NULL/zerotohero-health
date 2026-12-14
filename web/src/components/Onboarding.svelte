@@ -134,7 +134,7 @@
       {#if ms.step.component}
         {@const Step = findComponent(ms.module, ms.step.component)}
         {#key ms.module + ms.step.id}
-          {#if Step}<Step onvalidate={(fn: () => boolean | Promise<boolean>) => (stepCheck = fn)} />{/if}
+          {#if Step}<Step onvalidate={(fn: () => boolean | Promise<boolean>) => (stepCheck = fn)} goal={draft.goal} />{/if}
         {/key}
       {/if}
       {#if errors.safety}<p class="banner error" role="alert">{T.errSafety}</p>{/if}

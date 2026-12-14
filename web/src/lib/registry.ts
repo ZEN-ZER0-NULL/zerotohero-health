@@ -63,6 +63,8 @@ export type OnboardingStep = {
  */
 export type OnboardingStepProps = {
   onvalidate: (fn: () => boolean | Promise<boolean>) => void
+  /** Ziel aus dem vorigen Schritt der Einrichtung (das Profil wird erst am Ende gespeichert) */
+  goal: 'lose' | 'maintain' | 'gain' | ''
 }
 
 /** Beschreibungsdatei eines Moduls: modules/<id>/modul.ts, Standard-Export. */
@@ -190,6 +192,12 @@ export function tilesIn<T extends { tile: TileDef }>(tiles: T[], area: 'today' |
 /** Katalog für den Server: welche Kennzahlen jedes Modul schreiben darf. */
 export function metricCatalog(mods: ModuleDescription[]): Record<string, string[]> {
   return Object.fromEntries(mods.map((m) => [m.id, m.provides.map((p) => p.key)]))
+}
+
+/** Darf das Modul diese Kennzahl lesen? Nur was es in `reads` angibt oder selbst liefert (Entscheidung 3). */
+export function mayReadMetric(mods: ModuleDescription[], module: string, key: string): boolean {
+  const m = mods.find((x) => x.id === module)
+  return !!m && (m.reads.includes(key) || m.provides.some((p) => p.key === key))
 }
 
 /** Schlüssel einer Sicherheitsantwort im Profil: "<modul>.<frage>" */
