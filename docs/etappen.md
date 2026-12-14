@@ -185,3 +185,57 @@ Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix 
 
 ### Nicht in dieser Etappe
 - Streaks, Joker-Tag, Kalender und Erinnerungen kommen mit Etappe 5. Diese Etappe liefert dafür die Kennzahlen und das Wochenziel.
+
+## Etappe 5: Motivation und Alltag
+
+Etappe 5 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist. Ergebnis: Version 1.0 für andere. Danach werden NutriFree und STRIKES archiviert.
+
+Grundlage sind Plan, Abschnitte „Streaks und Motivation“, „Erinnerungen“ und „Aus NutriFree in den Kern“, sowie die offenen Punkte „Vor Etappe 5“. Streaks ja, Level, Punkte und Erfolge nein. Eine gerissene Streak soll nicht zum Aufgeben verleiten: keine Strafen, keine roten Warnungen, kein Vergleich mit anderen.
+
+Alles in dieser Etappe gehört zum Kern. Der Kern liest dafür nur Kennzahlen (`core_metrics`) und die Beschreibungen der Module, keine Tabellen der Module (Regel 3).
+
+### Streaks
+- [ ] Module melden ihre Streak in der Beschreibungsdatei an: Name, Kennzahl, Regel (täglich oder wöchentlich), Puffer. Das Register prüft die Angaben (Unit-Test)
+- [ ] Ernährung: Tage in Folge mit getrackten Kalorien (Kennzahl `ernaehrung.kcal` vorhanden), egal ob über oder unter dem Budget; kein Puffer
+- [ ] Bewegung: nach dem selbst gesetzten Wochenziel mit einem Joker pro Woche (genaue Regel: Entscheidung 37, vor dem Bau)
+- [ ] Gerechnet wird am lokalen Kalendertag (Regel 12); der laufende Tag und die laufende Woche brechen eine Streak nicht, solange sie nicht vorbei sind (Unit-Tests mit festen Daten, auch über Sommerzeit und Jahreswechsel)
+- [ ] Anzeige unter „Heute“: aktuelle Streak je Modul und die längste bisher. Reißt eine Streak, zeigt die App einen ruhigen Satz zum Neustart, keinen Verlust in Rot
+- [ ] Nur Module, die die Person nutzt, haben eine Streak; abgewählt heißt ausgeblendet, nicht gerissen
+
+### Urlaubsmodus
+- [ ] Zeitraum mit Beginn und Ende (lokale Tage) in `core_vacations`, nur für die eigene Person (Test mit zwei Nutzern), über die Warteschlange (Regel 5)
+- [ ] Urlaubstage pausieren alle Streaks: Sie zählen weder als Treffer noch als Lücke (Unit-Test); bei Bewegung zählt eine Woche mit Urlaubstagen anteilig oder gar nicht (Regel in Entscheidung 37)
+- [ ] Während des Urlaubs keine Erinnerungen
+
+### Kalender
+- [ ] Monatsansicht im Kern: je Tag Markierungen aus den Kennzahlen der genutzten Module (getrackt, Training, Gewicht) und Urlaubstage; Wochen beginnen am Montag
+- [ ] Antippen eines Tages zeigt die Kennzahlen dieses Tages; Module können auf ihre eigene Tagesansicht verlinken
+- [ ] Ohne Netz zeigt der Kalender den Stand auf dem Gerät
+
+### Wochenbericht
+- [ ] Je Kalenderwoche (Mo–So): Wochenschnitt Gewicht und Veränderung zur Vorwoche, getrackte Tage, Wochenschnitt gegessen gegen Budget, Trainings gegen Wochenziel, Trainingsminuten. Alles aus Kennzahlen; Formeln mit Quelle in `docs/berechnungen.md` (Regel 9)
+- [ ] Beschreibend, nicht wertend: keine Noten, keine Empfehlungen (Regel 8)
+- [ ] Ab Montag ist der Bericht der Vorwoche unter „Heute“ einmal sichtbar und danach im Kalender abrufbar
+
+### Erinnerungen
+- [ ] Push auch bei geschlossener App über Web Push mit VAPID; Schlüssel erzeugt der Server beim ersten Start und speichert sie in der Instanz. Keine Drittanbieter außer dem Push-Dienst des Browsers (Regel 6; Eintrag in `docs/entscheidungen.md`, wie der Server ohne Zusatzdienst signiert)
+- [ ] Module melden Erinnerungen in der Beschreibungsdatei an: Text, Standardzeit, Bedingung über eine Kennzahl (z. B. „heute noch nichts getrackt“ = `ernaehrung.kcal` fehlt)
+- [ ] Je Erinnerung an/aus und Uhrzeit in Ortszeit der Person; standardmäßig aus, bis die Person sie einschaltet und der Browser es erlaubt
+- [ ] Der Server schickt nur, wenn die Bedingung am lokalen Tag noch gilt, höchstens einmal pro Tag und Erinnerung (Backend-Test mit künstlicher Zeit)
+- [ ] Abo pro Gerät in `core_push`, nur für die eigene Person; abgelaufene Abos räumt der Server weg; Abmelden und Konto löschen entfernen sie
+- [ ] Die Einrichtung erklärt das Installieren auf dem Handy, mit dem Hinweis, dass Erinnerungen auf dem iPhone erst ab iOS 16.4 und nur vom Home-Bildschirm ankommen
+
+### Datenschutz und Hinweise
+- [ ] Haftungshinweis in der App (kein Medizinprodukt, keine Diagnosen, Schätzungen sind Schätzungen) und vor dem ersten Eintrag einmal bestätigt
+- [ ] Seite „Datenschutz“ in der App: welche Daten wo liegen, wer sie sieht (Betreiber der Instanz), Export und Löschen. Der Betreiber kann Name und Kontakt in den Einstellungen eintragen
+- [ ] Vorlage in `docs/betrieb.md` für Betreiber, die eine Instanz für andere öffnen: Gesundheitsdaten nach DSGVO Art. 9, Einwilligung, Auskunft, Löschung, Backups. Ausdrücklich als Vorlage gekennzeichnet, keine Rechtsberatung
+
+### Version 1.0
+- [ ] Alle Abnahmekriterien der Etappen 1 bis 5 erfüllt, CI grün, Docker-Image startet frisch und mit Daten aus Etappe 4 (Migrationstest)
+- [ ] Versionsnummer 1.0.0 in App und Modulen, `CHANGELOG.md`, README auf Stand
+- [ ] Browser-Test „ein Tag im Leben“: einrichten, essen tracken, trainieren, Streaks, Kalender, Wochenbericht, Urlaub, Erinnerung zustellen (mit künstlicher Uhr)
+
+### Nicht in dieser Etappe
+- Rezepte, Einkaufsliste, Mikronährstoffe, Vorlagen, Mehrsprachigkeit (nach Version 1.0)
+- Import von Smartwatches und Health Connect
+- Archivieren von NutriFree und STRIKES macht Zen auf GitHub, sobald Version 1.0 steht
