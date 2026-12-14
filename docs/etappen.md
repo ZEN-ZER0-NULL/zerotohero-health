@@ -148,7 +148,7 @@ Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix 
 ### Modul und Kern
 - [x] Beschreibungsdatei mit Menüeintrag „Bewegung“, Kachel „Training“ unter „Heute“, gelieferten und gelesenen Kennzahlen, Einrichtungsschritten
 - [x] Liest das Gewicht nur als Kennzahl `core.gewicht_kg` und Körperdaten nur über `getProfile('bewegung')` (Entscheidung 12)
-- [ ] Kein Zugriff auf Tabellen von Ernährung und umgekehrt; Austausch nur über Kennzahlen (Regel 3, Test des Registers)
+- [x] Kein Zugriff auf Tabellen von Ernährung und umgekehrt; Austausch nur über Kennzahlen (Regel 3, Test `web/tests/unit/grenzen.test.ts`)
 - [x] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen erfassen sie ohne Zusatzcode (Test über alle Tabellen `bewegung_*`, wie bei Ernährung)
 - [x] Geschrieben wird nur über die Warteschlange des Kerns, auch offline (Regel 5, Browser-Test)
 - [x] Oberflächentexte in `modules/bewegung/texte.ts` (Regel 14, Test wie bei Ernährung)
