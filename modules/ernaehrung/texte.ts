@@ -25,6 +25,12 @@ export const TE = {
   } as Record<string, string>,
   source: { off: 'Open Food Facts', usda: 'USDA FoodData Central', bls: 'Bundeslebensmittelschlüssel', custom: 'Eigenes Lebensmittel' } as Record<string, string>,
   sourceLabel: 'Quelle',
+  /** Quellenangaben, die die Anbieter verlangen (docs/datenquellen.md) */
+  citation: {
+    bls: 'Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 – Deutsche Nährstoffdatenbank. Karlsruhe. DOI 10.25826/Data20251217-134202-0',
+    usda: 'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central.',
+    off: 'Daten von Open Food Facts (openfoodfacts.org), Lizenz ODbL 1.0.',
+  } as Record<string, string>,
   serving: 'Portion',
   nutriscore: (g: string) => `Nutri-Score ${g}`,
   makeCopy: 'Eigene Fassung anlegen',

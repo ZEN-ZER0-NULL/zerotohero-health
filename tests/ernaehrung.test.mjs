@@ -187,6 +187,43 @@ test("USDA: Import-Skript legt Katalog-Einträge an und aktualisiert sie beim zw
   assert.equal(items[0].user, "")
 })
 
+test("BLS: Datei lesen und umwandeln (Kopfzeile wie BLS 4.0, Werte erfunden)", async () => {
+  const { readRows, colIndex } = await import("../modules/ernaehrung/scripts/xlsx.mjs")
+  const { blsColumns, mapBlsRow, blsNumber } = await import("../modules/ernaehrung/scripts/bls-map.mjs")
+  assert.equal(colIndex("A1"), 0)
+  assert.equal(colIndex("AA12"), 26)
+  assert.equal(blsNumber("<LOD"), 0)
+  assert.equal(blsNumber("-"), 0)
+  assert.equal(blsNumber("x"), null)
+  const rows = readRows(new URL("./fixtures/bls-test.xlsx", import.meta.url).pathname)
+  const cols = blsColumns(rows.next().value)
+  const out = [...rows].map((r) => mapBlsRow(r, cols))
+  assert.deepEqual(out[0], {
+    user: "", name: "Testbrot & Körner <hell>", brand: "", barcode: "", source: "bls", source_ref: "Z000001", unit: "g",
+    kcal: 250, changed: out[0].changed, protein: 8.5, fat: 0, carbs: 45.25, sugar: 0, fiber: 6, salt: 1,
+  })
+  assert.equal(out[1].name, "Testkäse")
+  assert.equal(out[1].fiber, 0)
+  assert.equal(out[2], null)
+  assert.throws(() => blsColumns(["BLS Code", "Lebensmittelbezeichnung"]), /Spalten fehlen/)
+})
+
+test("BLS: Import-Skript legt Katalog-Einträge an, zweiter Lauf aktualisiert", async () => {
+  const script = new URL("../modules/ernaehrung/scripts/import-bls.mjs", import.meta.url).pathname
+  const file = new URL("./fixtures/bls-test.xlsx", import.meta.url).pathname
+  const env = { ...process.env, ZTH_URL: pb.url, ZTH_SUPERUSER_EMAIL: SUPERUSER.email, ZTH_SUPERUSER_PASSWORD: SUPERUSER.password }
+  const first = await promisify(execFile)("node", [script, file], { env })
+  assert.match(first.stdout, /2 neu, 0 aktualisiert, 1 ohne Code, Name oder Energie/)
+  const second = await promisify(execFile)("node", [script, file], { env })
+  assert.match(second.stdout, /0 neu, 2 aktualisiert/)
+  const u = client(pb.url)
+  await u.signup("bls-reader@example.test")
+  const items = (await u.req("GET", `${F}?filter=${encodeURIComponent('source="bls"')}&sort=source_ref`)).json.items
+  assert.deepEqual(items.map((f) => [f.source_ref, f.name, f.kcal, f.user]), [["Z000001", "Testbrot & Körner <hell>", 250, ""], ["Z000002", "Testkäse", 380, ""]])
+  // falscher Zugang: Abbruch mit Meldung
+  await assert.rejects(promisify(execFile)("node", [script, file], { env: { ...env, ZTH_SUPERUSER_PASSWORD: "falsch" } }), /Superuser/)
+})
+
 const E = "/api/collections/ernaehrung_entries/records"
 const FAV = "/api/collections/ernaehrung_favorites/records"
 const M = "/api/collections/core_metrics/records"

@@ -151,7 +151,7 @@ Begründung:
 
 ### Neu in der ersten Version
 
-- **Deutsche Grundlebensmittel** aus dem Bundeslebensmittelschlüssel (BLS) 4.0 des Max Rubner-Instituts, laut Projektdoku seit Version 4.0 kostenfrei. Die genaue Lizenz ist noch nicht geprüft. Bis dahin gibt es nur ein Import-Skript, die Daten kommen nicht ins Repo.
+- **Deutsche Grundlebensmittel** aus dem Bundeslebensmittelschlüssel (BLS) 4.0 des Max Rubner-Instituts, seit Version 4.0 kostenfrei, ausdrücklich auch für App- und Softwareentwicklung (`docs/datenquellen.md`). Der Betreiber importiert die Datei mit einem Skript; die Daten kommen nicht ins Repo (Entscheidung 31).
 - **Rezepte in der App:** zurückgestellt, kommen nach der ersten Version. Das Backend von NutriFree kann sie schon und dient als Vorlage.
 
 ### Später
@@ -248,7 +248,7 @@ Gebaut wird in sechs Etappen; jede endet mit einem lauffähigen Stand und grüne
 3. **Ernährung:** Umzug aus NutriFree: Suche, Barcode, Open Food Facts, USDA, eigene Lebensmittel, Einträge, Wasser, Plan-Check, Fasten. Ergebnis: erster Stand für den täglichen Eigengebrauch.
 4. **Bewegung:** Übungskatalog, freies Erfassen, eigene Abläufe mit Timer und Piepton, Verbrauch als Kennzahl fürs Kalorienbudget.
 5. **Motivation und Alltag:** Streaks mit Joker-Tag, Kalender, Wochenbericht, Urlaubsmodus, Push-Erinnerungen. Ergebnis: Version 1.0; NutriFree und STRIKES werden archiviert.
-6. **Ergänzungen:** deutsche Grundlebensmittel aus dem BLS, sobald die Lizenz geklärt ist.
+6. **Ergänzungen:** (BLS-Import ist mit Etappe 3 vorgezogen, Entscheidung 31.)
 
 Nach Version 1.0, ohne feste Reihenfolge: Rezepte, Einkaufsliste und Meal Prep, Blutzucker-Modul, Mikronährstoffe, Vorlagen, Mehrsprachigkeit.
 
