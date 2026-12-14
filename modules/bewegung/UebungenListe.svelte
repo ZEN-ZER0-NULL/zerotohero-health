@@ -4,7 +4,7 @@
   import { allExercises } from './uebungen.svelte'
   import { TB } from './texte'
 
-  let { onpick, onnew }: { onpick: (e: Exercise) => void; onnew: (name: string) => void } = $props()
+  let { onpick, onnew }: { onpick: (e: Exercise) => void; onnew?: (name: string) => void } = $props()
   let query = $state('')
   const hits = $derived(searchExercises(allExercises(), query))
   const met = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 1 })
@@ -28,7 +28,7 @@
   {:else}
     <p class="small muted">{TB.noResults}</p>
   {/if}
-  <button class="btn secondary" type="button" onclick={() => onnew(query.trim())}>{TB.ownExercise}</button>
+  {#if onnew}<button class="btn secondary" type="button" onclick={() => onnew(query.trim())}>{TB.ownExercise}</button>{/if}
   <p class="small muted" data-testid="met-citation">{TB.citation}</p>
 </div>
 

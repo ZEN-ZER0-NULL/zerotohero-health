@@ -147,10 +147,10 @@ Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix 
 
 ### Modul und Kern
 - [x] Beschreibungsdatei mit Menüeintrag „Bewegung“, Kachel „Training“ unter „Heute“, gelieferten und gelesenen Kennzahlen, Einrichtungsschritten
-- [ ] Liest das Gewicht nur als Kennzahl `core.gewicht_kg` und Körperdaten nur über `getProfile('bewegung')` (Entscheidung 12)
+- [x] Liest das Gewicht nur als Kennzahl `core.gewicht_kg` und Körperdaten nur über `getProfile('bewegung')` (Entscheidung 12)
 - [ ] Kein Zugriff auf Tabellen von Ernährung und umgekehrt; Austausch nur über Kennzahlen (Regel 3, Test des Registers)
-- [ ] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen erfassen sie ohne Zusatzcode (Test über alle Tabellen `bewegung_*`, wie bei Ernährung)
-- [ ] Geschrieben wird nur über die Warteschlange des Kerns, auch offline (Regel 5, Browser-Test)
+- [x] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen erfassen sie ohne Zusatzcode (Test über alle Tabellen `bewegung_*`, wie bei Ernährung)
+- [x] Geschrieben wird nur über die Warteschlange des Kerns, auch offline (Regel 5, Browser-Test)
 - [x] Oberflächentexte in `modules/bewegung/texte.ts` (Regel 14, Test wie bei Ernährung)
 
 ### Einrichtung
@@ -160,13 +160,13 @@ Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix 
 ### Übungskatalog
 - [x] Startkatalog im Code (`modules/bewegung/katalog.ts`, Entscheidung 34), eigene Übungen in `bewegung_exercises` nur für die eigene Person (Test mit zwei Nutzern)
 - [x] Startkatalog mit Übungen für zu Hause (Körpergewicht, Ergometer) und Alltagsaktivitäten (Gehen, Radfahren, Studio), im Repo mitgeliefert, in eigenen Worten; jede Übung mit Code und MET-Wert aus dem Compendium 2024, Werte unverändert (`docs/datenquellen.md`)
-- [ ] Art der Erfassung je Übung: Sätze × Wiederholungen, Haltedauer oder Dauer mit Intensität
+- [x] Art der Erfassung je Übung: Sätze × Wiederholungen, Haltedauer oder Dauer mit Intensität
 - [x] Suche über Katalog und eigene Übungen; eigene Übung anlegen und korrigieren, mit MET-Wert aus einer Liste von Compendium-Aktivitäten statt freier Zahl
 - [x] Übungen aus wger nur, wenn die Lizenz jedes übernommenen Eintrags geprüft und genannt ist; sonst nicht in dieser Etappe (nicht übernommen)
 
 ### Freies Erfassen
-- [ ] Training eintragen mit Aktivität, Dauer und Intensität (Liste), am lokalen Kalendertag (Regel 12); ändern und löschen
-- [ ] Tagesübersicht der Trainings mit Dauer und geschätztem Verbrauch; Wochenstand gegen das Wochenziel
+- [x] Training eintragen mit Aktivität, Dauer und Intensität (Liste), am lokalen Kalendertag (Regel 12); ändern und löschen
+- [x] Tagesübersicht der Trainings mit Dauer und geschätztem Verbrauch; Wochenstand gegen das Wochenziel
 
 ### Eigene Abläufe mit Timer
 - [ ] Ablauf aus dem Katalog zusammenstellen: Übungen, Wiederholungen oder Dauer, Pausen; Reihenfolge ändern, Ablauf kopieren und löschen
@@ -176,12 +176,12 @@ Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix 
 - [ ] Am Ende „Alles gemacht“ mit Korrektur von ausgelassenen oder geänderten Übungen, dann ein Eintrag (Browser-Test mit künstlicher Uhr)
 
 ### Verbrauch und Kennzahlen
-- [ ] Verbrauch = (MET − 1) × kg × Stunden. Abgezogen wird 1 MET, weil der Ruheumsatz schon im Gesamtumsatz von Ernährung steckt; Formel, Quellen und Ungenauigkeiten in `docs/berechnungen.md` (Regel 9, Unit-Tests). Der korrigierte MET nach Kozey et al. ist eine spätere Verbesserung, nicht Teil dieser Etappe
-- [ ] Ohne Gewicht kein Verbrauch, sondern ein Hinweis
-- [ ] Kennzahlen `bewegung.verbrauch_kcal` und `bewegung.minuten` pro lokalem Tag, vom Server bei jeder Änderung neu berechnet (Test wie `ernaehrung.kcal`)
+- [x] Verbrauch = (MET − 1) × kg × Stunden. Abgezogen wird 1 MET, weil der Ruheumsatz schon im Gesamtumsatz von Ernährung steckt; Formel, Quellen und Ungenauigkeiten in `docs/berechnungen.md` (Regel 9, Unit-Tests). Der korrigierte MET nach Kozey et al. ist eine spätere Verbesserung, nicht Teil dieser Etappe
+- [x] Ohne Gewicht kein Verbrauch, sondern ein Hinweis
+- [x] Kennzahlen `bewegung.verbrauch_kcal` und `bewegung.minuten` pro lokalem Tag, vom Server bei jeder Änderung neu berechnet (Test wie `ernaehrung.kcal`)
 - [x] Ernährung liest `bewegung.verbrauch_kcal` und rechnet davon 50 % ins Tagesbudget, einstellbar von 0 bis 100 % in den Einstellungen von Ernährung; 0 % ist der Aus-Schalter (Entscheidung 4, Browser-Test über beide Module)
 - [x] Ohne Modul Bewegung bleibt das Budget unverändert; Ernährung funktioniert weiter allein (Test)
-- [ ] Nach einem Training zeigt die App den Hinweis, mehr zu trinken; das Wasserziel bleibt gleich (Entscheidung 33)
+- [x] Nach einem Training zeigt die App den Hinweis, mehr zu trinken; das Wasserziel bleibt gleich (Entscheidung 33)
 
 ### Nicht in dieser Etappe
 - Streaks, Joker-Tag, Kalender und Erinnerungen kommen mit Etappe 5. Diese Etappe liefert dafür die Kennzahlen und das Wochenziel.

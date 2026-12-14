@@ -89,14 +89,15 @@ Code: `modules/ernaehrung/wasser.ts` (Timer), Tabelle `ernaehrung_fasts`. Fasten
 
 ## Bewegung: Verbrauch
 
-Code folgt mit Etappe 4 (`modules/bewegung/`). Kennzahl: `bewegung.verbrauch_kcal` pro lokalem Tag.
+Code: `burnedKcal` in `modules/bewegung/training.ts` (Unit-Tests in `modules/bewegung/tests/training.test.ts`). Das Gerät rechnet den Verbrauch beim Eintragen mit dem letzten Gewicht bis zum Tag des Trainings (`core.gewicht_kg`) und speichert ihn mit dem Eintrag; spätere Gewichtsänderungen ändern alte Tage nicht. Kennzahlen pro lokalem Tag, vom Server bei jeder Änderung neu berechnet: `bewegung.verbrauch_kcal` (Summe, auf ganze kcal gerundet) und `bewegung.minuten`.
 
 - **Formel:** Verbrauch = (MET − 1) × Körpergewicht in kg × Dauer in Stunden. MET-Werte unverändert aus dem Compendium 2024 (Herrmann et al. 2024). Abgezogen wird 1 MET, weil der Ruheumsatz schon im Gesamtumsatz von Ernährung steckt und sonst doppelt zählen würde. [Festlegung, von Zen bestätigt; Netto-Rechnung ist üblicher Weg: Trainingswissen]
 - **Ungenauigkeit 1:** 1 MET ist als 3,5 ml Sauerstoff je kg und Minute festgelegt. Der Ruheumsatz einzelner Menschen weicht davon ab. Das Compendium sagt selbst, dass es keine genauen Werte für Einzelpersonen liefert, und verweist auf einen „korrigierten MET“, der den Ruheumsatz aus Alter, Geschlecht, Größe und Gewicht schätzt (Kozey et al.). [Belegt: Herrmann et al. 2024]
 - **Ungenauigkeit 2:** Der Gesamtumsatz in Ernährung enthält über das Aktivitätsniveau schon etwas Alltagsbewegung, die während des Trainings wegfällt. Abgezogen wird trotzdem nur 1 MET. [Festlegung]
 - **Ausgleich:** Beides fängt der vorsichtige Anteil fürs Budget zusammen mit dem Plan-Check ab, der über den echten Gewichtsverlauf nachsteuert (Entscheidung 4).
 - **Anteil fürs Budget:** 50 % des Verbrauchs, einstellbar in Stufen von 0, 25, 50, 75 und 100 % in den Einstellungen von Ernährung (Code: `exerciseShare`, `exerciseBonus` in `modules/ernaehrung/plan.ts`). Zuschlag auf 10 kcal gerundet. Die Makros richten sich nach dem Budget ohne Training; der Plan-Check rechnet ebenfalls ohne Zuschlag. Der Wochenschnitt vergleicht mit dem Budget der getrackten Tage einschließlich Zuschlag. Zählt nur, wenn die Person das Modul Bewegung nutzt. 0 % ist zugleich der Aus-Schalter: Dann fließt nichts ins Budget. [Festlegung, Entscheidung 4; für genau 50 % ist keine Studie bekannt: Nicht verifizierbar]
-- **Ohne Gewicht** gibt es keinen Verbrauch, nur einen Hinweis.
+- **Ohne Gewicht** gibt es keinen Verbrauch, nur einen Hinweis. Der Eintrag zählt dann nur für `bewegung.minuten`.
+- **Dauer:** Bei Sätzen mit Wiederholungen oder Haltezeit zählt die ganze Trainingszeit mit den Pausen zwischen den Sätzen, weil die MET-Werte des Compendium für Kraftübungen die Einheit als Ganzes beschreiben. [Annahme: Nicht verifizierbar, ob die Messungen der zugrunde liegenden Studien Satzpausen enthalten]
 - **Später möglich:** korrigierter MET nach Kozey et al. statt MET − 1. Für Etappe 4 nicht vorgesehen.
 
 ## Bewegung: Trinken beim Training
