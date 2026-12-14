@@ -136,3 +136,52 @@ Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfi
 ### Wasser und Fasten
 - [x] Wasser standardmäßig an; Tagesziel nach EFSA je biologischem Geschlecht statt 35 ml je kg, Quelle in `docs/berechnungen.md` (Entscheidung 25)
 - [x] Fasten optional und standardmäßig aus, beschrieben als Werkzeug zum Durchhalten, nicht als Beschleuniger; Timer über Mitternacht in Ortszeit (Test)
+
+## Etappe 4: Bewegung
+
+Etappe 4 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist. Ergebnis: Training wird erfasst, auch mit eigenem Ablauf und Timer, und der geschätzte Verbrauch erhöht das Kalorienbudget anteilig. STRIKES wird damit ersetzbar; archiviert wird es mit Version 1.0 (Etappe 5).
+
+Grundlage sind Plan, Abschnitt „Anforderungen an das Modul Bewegung“, und die Entscheidungen 4 und 8. Das Modul ist ein Tracker, kein Trainingsplaner: Es empfiehlt und bewertet keine Übungen (Regel 8).
+
+Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix `bewegung_`. Vom Timer aus STRIKES wird nur die Idee übernommen (Plan, „Aus STRIKES nicht übernommen“).
+
+### Modul und Kern
+- [ ] Beschreibungsdatei mit Menüeintrag „Bewegung“, Kachel „Training“ unter „Heute“, gelieferten und gelesenen Kennzahlen, Einrichtungsschritten
+- [ ] Liest das Gewicht nur als Kennzahl `core.gewicht_kg` und Körperdaten nur über `getProfile('bewegung')` (Entscheidung 12)
+- [ ] Kein Zugriff auf Tabellen von Ernährung und umgekehrt; Austausch nur über Kennzahlen (Regel 3, Test des Registers)
+- [ ] Alle Tabellen mit Nutzerdaten haben `user` mit `cascadeDelete`, Feld `changed` und Regeln nur für die eigene Person (Test mit zwei Nutzern); Export und Löschen erfassen sie ohne Zusatzcode (Test über alle Tabellen `bewegung_*`, wie bei Ernährung)
+- [ ] Geschrieben wird nur über die Warteschlange des Kerns, auch offline (Regel 5, Browser-Test)
+- [ ] Oberflächentexte in `modules/bewegung/texte.ts` (Regel 14, Test wie bei Ernährung)
+
+### Einrichtung
+- [ ] Wochenziel selbst gesetzt (Trainings pro Woche, Vorschlag 3, änderbar); keine Vorgabe, keine Bewertung
+- [ ] Sicherheitsfragen des Moduls über den Rahmen des Kerns, in eigenen Worten nach dem Vorbild des PAR-Q+ (Herz, Brustschmerz, Schwindel, Gelenke, ärztliche Vorgabe). Bei „Ja“ nur der Hinweis, das Training mit Ärztin oder Arzt abzusprechen, keine Sperre, keine Therapiehinweise (Regel 8). Der PAR-Q+ selbst wird nicht übernommen, weil er nur unverändert und vollständig genutzt werden darf (`docs/datenquellen.md`)
+
+### Übungskatalog
+- [ ] Gemeinsamer Katalog `bewegung_exercises` wie bei Lebensmitteln: Einträge mit leerem `user` für alle lesbar, eigene Übungen nur für die eigene Person (Test mit zwei Nutzern)
+- [ ] Startkatalog mit Übungen für zu Hause (Körpergewicht, Ergometer) und Alltagsaktivitäten (Gehen, Radfahren, Studio), im Repo mitgeliefert, in eigenen Worten; jede Übung mit Code und MET-Wert aus dem Compendium 2024, Werte unverändert (`docs/datenquellen.md`)
+- [ ] Art der Erfassung je Übung: Sätze × Wiederholungen, Haltedauer oder Dauer mit Intensität
+- [ ] Suche über Katalog und eigene Übungen; eigene Übung anlegen und korrigieren, mit MET-Wert aus einer Liste von Compendium-Aktivitäten statt freier Zahl
+- [ ] Übungen aus wger nur, wenn die Lizenz jedes übernommenen Eintrags geprüft und genannt ist; sonst nicht in dieser Etappe
+
+### Freies Erfassen
+- [ ] Training eintragen mit Aktivität, Dauer und Intensität (Liste), am lokalen Kalendertag (Regel 12); ändern und löschen
+- [ ] Tagesübersicht der Trainings mit Dauer und geschätztem Verbrauch; Wochenstand gegen das Wochenziel
+
+### Eigene Abläufe mit Timer
+- [ ] Ablauf aus dem Katalog zusammenstellen: Übungen, Wiederholungen oder Dauer, Pausen; Reihenfolge ändern, Ablauf kopieren und löschen
+- [ ] Der Timer zeigt aktuelle Übung, Wiederholungen oder Restzeit und die nächste Übung; Pause, Weiter, Übung überspringen
+- [ ] Die Zeit läuft über Zeitstempel, nicht über gezählte Intervalle: Sperrbildschirm, Tab-Wechsel oder Neuladen verlieren keine Zeit (Unit-Test mit künstlicher Uhr)
+- [ ] Kurzer Piepton bei jedem Wechsel, im Browser erzeugt (Web Audio, keine Tondatei von außen); standardmäßig an, abschaltbar. Der Bildschirm bleibt an, wo der Browser das erlaubt (Wake Lock)
+- [ ] Am Ende „Alles gemacht“ mit Korrektur von ausgelassenen oder geänderten Übungen, dann ein Eintrag (Browser-Test mit künstlicher Uhr)
+
+### Verbrauch und Kennzahlen
+- [ ] Verbrauch = (MET − 1) × kg × Stunden. Abgezogen wird 1 MET, weil der Ruheumsatz schon im Gesamtumsatz von Ernährung steckt; Formel, Quellen und Ungenauigkeiten in `docs/berechnungen.md` (Regel 9, Unit-Tests). Der korrigierte MET nach Kozey et al. ist eine spätere Verbesserung, nicht Teil dieser Etappe
+- [ ] Ohne Gewicht kein Verbrauch, sondern ein Hinweis
+- [ ] Kennzahlen `bewegung.verbrauch_kcal` und `bewegung.minuten` pro lokalem Tag, vom Server bei jeder Änderung neu berechnet (Test wie `ernaehrung.kcal`)
+- [ ] Ernährung liest `bewegung.verbrauch_kcal` und rechnet davon 50 % ins Tagesbudget, einstellbar von 0 bis 100 % in den Einstellungen von Ernährung; 0 % ist der Aus-Schalter (Entscheidung 4, Browser-Test über beide Module)
+- [ ] Ohne Modul Bewegung bleibt das Budget unverändert; Ernährung funktioniert weiter allein (Test)
+- [ ] Nach einem Training zeigt die App den Hinweis, mehr zu trinken; das Wasserziel bleibt gleich (Entscheidung 33)
+
+### Nicht in dieser Etappe
+- Streaks, Joker-Tag, Kalender und Erinnerungen kommen mit Etappe 5. Diese Etappe liefert dafür die Kennzahlen und das Wochenziel.

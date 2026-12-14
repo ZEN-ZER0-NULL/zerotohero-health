@@ -87,6 +87,22 @@ Code: `modules/ernaehrung/wasser.ts` (Timer), Tabelle `ernaehrung_fasts`. Fasten
 - Der Timer rechnet mit Zeitpunkten in ms; das Datum ist der lokale Kalendertag des Starts (Regel 12), Laufzeit über Mitternacht ist getestet.
 - Bei Schwangerschaft, Stillzeit, Essstörung oder Diabetes zeigt die App einen Hinweis, das mit Ärztin oder Arzt abzusprechen. Keine Dosis- oder Therapiehinweise (Regel 8). [Festlegung]
 
+## Bewegung: Verbrauch
+
+Code folgt mit Etappe 4 (`modules/bewegung/`). Kennzahl: `bewegung.verbrauch_kcal` pro lokalem Tag.
+
+- **Formel:** Verbrauch = (MET − 1) × Körpergewicht in kg × Dauer in Stunden. MET-Werte unverändert aus dem Compendium 2024 (Herrmann et al. 2024). Abgezogen wird 1 MET, weil der Ruheumsatz schon im Gesamtumsatz von Ernährung steckt und sonst doppelt zählen würde. [Festlegung, von Zen bestätigt; Netto-Rechnung ist üblicher Weg: Trainingswissen]
+- **Ungenauigkeit 1:** 1 MET ist als 3,5 ml Sauerstoff je kg und Minute festgelegt. Der Ruheumsatz einzelner Menschen weicht davon ab. Das Compendium sagt selbst, dass es keine genauen Werte für Einzelpersonen liefert, und verweist auf einen „korrigierten MET“, der den Ruheumsatz aus Alter, Geschlecht, Größe und Gewicht schätzt (Kozey et al.). [Belegt: Herrmann et al. 2024]
+- **Ungenauigkeit 2:** Der Gesamtumsatz in Ernährung enthält über das Aktivitätsniveau schon etwas Alltagsbewegung, die während des Trainings wegfällt. Abgezogen wird trotzdem nur 1 MET. [Festlegung]
+- **Ausgleich:** Beides fängt der vorsichtige Anteil fürs Budget zusammen mit dem Plan-Check ab, der über den echten Gewichtsverlauf nachsteuert (Entscheidung 4).
+- **Anteil fürs Budget:** 50 % des Verbrauchs, einstellbar von 0 bis 100 % in den Einstellungen von Ernährung. 0 % ist zugleich der Aus-Schalter: Dann fließt nichts ins Budget. [Festlegung, Entscheidung 4; für genau 50 % ist keine Studie bekannt: Nicht verifizierbar]
+- **Ohne Gewicht** gibt es keinen Verbrauch, nur einen Hinweis.
+- **Später möglich:** korrigierter MET nach Kozey et al. statt MET − 1. Für Etappe 4 nicht vorgesehen.
+
+## Bewegung: Trinken beim Training
+
+- Das Wasserziel steigt nach einem Training nicht. Die App zeigt nur den Hinweis, nach dem Training mehr zu trinken (Entscheidung 33). [Trainingswissen] Die Stellungnahme des ACSM zum Flüssigkeitsersatz beim Sport (Sawka et al. 2007) nennt stark schwankende Schweißraten und empfiehlt, den eigenen Verlust durch Wiegen vor und nach dem Training zu ermitteln, statt einer festen Formel.
+
 ## Quellen (Ernährung)
 
 - Mifflin MD et al. (1990): A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr 51(2):241–247. DOI 10.1093/ajcn/51.2.241 [Trainingswissen]
@@ -99,3 +115,8 @@ Code: `modules/ernaehrung/wasser.ts` (Timer), Tabelle `ernaehrung_fasts`. Fasten
 - Netzwerk-Meta-Analyse verschiedener Fastenformen und Kalorienrestriktion (2025): https://pubmed.ncbi.nlm.nih.gov/40367516/
 - Isokalorisches Fasten vs. tägliche Restriktion, systematischer Review: https://pubmed.ncbi.nlm.nih.gov/36126910/
 
+## Quellen (Bewegung)
+
+- Herrmann SD, Willis EA, Ainsworth BE et al. (2024): 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. J Sport Health Sci 13(1):6–12. DOI 10.1016/j.jshs.2023.10.010, https://pmc.ncbi.nlm.nih.gov/articles/PMC10818145/
+- Kozey S, Lyden K, Staudenmayer J, Freedson P (2010): Errors in MET estimates of physical activities using 3.5 ml·kg⁻¹·min⁻¹ as the baseline oxygen consumption. J Phys Act Health 7(4):508–516. Zitiert nach der Seite „Corrected METs“ des Compendium (https://pacompendium.com/corrected-mets/), die außerdem Byrne et al. 2005 und die Harris-Benedict-Formel nennt.
+- Sawka MN et al. (2007): American College of Sports Medicine position stand. Exercise and fluid replacement. Med Sci Sports Exerc 39(2):377–390. https://pubmed.ncbi.nlm.nih.gov/17277604/ [Titel und Fundstelle geprüft; Inhalt zu den Schweißraten: Trainingswissen]

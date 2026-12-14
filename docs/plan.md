@@ -138,7 +138,7 @@ Das Modul übernimmt fast alles rund ums Essen aus NutriFree. Neu in der ersten 
 | Funktion | Entscheidung |
 | --- | --- |
 | Fasten | bleibt im Modul, optional, standardmäßig aus. Wird als Werkzeug zum Durchhalten beschrieben, nicht als Beschleuniger |
-| Wasser | bleibt im Modul, standardmäßig an. Tagesziel nach EFSA statt 35 ml je kg; ein Training aus dem Bewegungsmodul hebt das Ziel etwas an |
+| Wasser | bleibt im Modul, standardmäßig an. Tagesziel nach EFSA statt 35 ml je kg; nach einem Training nur ein Hinweis, mehr zu trinken (Entscheidung 33) |
 | Plan-Check | bleibt im Modul. Schlägt alle 14 Tage ein neues Kalorienziel vor (höchstens ±200 kcal), der Nutzer bestätigt. Rechnet mit dem Trend über alle Wiegewerte, nicht mit einzelnen Werten |
 | Blutzucker | vorerst gestrichen, kein Modul geplant (Entscheidung 32) |
 
@@ -268,7 +268,7 @@ Jede Etappe bekommt vor dem Start Abnahmekriterien in `docs/etappen.md` im Repo;
 | --- | --- |
 | 3 | ~~Rechenweg bei „keine Angabe“ zum Geschlecht~~ entfällt: nur weiblich oder männlich (Entscheidung 23) |
 | 3 | ~~Eigene Daten aus NutriFree übernehmen?~~ Nein, dort liegen keine echten Einträge (Entscheidung 22) |
-| 4 | Quelle für den Übungskatalog und die MET-Werte samt Lizenz, zum Beispiel die offene Übungsdatenbank von wger. Lizenz vor Übernahme prüfen |
+| 4 | ~~Quelle für den Übungskatalog und die MET-Werte samt Lizenz~~ geprüft: MET-Werte aus dem Compendium 2024, eigener Startkatalog; wger erst nach Prüfung je Eintrag (`docs/datenquellen.md`) |
 | 5 | Push-Erinnerungen: Web-Push braucht VAPID-Schlüssel und verschlüsselte Nachrichten. Prüfen, ob PocketBase-Hooks das können oder ob ein kleiner Zusatzdienst nötig ist |
 | 5 | Datenschutzhinweis und Haftungshinweis in der App; Vorlage für Betreiber, die eine Instanz für andere öffnen (Gesundheitsdaten nach DSGVO Art. 9) |
 | 6 | Lizenz des Bundeslebensmittelschlüssels |
