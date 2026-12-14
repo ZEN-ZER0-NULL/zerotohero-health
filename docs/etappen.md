@@ -53,14 +53,14 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 - [x] Admin sieht die Konten der Instanz und ändert Rollen in der App. Der letzte Admin kann sich die Rolle nicht selbst nehmen (Test)
 
 ### Einrichtung und Profil
-- [ ] Nach der ersten Anmeldung führt die Einrichtung durch: Geburtsjahr (Entscheidung 13), „Geschlecht für die Berechnung“ (weiblich, männlich, keine Angabe) mit kurzer Erklärung, dass die Formeln nach Körperbau unterscheiden und nicht nach Identität (Entscheidung 14), Größe, aktuelles Gewicht, Aktivitätsniveau in Beruf und Alltag (ohne Training), Ziel (abnehmen, halten, zunehmen; Zielgewicht optional)
-- [ ] Eingaben mit Grenzen geprüft, auf dem Server und in der App (Test)
-- [ ] Module hängen eigene Schritte an die Einrichtung an (Feld `onboarding` in der Modulbeschreibung). Der Kern stellt dafür einen Rahmen für Sicherheitsfragen mit Ja/Nein-Antworten und Hinweistext bereit. Unit-Test mit dem Testmodul
-- [ ] Die Einrichtung erklärt das Installieren auf dem Handy, mit Hinweis auf iOS 16.4 und den Home-Bildschirm
-- [ ] Profil: alle Angaben änderbar; die Einrichtung lässt sich erneut starten
-- [ ] Modulwahl pro Nutzer: Jeder schaltet die Module ein, die der Admin für die Instanz freigegeben hat. Abgewählte Module erscheinen nicht im Menü und nicht auf dem Dashboard (Test, Entscheidung 9)
-- [ ] Profilfelder sind nur für die eigene Person lesbar und änderbar (Test mit zwei Nutzern)
-- [ ] Module lesen das Profil nur über eine Funktion des Kerns, nie direkt aus Kern-Tabellen (Entscheidung 12); Unit-Test mit dem Testmodul
+- [x] Nach der ersten Anmeldung führt die Einrichtung durch: Geburtsjahr (Entscheidung 13), „Geschlecht für die Berechnung“ (weiblich, männlich, keine Angabe) mit kurzer Erklärung, dass die Formeln nach Körperbau unterscheiden und nicht nach Identität (Entscheidung 14), Größe, aktuelles Gewicht, Aktivitätsniveau in Beruf und Alltag (ohne Training), Ziel (abnehmen, halten, zunehmen; Zielgewicht optional)
+- [x] Eingaben mit Grenzen geprüft, auf dem Server und in der App (Test)
+- [x] Module hängen eigene Schritte an die Einrichtung an (Feld `onboarding` in der Modulbeschreibung). Der Kern stellt dafür einen Rahmen für Sicherheitsfragen mit Ja/Nein-Antworten und Hinweistext bereit. Unit-Test mit dem Testmodul
+- [x] Die Einrichtung erklärt das Installieren auf dem Handy, mit Hinweis auf iOS 16.4 und den Home-Bildschirm
+- [x] Profil: alle Angaben änderbar; die Einrichtung lässt sich erneut starten
+- [x] Modulwahl pro Nutzer: Jeder schaltet die Module ein, die der Admin für die Instanz freigegeben hat. Abgewählte Module erscheinen nicht im Menü und nicht auf dem Dashboard (Test, Entscheidung 9)
+- [x] Profilfelder sind nur für die eigene Person lesbar und änderbar (Test mit zwei Nutzern)
+- [x] Module lesen das Profil nur über eine Funktion des Kerns, nie direkt aus Kern-Tabellen (Entscheidung 12); Unit-Test mit dem Testmodul
 
 ### Gewichtsverlauf
 - [x] Tabelle `core_weights` (user, date, weight_kg), ein Wert pro Tag, nur für die eigene Person (Test mit zwei Nutzern)

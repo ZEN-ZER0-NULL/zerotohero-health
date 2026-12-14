@@ -28,6 +28,24 @@ export type MenuDef = {
   page: string
 }
 
+/**
+ * Sicherheitsfrage mit Ja/Nein-Antwort. Den Rahmen stellt der Kern, die Frage das Modul.
+ * hint erscheint bei „Ja“. Hinweise verweisen auf ärztlichen Rat, sie stellen keine Diagnose (Regel 8).
+ */
+export type SafetyQuestion = {
+  id: string
+  question: string
+  hint: string
+}
+
+/** Schritt eines Moduls in der Einrichtung, nach den Schritten des Kerns. */
+export type OnboardingStep = {
+  id: string
+  title: string
+  text?: string
+  safety?: SafetyQuestion[]
+}
+
 /** Beschreibungsdatei eines Moduls: modules/<id>/modul.ts, Standard-Export. */
 export type ModuleDescription = {
   id: string
@@ -39,6 +57,8 @@ export type ModuleDescription = {
   provides: MetricDef[]
   /** Schlüssel von Kennzahlen anderer Module, die dieses Modul liest */
   reads: string[]
+  /** eigene Schritte in der Einrichtung */
+  onboarding?: OnboardingStep[]
 }
 
 export const ID_PATTERN = /^[a-z][a-z0-9_]*$/
@@ -93,6 +113,20 @@ export function validateModules(
       tileIds.add(t.id)
       if (hasFile && !hasFile(folder, t.component)) problems.push(`${at}: Kachel „${t.component}.svelte“ fehlt.`)
     }
+    const stepIds = new Set<string>()
+    const questionIds = new Set<string>()
+    for (const st of m.onboarding ?? []) {
+      if (!ID_PATTERN.test(st.id ?? '')) problems.push(`${at}: Einrichtungsschritt „${st.id}“ ist ungültig (a-z, 0-9, _).`)
+      if (stepIds.has(st.id)) problems.push(`${at}: Einrichtungsschritt „${st.id}“ ist doppelt.`)
+      stepIds.add(st.id)
+      if (!st.title?.trim()) problems.push(`${at}: Einrichtungsschritt „${st.id}“ ohne Titel.`)
+      for (const q of st.safety ?? []) {
+        if (!ID_PATTERN.test(q.id ?? '')) problems.push(`${at}: Sicherheitsfrage „${q.id}“ ist ungültig (a-z, 0-9, _).`)
+        if (questionIds.has(q.id)) problems.push(`${at}: Sicherheitsfrage „${q.id}“ ist doppelt.`)
+        questionIds.add(q.id)
+        if (!q.question?.trim() || !q.hint?.trim()) problems.push(`${at}: Sicherheitsfrage „${q.id}“ braucht Frage und Hinweis.`)
+      }
+    }
     for (const k of m.provides ?? []) {
       if (!KEY_PATTERN.test(k.key)) problems.push(`${at}: Kennzahl „${k.key}“ ist ungültig (modul.kennzahl).`)
       else if (k.key.split('.')[0] !== m.id) problems.push(`${at}: Kennzahl „${k.key}“ muss mit „${m.id}.“ beginnen.`)
@@ -126,4 +160,14 @@ export function dashboardTiles(mods: ModuleDescription[]): { module: string; acc
 /** Katalog für den Server: welche Kennzahlen jedes Modul schreiben darf. */
 export function metricCatalog(mods: ModuleDescription[]): Record<string, string[]> {
   return Object.fromEntries(mods.map((m) => [m.id, m.provides.map((p) => p.key)]))
+}
+
+/** Schlüssel einer Sicherheitsantwort im Profil: "<modul>.<frage>" */
+export function safetyKey(module: string, question: string): string {
+  return `${module}.${question}`
+}
+
+/** Einrichtungsschritte der gewählten Module, in Modul-Reihenfolge. */
+export function onboardingSteps(mods: ModuleDescription[]): { module: string; accent: Accent; step: OnboardingStep }[] {
+  return mods.flatMap((m) => (m.onboarding ?? []).map((step) => ({ module: m.id, accent: m.accent, step })))
 }

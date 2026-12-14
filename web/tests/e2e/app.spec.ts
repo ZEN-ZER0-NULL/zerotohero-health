@@ -2,6 +2,24 @@ import { test, expect, type Page } from '@playwright/test'
 
 const password = 'passwort-12345'
 
+/** Einrichtung nach der ersten Anmeldung durchlaufen (Gewicht 80 kg für heute). */
+async function setup(page: Page) {
+  await expect(page.getByRole('heading', { name: 'Über dich' })).toBeVisible({ timeout: 10_000 })
+  await page.getByLabel('Geburtsjahr').fill('1990')
+  await page.getByRole('button', { name: 'keine Angabe' }).click()
+  await page.getByLabel('Größe in cm').fill('175')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByLabel('Aktuelles Gewicht in kg').fill('80')
+  await page.getByRole('button', { name: /^Sitzend Bürojob/ }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await page.getByRole('button', { name: 'Gewicht halten' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('heading', { name: 'Deine Module' })).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText('iOS 16.4')).toBeVisible()
+  await page.getByRole('button', { name: 'Fertig' }).click()
+}
+
 async function register(page: Page) {
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.test`
   await page.goto('/')
@@ -9,6 +27,7 @@ async function register(page: Page) {
   await page.getByLabel('E-Mail').fill(email)
   await page.getByLabel(/Passwort/).fill(password)
   await page.getByRole('button', { name: 'Registrieren' }).click()
+  await setup(page)
   await expect(page.getByTestId('dashboard-empty')).toBeVisible({ timeout: 10_000 })
   return email
 }
@@ -105,6 +124,9 @@ test('Admin sieht die Module der Instanz, normale Nutzer nicht', async ({ page, 
 
 test('Gewicht eintragen, ändern, vom Server laden', async ({ page }) => {
   await register(page)
+  // Gewicht aus der Einrichtung; löschen führt zum leeren Zustand
+  await expect(page.getByTestId('weight-today')).toHaveText('Heute: 80,0 kg')
+  await page.getByRole('button', { name: /^Eintrag vom .* löschen$/ }).click()
   await expect(page.getByTestId('weight-empty')).toBeVisible()
   await page.getByLabel('Gewicht in kg').fill('92,4')
   await page.getByRole('button', { name: 'Eintragen' }).click()
@@ -131,7 +153,7 @@ test('Gewicht offline eintragen, später abgleichen; Abmelden warnt bei wartende
   await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active && !!navigator.serviceWorker.controller)
   await context.setOffline(true)
   await page.getByLabel('Gewicht in kg').fill('88,8')
-  await page.getByRole('button', { name: 'Eintragen' }).click()
+  await page.getByRole('button', { name: 'Ändern' }).click()
   await expect(page.getByTestId('weight-today')).toHaveText('Heute: 88,8 kg')
   await expect(page.getByTestId('sync-status')).toHaveText(/Offline|1 wartend/)
 
@@ -215,6 +237,7 @@ test('Admin schließt die Registrierung, lädt ein, vergibt Rollen', async ({ pa
     await guest.getByLabel('E-Mail').fill(ben)
     await guest.getByLabel(/Passwort/).fill(password)
     await guest.getByRole('button', { name: 'Registrieren' }).click()
+    await setup(guest)
     await expect(guest.getByTestId('dashboard-empty')).toBeVisible({ timeout: 10_000 })
     expect(new URL(guest.url()).hash).toBe('')
 
@@ -237,4 +260,54 @@ test('Admin schließt die Registrierung, lädt ein, vergibt Rollen', async ({ pa
     const s = await (await request.get('/api/collections/core_settings/records', { headers })).json()
     await request.patch(`/api/collections/core_settings/records/${s.items[0].id}`, { headers, data: { value: true } })
   }
+})
+
+test('Einrichtung prüft Eingaben; Profil änderbar; Einrichtung erneut starten', async ({ page }) => {
+  const email = `e2e-${Date.now()}-p@example.test`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Noch kein Konto? Registrieren' }).click()
+  await page.getByLabel('E-Mail').fill(email)
+  await page.getByLabel(/Passwort/).fill(password)
+  await page.getByRole('button', { name: 'Registrieren' }).click()
+
+  // leere Pflichtfelder und Grenzen
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText('Bitte ein Geburtsjahr zwischen 1900 und heute eingeben.')).toBeVisible()
+  await expect(page.getByText('Bitte eine Auswahl treffen.')).toBeVisible()
+  await page.getByLabel('Geburtsjahr').fill('1850')
+  await page.getByRole('button', { name: 'keine Angabe' }).click()
+  await page.getByLabel('Größe in cm').fill('300')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText('Bitte eine Größe zwischen 100 und 250 cm eingeben.')).toBeVisible()
+  await expect(page.getByText('Die Formeln für den Energiebedarf unterscheiden nach Körperbau')).toBeVisible()
+
+  // abbrechen gibt es nicht: neu laden führt wieder in die Einrichtung
+  await page.reload()
+  await setup(page)
+  await expect(page.getByTestId('dashboard-empty')).toBeVisible()
+
+  // Profil ändern
+  await nav(page, 'Konto').click()
+  const form = page.getByRole('form', { name: 'Profil' })
+  await expect(form.getByLabel('Größe in cm')).toHaveValue('175')
+  await form.getByLabel('Größe in cm').fill('99')
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  await expect(form.getByText('Bitte eine Größe zwischen 100 und 250 cm eingeben.')).toBeVisible()
+  await form.getByLabel('Größe in cm').fill('176,5')
+  await form.getByRole('button', { name: 'abnehmen' }).click()
+  await form.getByRole('button', { name: 'Speichern' }).click()
+  await expect(form.getByRole('status')).toHaveText('Gespeichert.')
+  await expect(page.getByTestId('sync-status')).toHaveText('Synchron')
+
+  // vom Server: lokale Daten löschen und neu laden
+  await page.evaluate(() => new Promise((r) => { const q = indexedDB.deleteDatabase('zth'); q.onsuccess = q.onerror = q.onblocked = () => r(null) }))
+  await page.reload()
+  await nav(page, 'Konto').click()
+  await expect(form.getByLabel('Größe in cm')).toHaveValue('176,5')
+  await expect(form.getByRole('button', { name: 'abnehmen' })).toHaveAttribute('aria-pressed', 'true')
+
+  // Einrichtung erneut, mit den gespeicherten Werten vorausgefüllt
+  await form.getByRole('button', { name: 'Einrichtung erneut starten' }).click()
+  await expect(page.getByLabel('Geburtsjahr')).toHaveValue('1990')
+  await expect(page.getByLabel('Größe in cm')).toHaveValue('176,5')
 })

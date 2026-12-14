@@ -9,6 +9,9 @@
   import AdminSignup from './components/AdminSignup.svelte'
   import AdminAccounts from './components/AdminAccounts.svelte'
   import WeightCard from './components/WeightCard.svelte'
+  import Onboarding from './components/Onboarding.svelte'
+  import ProfileCard from './components/ProfileCard.svelte'
+  import { profile, loadProfile, afterSync as profileAfterSync } from './lib/profile.svelte'
   import { localDate, shortDate } from './lib/dates'
 
   // 'start', 'account' oder 'mod:<id>'
@@ -19,6 +22,16 @@
   $effect(() => {
     if (auth.user && auth.online) void loadInstanceModules()
   })
+
+  // Profil laden, sobald jemand angemeldet ist (auch offline aus dem Gerät)
+  const uid = $derived(auth.user?.id)
+  $effect(() => {
+    if (uid) void loadProfile()
+  })
+  $effect(() => {
+    if (auth.user && !syncState.syncing) void profileAfterSync()
+  })
+  const needsSetup = $derived(!!auth.user && profile.loaded && (!profile.current?.onboarded || profile.redo))
 
   // abgeschaltetes Modul offen: zurück zum Start
   $effect(() => {
@@ -46,6 +59,15 @@
 {#if !auth.user}
   {#if auth.notice}<p class="banner warn" role="status">{auth.notice}</p>{/if}
   <Login />
+{:else if !profile.loaded}
+  <main aria-busy="true"></main>
+{:else if needsSetup}
+  <Onboarding
+    ondone={() => {
+      profile.redo = false
+      tab = 'start'
+    }}
+  />
 {:else}
   <header class="topbar">
     <div class="brand">
@@ -104,6 +126,7 @@
         <p><span class="muted">{T.role}:</span> {auth.user.role === 'admin' ? T.roleAdmin : T.roleUser}</p>
         <button class="btn big secondary" onclick={async () => { if (await logout()) tab = 'start' }}>{T.logout}</button>
       </section>
+      {#if profile.current}<ProfileCard />{/if}
       {#if auth.user.role === 'admin'}
         <AdminModules />
         <AdminSignup />

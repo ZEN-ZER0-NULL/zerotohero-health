@@ -98,4 +98,53 @@ function mirrorWeight(app, userId, date, weight) {
   app.save(rec)
 }
 
-module.exports = { openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, mirrorWeight, CORE_METRICS }
+// ---------------------------------------------------------------------------
+// Profil (core_profiles): Prüfungen, die das Schema allein nicht ausdrückt
+// ---------------------------------------------------------------------------
+const MODULE_ID = /^[a-z][a-z0-9_]*$/
+const SAFETY_KEY = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/
+
+/** Gibt die Fehler je Feld zurück, leer wenn alles stimmt. */
+function profileProblems(record, isCreate) {
+  const problems = {}
+  if (isCreate && record.id !== record.getString("user")) problems.id = "Die ID des Profils muss die ID der Person sein."
+  const year = record.getInt("birth_year")
+  if (year && year > new Date().getFullYear()) problems.birth_year = "Das Geburtsjahr liegt in der Zukunft."
+  const mods = parseJson(record.getString("modules"))
+  if (mods !== null && (!Array.isArray(mods) || mods.length > 50 || mods.some((m) => typeof m !== "string" || !MODULE_ID.test(m)))) {
+    problems.modules = "Modulwahl muss eine Liste von Modul-IDs sein."
+  }
+  const safety = parseJson(record.getString("safety"))
+  if (safety !== null) {
+    const ok =
+      typeof safety === "object" &&
+      !Array.isArray(safety) &&
+      Object.keys(safety).length <= 200 &&
+      Object.keys(safety).every((k) => SAFETY_KEY.test(k) && typeof safety[k] === "boolean")
+    if (!ok) problems.safety = "Sicherheitsantworten müssen die Form { \"modul.frage\": ja/nein } haben."
+  }
+  return problems
+}
+
+/** Wirft einen 400-Fehler mit Meldung je Feld, wenn das Profil ungültig ist. */
+function checkProfile(record, isCreate) {
+  const problems = profileProblems(record, isCreate)
+  const fields = Object.keys(problems)
+  if (!fields.length) return
+  const data = {}
+  for (const f of fields) data[f] = new ValidationError("invalid", problems[f])
+  throw new BadRequestError("Das Profil enthält ungültige Angaben.", data)
+}
+
+function parseJson(raw) {
+  if (raw === null || raw === undefined) return null
+  const s = typeof raw === "string" ? raw : String(raw)
+  if (s === "" || s === "null") return null
+  try {
+    return JSON.parse(s)
+  } catch (_) {
+    return undefined
+  }
+}
+
+module.exports = { profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, mirrorWeight, CORE_METRICS }

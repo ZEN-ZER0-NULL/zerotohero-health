@@ -130,3 +130,16 @@ onRecordAfterDeleteSuccess((e) => {
   require(`${__hooks}/lib/core.js`).mirrorWeight(e.app, r.getString("user"), r.getString("date"), null)
   return e.next()
 }, "core_weights")
+
+// ---------------------------------------------------------------------------
+// Profil: Grenzen, die das Schema nicht ausdrückt (Geburtsjahr nicht in der Zukunft,
+// Form von Modulwahl und Sicherheitsantworten, ID = Person)
+// ---------------------------------------------------------------------------
+onRecordCreateRequest((e) => {
+  require(`${__hooks}/lib/core.js`).checkProfile(e.record, true)
+  return e.next()
+}, "core_profiles")
+onRecordUpdateRequest((e) => {
+  require(`${__hooks}/lib/core.js`).checkProfile(e.record, false)
+  return e.next()
+}, "core_profiles")
