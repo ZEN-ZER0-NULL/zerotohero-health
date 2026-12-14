@@ -6,7 +6,7 @@ const password = 'passwort-12345'
 async function setup(page: Page) {
   await expect(page.getByRole('heading', { name: 'Über dich' })).toBeVisible({ timeout: 10_000 })
   await page.getByLabel('Geburtsjahr').fill('1990')
-  await page.getByRole('button', { name: 'keine Angabe' }).click()
+  await page.getByRole('button', { name: 'männlich' }).click()
   await page.getByLabel('Größe in cm').fill('175')
   await page.getByRole('button', { name: 'Weiter' }).click()
   await page.getByLabel('Aktuelles Gewicht in kg').fill('80')
@@ -281,11 +281,11 @@ test('Einrichtung prüft Eingaben; Profil änderbar; Einrichtung erneut starten'
   await expect(page.getByText('Bitte ein Geburtsjahr ab 1900 eingeben. Die App ist ab 16 Jahren.')).toBeVisible()
   await expect(page.getByText('Bitte eine Auswahl treffen.')).toBeVisible()
   await page.getByLabel('Geburtsjahr').fill('1850')
-  await page.getByRole('button', { name: 'keine Angabe' }).click()
+  await page.getByRole('button', { name: 'männlich' }).click()
   await page.getByLabel('Größe in cm').fill('300')
   await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.getByText('Bitte eine Größe zwischen 100 und 250 cm eingeben.')).toBeVisible()
-  await expect(page.getByText('Die Formeln für den Energiebedarf unterscheiden nach Körperbau')).toBeVisible()
+  await expect(page.getByText('Gefragt ist deshalb nur das biologische Geschlecht')).toBeVisible()
 
   // abbrechen gibt es nicht: neu laden führt wieder in die Einrichtung
   await page.reload()

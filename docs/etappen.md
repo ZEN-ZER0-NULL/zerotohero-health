@@ -53,7 +53,7 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 - [x] Admin sieht die Konten der Instanz und ändert Rollen in der App. Der letzte Admin kann sich die Rolle nicht selbst nehmen (Test)
 
 ### Einrichtung und Profil
-- [x] Nach der ersten Anmeldung führt die Einrichtung durch: Geburtsjahr (Entscheidung 13), „Geschlecht für die Berechnung“ (weiblich, männlich, keine Angabe) mit kurzer Erklärung, dass die Formeln nach Körperbau unterscheiden und nicht nach Identität (Entscheidung 14), Größe, aktuelles Gewicht, Aktivitätsniveau in Beruf und Alltag (ohne Training), Ziel (abnehmen, halten, zunehmen; Zielgewicht optional)
+- [x] Nach der ersten Anmeldung führt die Einrichtung durch: Geburtsjahr (Entscheidung 13), „Biologisches Geschlecht“ (weiblich, männlich) mit kurzer Erklärung, dass die Formeln mit dem Körperbau rechnen und nichts über die Identität aussagen (Entscheidungen 14 und 23), Größe, aktuelles Gewicht, Aktivitätsniveau in Beruf und Alltag (ohne Training), Ziel (abnehmen, halten, zunehmen; Zielgewicht optional)
 - [x] Eingaben mit Grenzen geprüft, auf dem Server und in der App (Test)
 - [x] Module hängen eigene Schritte an die Einrichtung an (Feld `onboarding` in der Modulbeschreibung). Der Kern stellt dafür einen Rahmen für Sicherheitsfragen mit Ja/Nein-Antworten und Hinweistext bereit. Unit-Test mit dem Testmodul
 - [x] Die Einrichtung erklärt das Installieren auf dem Handy, mit Hinweis auf iOS 16.4 und den Home-Bildschirm
@@ -94,7 +94,9 @@ Grundlage sind die Entscheidungen 11 bis 17 in `docs/entscheidungen.md`.
 
 ## Etappe 3: Ernährung
 
-**Entwurf, noch nicht abgenommen.** Etappe 3 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist. Ergebnis: erster Stand für den täglichen Eigengebrauch; danach kann NutriFree abgeschaltet werden (Plan, Fahrplan).
+Etappe 3 ist fertig, wenn alle Punkte erfüllt sind und die CI grün ist. Ergebnis: erster Stand für den täglichen Eigengebrauch; danach kann NutriFree abgeschaltet werden (Plan, Fahrplan).
+
+Grundlage sind die Entscheidungen 22 bis 25 in `docs/entscheidungen.md`.
 
 Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfix `ernaehrung_`. Code aus NutriFree wird übernommen und an Präfixe, Modulstruktur, Warteschlange und Profil des Kerns angepasst.
 
@@ -125,14 +127,11 @@ Das Modul liegt in `modules/ernaehrung/`, Akzentfarbe Mauve, Tabellen mit Präfi
 
 ### Bedarf, Ziel und Plan-Check
 - [ ] Grundumsatz, Gesamtumsatz, Tempo, Untergrenzen und Makros wie in NutriFree, jede Zahl mit Quelle in `docs/berechnungen.md` (Regel 9, Unit-Tests aus NutriFree übernommen)
-- [ ] Gesamtumsatz mit den Aktivitätsstufen des Kerns (Beruf und Alltag ohne Training, Entscheidung 4); Faktor je Stufe mit geprüfter Quelle
-- [ ] Rechenweg bei „keine Angabe“ zum Geschlecht mit Begründung in `docs/berechnungen.md` (Entscheidung 14)
-- [ ] Sicherheitsfragen des Moduls über den Rahmen des Kerns: Schwangerschaft, Stillzeit, Essstörung, Diabetes mit Insulin oder Sulfonylharnstoffen. Bei „Ja“ kein Defizit bzw. Hinweis, keine Therapie- oder Dosishinweise (Regel 8)
+- [ ] Gesamtumsatz mit den Aktivitätsstufen des Kerns (Beruf und Alltag ohne Training), Faktoren 1,25 bis 2,2 nach DGE (Entscheidung 24)
+- [ ] Grundumsatz und Untergrenze nach biologischem Geschlecht, nur weiblich oder männlich (Entscheidung 23)
+- [ ] Sicherheitsfragen des Moduls über den Rahmen des Kerns: Schwangerschaft, Stillzeit, Essstörung, Diabetes mit Insulin oder Sulfonylharnstoffen. Bei „Ja“ kein Defizit bzw. Hinweis, keine Therapie- oder Dosishinweise (Regel 8). Kein Defizit unter 16 Jahren (Entscheidung 25)
 - [ ] Plan-Check alle 14 Tage: Trend über alle Wiegewerte (Ausgleichsgerade, mindestens 4 Werte über 14 Tage), Vorschlag höchstens ±200 kcal, die Person bestätigt (Unit-Tests)
 
 ### Wasser und Fasten
-- [ ] Wasser standardmäßig an; Tagesziel nach EFSA statt 35 ml je kg, Quelle in `docs/berechnungen.md`
+- [ ] Wasser standardmäßig an; Tagesziel nach EFSA je biologischem Geschlecht statt 35 ml je kg, Quelle in `docs/berechnungen.md` (Entscheidung 25)
 - [ ] Fasten optional und standardmäßig aus, beschrieben als Werkzeug zum Durchhalten, nicht als Beschleuniger; Timer über Mitternacht in Ortszeit (Test)
-
-### Übernahme aus NutriFree
-- [ ] Siehe offene Frage A

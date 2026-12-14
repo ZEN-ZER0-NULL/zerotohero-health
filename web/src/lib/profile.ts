@@ -2,7 +2,7 @@
 // Module lesen das Profil nur über profileFor() (Entscheidung 12), nie aus core_profiles.
 import { safetyKey } from './registry'
 
-export type Sex = 'female' | 'male' | 'unspecified'
+export type Sex = 'female' | 'male'
 export type Goal = 'lose' | 'maintain' | 'gain'
 /** Aktivität in Beruf und Alltag, ohne Training (Entscheidung 4) */
 export type Activity = 1 | 2 | 3 | 4 | 5
@@ -33,7 +33,7 @@ export const LIMITS = {
   weightMax: 500,
 } as const
 
-export const SEXES: Sex[] = ['female', 'male', 'unspecified']
+export const SEXES: Sex[] = ['female', 'male']
 export const GOALS: Goal[] = ['lose', 'maintain', 'gain']
 export const ACTIVITIES: Activity[] = [1, 2, 3, 4, 5]
 
