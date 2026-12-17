@@ -122,7 +122,7 @@ main { max-width: 640px; margin: 0 auto; padding: var(--space-2) var(--space-4) 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); padding: 0 22px;
   border-radius: var(--radius); border: 1px solid transparent; font: inherit; font-weight: 650; cursor: pointer;
-  color: var(--on-primary); background: var(--primary);
+  color: var(--on-primary); background: var(--accent, var(--primary)); /* auf Modulseiten in der Bereichsfarbe */
   transition: transform .08s ease, filter .15s ease, background .15s ease; text-align: center; text-decoration: none;
 }
 .btn:hover { filter: brightness(1.06); }

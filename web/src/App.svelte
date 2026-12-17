@@ -220,7 +220,7 @@
     {/each}
   </nav>
 
-  {#if tab === 'start' || tab.startsWith('mod:')}
+  {#if tab === 'start'}
     <button class="fab" type="button" onclick={() => (fabOpen = true)} aria-label={T.fabLabel} data-testid="fab"><span aria-hidden="true">+</span>{T.fab}</button>
   {/if}
   {#if fabOpen}
