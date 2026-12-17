@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
-  <rect width="1200" height="300" fill="#121212"/>
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#6c7086">
-    <text x="60" y="70">heute: 1.840 von 2.150 kcal</text>
-    <text x="60" y="100" fill="#a6adc8">training: 30 min · woche 2 von 3</text>
+  <!-- Banner im Design „2027“: Logo (Herz aus sieben Balken), Name, Bereichsfarben -->
+  <defs><clipPath id="herz"><path d="M256 432 C 150 360 76 292 76 200 C 76 140 120 96 176 96 C 212 96 240 114 256 146 C 272 114 300 96 336 96 C 392 96 436 140 436 200 C 436 292 362 360 256 432 Z"/></clipPath></defs>
+  <rect width="1200" height="300" fill="#0a0a0c"/>
+  <g transform="translate(60 70) scale(0.3125)">
+    <rect width="512" height="512" rx="112" fill="#141417"/>
+    <g clip-path="url(#herz)"><rect x="76.0" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="129.1" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="182.3" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="235.4" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="288.6" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="341.7" y="80" width="41.1" height="370" fill="#2e2e37"/><rect x="394.9" y="80" width="41.1" height="370" fill="#2e2e37"/></g>
   </g>
-  <path d="M60 190 H82 L94 160 L108 222 L120 190 H185" fill="none" stroke="#a6e3a1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="215" y="215" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="64" font-weight="700" fill="#e6e6e6">0 to Hero <tspan fill="#6c7086">–</tspan> <tspan fill="#cba6f7">Health</tspan></text>
-  <text x="217" y="258" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" fill="#a6adc8">Ernährung und Bewegung tracken, auf deinem eigenen Server</text>
-  <text x="1140" y="70" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#6c7086">github.com/ZEN-ZER0-NULL/zerotohero-health</text>
+  <text x="250" y="128" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="68" font-weight="800" letter-spacing="-2" fill="#f5f5f7">Zero to Hero <tspan fill="#ff4d8d">Health</tspan></text>
+  <text x="252" y="170" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="24" font-weight="500" fill="#c9c9d1">Ernährung und Bewegung tracken, auf deinem eigenen Server</text>
+  <text x="252" y="204" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="16" font-weight="600" fill="#9a9aa6">Open Source · selbst gehostet · ohne Werbung, ohne Tracking</text>
+  <text x="252" y="244" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="800" letter-spacing="1.5" fill="#9a9aa6">ERNÄHRUNG</text><rect x="252" y="254" width="176" height="8" rx="4" fill="#26262d"/><rect x="252" y="254" width="97" height="8" rx="4" fill="#ff8a3d"/><text x="452" y="244" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="800" letter-spacing="1.5" fill="#9a9aa6">BEWEGUNG</text><rect x="452" y="254" width="176" height="8" rx="4" fill="#26262d"/><rect x="452" y="254" width="118" height="8" rx="4" fill="#c6f432"/><text x="652" y="244" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="800" letter-spacing="1.5" fill="#9a9aa6">WASSER</text><rect x="652" y="254" width="176" height="8" rx="4" fill="#26262d"/><rect x="652" y="254" width="83" height="8" rx="4" fill="#3ad0ff"/>
 </svg>
