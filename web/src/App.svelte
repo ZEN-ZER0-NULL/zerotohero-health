@@ -211,5 +211,6 @@
 <style>
   .date { margin: var(--space-2) 0 0; }
   .tile h2 { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--fg-2); }
-  .tabbar button.active { color: var(--on-primary); background: var(--accent); box-shadow: inset 0 0 0 2px var(--on-primary); }
+  .tabbar button.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .tabbar button.active::before { background: var(--accent); }
 </style>
