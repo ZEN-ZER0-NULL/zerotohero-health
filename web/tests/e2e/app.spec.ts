@@ -1314,6 +1314,34 @@ test('Haftungshinweis: ältere Konten bestätigen einmal; Datenschutzseite mit B
   await request.patch(`/api/collections/core_settings/records/${s.id}`, { headers, data: { value: { name: '', contact: '' } } })
 })
 
+test('Betreiber: Eingabe bleibt, auch wenn der gespeicherte Stand langsam lädt', async ({ page, request }) => {
+  // Antwort des Servers verzögern: die Eingabe fällt in die Ladezeit
+  await page.route('**/api/core/operator', async (route) => {
+    if (route.request().method() === 'GET') await new Promise((r) => setTimeout(r, 1500))
+    await route.continue()
+  })
+  await register(page)
+  const su = await (await request.post('/api/collections/_superusers/auth-with-password', {
+    data: { identity: 'admin@example.test', password: 'admin-passwort-123' },
+  })).json()
+  const headers = { Authorization: su.token }
+  const userId = await page.evaluate(() => JSON.parse(localStorage.getItem('pocketbase_auth') || '{}').record.id)
+  await request.patch(`/api/collections/users/records/${userId}`, { headers, data: { role: 'admin' } })
+  await page.reload()
+  await nav(page, 'Konto').click()
+  const op = page.getByRole('region', { name: 'Betreiber' })
+  await op.getByLabel('Name').fill('Familie Langsam')
+  await op.getByLabel('Kontakt (E-Mail oder Adresse)').fill('langsam@example.test')
+  await page.waitForTimeout(2000)
+  await expect(op.getByLabel('Name')).toHaveValue('Familie Langsam')
+  await op.getByRole('button', { name: 'Speichern' }).click()
+  await expect(op.getByRole('status')).toHaveText('Gespeichert.')
+  const s = (await (await request.get(`/api/collections/core_settings/records?filter=${encodeURIComponent("key = 'operator'")}`, { headers })).json()).items[0]
+  expect(s.value).toEqual({ name: 'Familie Langsam', contact: 'langsam@example.test' })
+  // für die übrigen Tests wieder leeren
+  await request.patch(`/api/collections/core_settings/records/${s.id}`, { headers, data: { value: { name: '', contact: '' } } })
+})
+
 test('Einrichtung: Auswahl bleibt, auch wenn die Einstellungen von Ernährung langsam laden', async ({ page }) => {
   // Antwort des Servers verzögern: die Auswahl fällt in die Ladezeit
   await page.route('**/api/collections/ernaehrung_settings/records?*', async (route) => {
@@ -1356,19 +1384,15 @@ test.describe('Ein Tag im Leben', () => {
     const pushOrigin = baseURL!.replace(/:(\d+)$/, (_, p) => `:${Number(p) + 1}`)
     const endpoint = `${pushOrigin}/push/tag-${Date.now()}`
     await stubPush(page, endpoint)
-    const pad = (n: number) => String(n).padStart(2, '0')
-    const day = (offset: number) => {
-      const d = new Date()
-      d.setHours(12, 0, 0, 0)
-      d.setDate(d.getDate() + offset)
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-    }
+    // Kalendertage in Ortszeit des Browsers (Berlin), nicht in der Zeitzone des Testrechners
+    const [y, m, dd] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date()).split('-').map(Number)
+    const day = (offset: number) => new Date(Date.UTC(y, m - 1, dd + offset)).toISOString().slice(0, 10)
 
     // Einrichten mit Ernährung und Bewegung (inkl. Haftungshinweis und Gewicht 80 kg)
     await registerWithNutrition(page, { bewegung: true })
 
     // Vorwoche: ein paar Tage getrackt, damit der Wochenbericht etwas zeigt (über die API)
-    const mon = -((new Date().getDay() + 6) % 7) - 7
+    const mon = -((new Date(Date.UTC(y, m - 1, dd)).getUTCDay() + 6) % 7) - 7
     await page.evaluate(
       async (rows) => {
         const a = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')

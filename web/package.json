@@ -13,7 +13,8 @@
     "test:e2e": "vite build && playwright test",
     "icons": "node scripts/make-icons.mjs",
     "modules": "node scripts/modules.ts",
-    "vapid": "node scripts/vapid/build.mjs"
+    "vapid": "node scripts/vapid/build.mjs",
+    "screenshots": "vite build && playwright test -c playwright.screenshots.config.ts"
   },
   "dependencies": {
     "@zxing/browser": "^0.2.1",
