@@ -201,15 +201,17 @@ Aktivitäten außerhalb eines Ablaufs (Spaziergang, Radfahren, Studio) werden sc
 
 ## Design
 
-Das Design übernimmt Aufbau und Stil von NutriFree; dessen `web/src/app.css` ist die Vorlage.
+Das Design „2027“ ist eigenständig (Entscheidung 42); es löste den NutriFree-Stil mit Catppuccin ab. Alle Werte liegen als Design-Tokens in `web/src/app.css`.
 
-- **Farben:** Catppuccin Mocha, dunkel, wie NutriFree, STRIKES und ANXIETY.OS.
-- **Schrift:** nur Systemschriften, keine eingebundenen oder externen Fonts.
-- **Aufbau:** Kopfzeile mit Logo und Abgleich-Status, Inhalt als Karten, Navigation als Leiste unten, Inhalt höchstens 640 px breit.
-- **Bedienung:** große Touch-Flächen (mindestens 56 px für Hauptknöpfe, 44 px für kleine), runde Ecken, sichtbarer Fokus-Rahmen.
-- **Gestaltungsgrundlagen im Kern:** Farben, Abstände, Radien und Grundbausteine (Karte, Knopf, Chip, Hinweis) liegen als CSS-Variablen und Komponenten im Kern. Module nutzen nur diese und bringen keine eigenen Farben außerhalb der Palette mit.
-- **Akzentfarbe pro Modul** aus der Palette, damit man auf dem Dashboard sofort sieht, welche Kachel wohin gehört. Vorschlag: Ernährung Mauve, Bewegung Grün.
-- **Makro-Farben** wie in NutriFree: Kalorien Mauve, Eiweiß Blau, Fett Pfirsich, Kohlenhydrate Grün.
+- **Farben:** nur dunkel. Fast schwarzer Grund, darauf satte Bereichsfarben: Ernährung Orange, Bewegung Limette, Wasser Cyan, Streaks Gelb, Gewicht Violett. Markenfarbe ist das Pink des Logos.
+- **Schrift:** nur Systemschriften, keine eingebundenen oder externen Fonts. Wichtige Zahlen stehen groß und fett.
+- **Aufbau:** Kopfzeile mit Datum und Abgleich-Status, „Heute“ mit Wochenleiste und Kachelraster, sonst Karten, Navigation als Leiste unten, Inhalt höchstens 640 px breit. Ein Knopf „Eintragen“ auf der Startseite führt zum gewählten Bereich.
+- **Darstellung von Fortschritt:** als Balken, nicht als Ring, weil Längen genauer gelesen werden als Winkel.
+- **Bedienung:** große Touch-Flächen (mindestens 56 px für Hauptknöpfe, 44 px für kleine), sichtbarer Fokus-Rahmen, Kontrast nach WCAG 2.2 AA (Text 4,5:1, Rahmen von Bedienelementen 3:1).
+- **Gestaltungsgrundlagen im Kern:** Farben, Abstände, Radien und Grundbausteine (Karte, Knopf, Chip, Hinweis, Label) liegen als CSS-Variablen und Komponenten im Kern. Module nutzen nur diese und bringen keine eigenen Farben außerhalb der Palette mit.
+- **Akzentfarbe pro Modul** aus der Palette, damit man auf dem Dashboard sofort sieht, welche Kachel wohin gehört. Eine Kachel kann eine eigene Farbe anmelden, etwa Wasser in Ernährung.
+- **Makro-Farben:** Kalorien Orange, Eiweiß Blau, Fett Gelb, Kohlenhydrate Türkis.
+- **Logo:** ein Herz aus sieben Balken, einer je Wochentag.
 
 ## Architektur
 
