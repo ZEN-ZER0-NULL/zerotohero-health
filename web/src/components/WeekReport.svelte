@@ -28,7 +28,7 @@
 <div class="stack">
   <p class="small muted" data-testid="report-week">{T.reportWeek(shortDate(start), shortDate(addDays(start, 6)))}</p>
   <dl>
-    <div class="line" style="--accent: var(--mauve)">
+    <div class="line" style="--accent: var(--primary)">
       <dt>{T.reportWeight}</dt>
       <dd data-testid="report-weight">
         {weight.avg === null ? T.reportNone : `${fmt(weight.avg, 1)} kg`}{#if weight.change !== null}<span class="small muted"> · {T.reportWeightChange((weight.change > 0 ? '+' : '') + fmt(weight.change, 1))}</span>{/if}

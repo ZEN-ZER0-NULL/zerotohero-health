@@ -5,6 +5,7 @@
    die Palette dient nur noch für Akzentfarben. */
 :root {
   /* Palette (Catppuccin Mocha) – Akzente */
+  --pink: #f5c2e7; --maroon: #eba0ac;
   --rosewater: #f5e0dc; --mauve: #cba6f7; --red: #f38ba8; --peach: #fab387; --yellow: #f9e2af;
   --green: #a6e3a1; --teal: #94e2d5; --sky: #89dceb; --blue: #89b4fa; --lavender: #b4befe;
 
@@ -23,7 +24,9 @@
   --fg-2: #c4c9df;
   --fg-muted: #a3a8c0;
   --fg-faint: #6f7390;
-  --primary: var(--mauve);
+  /* Markenfarben aus dem Logo (Variante H): rosa Herz, grüner Außenring */
+  --brand: var(--pink); --brand-2: var(--green);
+  --primary: var(--brand);
   --on-primary: #0b0b12;                 /* Text auf Akzentflächen */
   --focus: var(--lavender);
 
@@ -71,8 +74,8 @@ body {
 body::before {
   content: ''; position: fixed; inset: -120px -80px auto; height: 460px; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(closest-side at 22% 40%, color-mix(in srgb, var(--mauve) 24%, transparent), transparent),
-    radial-gradient(closest-side at 82% 25%, color-mix(in srgb, var(--green) 16%, transparent), transparent);
+    radial-gradient(closest-side at 22% 40%, color-mix(in srgb, var(--brand) 20%, transparent), transparent),
+    radial-gradient(closest-side at 82% 25%, color-mix(in srgb, var(--brand-2) 16%, transparent), transparent);
   filter: blur(12px);
 }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 var(--space-3); }
@@ -102,10 +105,9 @@ a { color: var(--primary); }
 .brand small { color: var(--fg-muted); font-size: var(--fs-xs); }
 .logo {
   display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--mauve) 40%, transparent), color-mix(in srgb, var(--blue) 25%, transparent));
-  border: 1px solid var(--line);
+  overflow: hidden; box-shadow: 0 0 18px color-mix(in srgb, var(--brand) 25%, transparent);
 }
-.logo img { width: 26px; height: 26px; }
+.logo img { width: 38px; height: 38px; display: block; }
 .sync {
   display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--fg-2); background: var(--fill);
   border-radius: var(--radius-pill); padding: 5px 12px; border: 1px solid var(--line); font-family: inherit; cursor: pointer;
@@ -184,7 +186,7 @@ input::placeholder { color: var(--fg-faint); }
 .tabbar {
   position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; right: 12px; z-index: 5;
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px;
-  background: color-mix(in srgb, var(--mantle) 96%, transparent); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--mantle) 98%, transparent); border: 1px solid var(--line); border-radius: var(--radius-lg);
   backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
   box-shadow: 0 12px 40px rgb(0 0 0 / .55);
 }

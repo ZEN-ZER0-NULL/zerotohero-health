@@ -73,10 +73,10 @@
   const CALENDAR = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'
   const PERSON = 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z'
   const tabs = $derived([
-    { id: 'start', label: T.navStart, icon: HOME, accent: 'mauve' },
-    { id: 'calendar', label: T.navCalendar, icon: CALENDAR, accent: 'mauve' },
+    { id: 'start', label: T.navStart, icon: HOME, accent: 'primary' },
+    { id: 'calendar', label: T.navCalendar, icon: CALENDAR, accent: 'primary' },
     ...view.menu.map((m) => ({ id: 'mod:' + m.module, label: m.label, icon: m.icon, accent: m.accent as string })),
-    { id: 'account', label: T.navAccount, icon: PERSON, accent: 'mauve' },
+    { id: 'account', label: T.navAccount, icon: PERSON, accent: 'primary' },
   ])
   const page = $derived.by(() => {
     const m = view.menu.find((x) => 'mod:' + x.module === tab)

@@ -132,7 +132,7 @@
   td { padding: 2px; }
   .day { width: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 10px; background: none; color: var(--fg); font: inherit; cursor: pointer; }
   .day[aria-pressed='true'] { background: var(--fill); }
-  .day.today .num { color: var(--mauve); font-weight: 700; }
+  .day.today .num { color: var(--primary); font-weight: 700; }
   .day.vacation { background: color-mix(in srgb, var(--sky) 14%, transparent); }
   .dots { display: flex; gap: 2px; min-height: 6px; }
   i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }

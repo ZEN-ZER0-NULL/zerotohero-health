@@ -40,5 +40,5 @@
   svg { width: 100%; height: auto; display: block; margin: 8px 0; }
   .axis { fill: var(--fg-muted); font-size: 10px; }
   .dot { fill: var(--fg-faint); }
-  .avg { fill: none; stroke: var(--mauve); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .avg { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 </style>
