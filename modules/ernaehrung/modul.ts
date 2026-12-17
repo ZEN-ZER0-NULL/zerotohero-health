@@ -6,7 +6,7 @@ export default {
   id: 'ernaehrung',
   name: 'Ernährung',
   version: '1.0.0',
-  accent: 'mauve',
+  accent: 'peach',
   menu: {
     label: 'Ernährung',
     // Gabel und Messer
@@ -14,8 +14,8 @@ export default {
     page: 'Seite',
   },
   tiles: [
-    { id: 'budget', title: 'Kalorienbudget', component: 'KachelBudget', area: 'today' },
-    { id: 'wasser', title: 'Wasser', component: 'KachelWasser', area: 'today' },
+    { id: 'budget', title: 'Kalorienbudget', component: 'KachelBudget', area: 'today', size: 'wide' },
+    { id: 'wasser', title: 'Wasser', component: 'KachelWasser', area: 'today', accent: 'sky' },
   ],
   provides: [
     { key: 'ernaehrung.kcal', label: 'Gegessen', unit: 'kcal' },

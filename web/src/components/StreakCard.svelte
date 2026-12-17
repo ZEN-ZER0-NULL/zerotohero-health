@@ -76,7 +76,7 @@
 {/if}
 
 <style>
-  .line { padding: 8px 0; border-bottom: 1px solid var(--surface0); min-height: 56px; }
+  .line { padding: 8px 0; border-bottom: 1px solid var(--line); min-height: 56px; }
   .line:last-child { border-bottom: 0; }
   .title { display: block; }
   .small { display: block; }

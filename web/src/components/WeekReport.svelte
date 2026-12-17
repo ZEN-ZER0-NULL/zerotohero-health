@@ -28,7 +28,7 @@
 <div class="stack">
   <p class="small muted" data-testid="report-week">{T.reportWeek(shortDate(start), shortDate(addDays(start, 6)))}</p>
   <dl>
-    <div class="line" style="--accent: var(--mauve)">
+    <div class="line" style="--accent: var(--primary)">
       <dt>{T.reportWeight}</dt>
       <dd data-testid="report-weight">
         {weight.avg === null ? T.reportNone : `${fmt(weight.avg, 1)} kg`}{#if weight.change !== null}<span class="small muted"> · {T.reportWeightChange((weight.change > 0 ? '+' : '') + fmt(weight.change, 1))}</span>{/if}
@@ -47,7 +47,7 @@
 <style>
   dl { margin: 0; }
   .line { display: flex; gap: 10px; justify-content: space-between; padding: 8px 0 8px 10px; border-left: 3px solid var(--accent); margin-bottom: 6px; }
-  dt { color: var(--subtext0); }
+  dt { color: var(--fg-muted); }
   dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
   p { margin: 0; }
 </style>

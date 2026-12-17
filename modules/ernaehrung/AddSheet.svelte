@@ -88,5 +88,5 @@
 
 <style>
   h3 { margin: 0 0 4px; font-size: 1rem; }
-  .quick { border-top: 1px solid var(--surface0); padding-top: 14px; }
+  .quick { border-top: 1px solid var(--line); padding-top: 14px; }
 </style>

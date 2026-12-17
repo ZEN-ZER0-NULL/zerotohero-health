@@ -252,5 +252,5 @@
   .group { border: 0; padding: 0; margin: 0; }
   .group legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
   .toggle { display: flex; gap: 10px; align-items: center; min-height: 44px; }
-  .toggle input { width: 22px; height: 22px; accent-color: var(--mauve); }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--c-ernaehrung); }
 </style>

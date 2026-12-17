@@ -128,15 +128,15 @@
 
 <style>
   .month { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  th { font-size: .8rem; color: var(--subtext0); font-weight: 500; padding-bottom: 4px; }
+  th { font-size: .8rem; color: var(--fg-muted); font-weight: 500; padding-bottom: 4px; }
   td { padding: 2px; }
-  .day { width: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; cursor: pointer; }
-  .day[aria-pressed='true'] { background: var(--surface0); }
-  .day.today .num { color: var(--mauve); font-weight: 700; }
+  .day { width: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 10px; background: none; color: var(--fg); font: inherit; cursor: pointer; }
+  .day[aria-pressed='true'] { background: var(--fill); }
+  .day.today .num { color: var(--primary); font-weight: 700; }
   .day.vacation { background: color-mix(in srgb, var(--sky) 14%, transparent); }
   .dots { display: flex; gap: 2px; min-height: 6px; }
   i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
-  i.w { background: var(--subtext0); }
+  i.w { background: var(--fg-muted); }
   i.v { background: color-mix(in srgb, var(--sky) 60%, transparent); }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; margin: 0; padding: 0; }
   .legend li { display: flex; gap: 6px; align-items: center; }

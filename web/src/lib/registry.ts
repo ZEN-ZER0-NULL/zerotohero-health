@@ -23,6 +23,10 @@ export type TileDef = {
    * (etwa Kalorienbudget, Training, Streaks), "more" nach „Fortschritt“. Standard: "more".
    */
   area?: 'today' | 'more'
+  /** Breite im Kachelraster unter „Heute“: "wide" nimmt die ganze Zeile und steht oben. Standard: halbe Breite. */
+  size?: 'half' | 'wide'
+  /** Eigene Farbe der Kachel aus der Palette, etwa Wasser in Ernährung. Standard: Akzentfarbe des Moduls. */
+  accent?: Accent
 }
 
 /** Eintrag in der Navigationsleiste. page = Dateiname ohne .svelte im Modulordner. */
@@ -170,6 +174,8 @@ export function validateModules(
       tileIds.add(t.id)
       if (hasFile && !hasFile(folder, t.component)) problems.push(`${at}: Kachel „${t.component}.svelte“ fehlt.`)
       if (t.area !== undefined && t.area !== 'today' && t.area !== 'more') problems.push(`${at}: Kachel „${t.id}“ hat einen unbekannten Bereich „${t.area}“.`)
+      if (t.accent !== undefined && !(ACCENTS as readonly string[]).includes(t.accent)) problems.push(`${at}: Kachel „${t.id}“ hat eine Farbe außerhalb der Palette.`)
+      if (t.size !== undefined && t.size !== 'half' && t.size !== 'wide') problems.push(`${at}: Kachel „${t.id}“ hat eine unbekannte Breite „${t.size}“.`)
     }
     const stepIds = new Set<string>()
     const questionIds = new Set<string>()
@@ -241,7 +247,7 @@ export function menuEntries(mods: ModuleDescription[]): { module: string; label:
 }
 
 export function dashboardTiles(mods: ModuleDescription[]): { module: string; accent: Accent; tile: TileDef }[] {
-  return mods.flatMap((m) => m.tiles.map((tile) => ({ module: m.id, accent: m.accent, tile })))
+  return mods.flatMap((m) => m.tiles.map((tile) => ({ module: m.id, accent: tile.accent ?? m.accent, tile })))
 }
 
 /** Kacheln eines Bereichs, in Modul-Reihenfolge. */

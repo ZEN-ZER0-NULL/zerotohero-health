@@ -6,7 +6,8 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 
 ### Geändert
 - Ernährung: Die Einrichtung fragt keine Unverträglichkeiten mehr ab. Sie stehen auf der Seite Ernährung und filtern dort weiter die Suche.
-- Neues Logo: außen ein grüner Ring aus sieben Segmenten (Wochentage), innen zwei Fortschrittsringe in Pfirsich und Blau, in der Mitte ein rosa Herz.
+- Neues Design: fast schwarzer Grund mit satten Farben je Bereich, große Zahlen und ein Kachelraster unter „Heute“. Dazu eine Wochenleiste mit den getrackten Tagen und ein Knopf „Eintragen“, der direkt zum Bereich führt. Die Kopfzeile zeigt nur Datum und Abgleich.
+- Neues Logo: ein Herz aus sieben Balken, einer je Wochentag.
 
 ## 1.0.0 – 2026-12-14
 

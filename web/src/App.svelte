@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte'
   import { auth, logout } from './lib/auth.svelte'
   import { engine, syncState } from './lib/sync.svelte'
   import { update } from './lib/update.svelte'
@@ -21,6 +22,8 @@
   import Privacy from './components/Privacy.svelte'
   import AdminOperator from './components/AdminOperator.svelte'
   import ProfileCard from './components/ProfileCard.svelte'
+  import WeekStrip from './components/WeekStrip.svelte'
+  import Sheet from './components/Sheet.svelte'
   import AccountData from './components/AccountData.svelte'
   import { profile, loadProfile, afterSync as profileAfterSync } from './lib/profile.svelte'
   import { localDate, shortDate } from './lib/dates'
@@ -56,6 +59,18 @@
     if (tab.startsWith('mod:') && !view.menu.some((m) => 'mod:' + m.module === tab)) tab = 'start'
   })
 
+  // Eintragen-Knopf: führt zur Seite des gewählten Bereichs; Gewicht liegt auf der Startseite
+  let fabOpen = $state(false)
+  async function pick(target: string) {
+    fabOpen = false
+    if (target !== 'weight') return go(target)
+    go('start')
+    await tick()
+    const card = document.getElementById('gewicht')
+    card?.scrollIntoView({ block: 'center' })
+    card?.querySelector('input')?.focus()
+  }
+
   function go(t: string) {
     tab = t
     window.scrollTo(0, 0)
@@ -73,11 +88,16 @@
   const CALENDAR = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'
   const PERSON = 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z'
   const tabs = $derived([
-    { id: 'start', label: T.navStart, icon: HOME, accent: 'mauve' },
-    { id: 'calendar', label: T.navCalendar, icon: CALENDAR, accent: 'mauve' },
+    { id: 'start', label: T.navStart, icon: HOME, accent: 'pink' },
+    { id: 'calendar', label: T.navCalendar, icon: CALENDAR, accent: 'pink' },
     ...view.menu.map((m) => ({ id: 'mod:' + m.module, label: m.label, icon: m.icon, accent: m.accent as string })),
-    { id: 'account', label: T.navAccount, icon: PERSON, accent: 'mauve' },
+    { id: 'account', label: T.navAccount, icon: PERSON, accent: 'pink' },
   ])
+  // Modulseiten färben ihre Kartenrahmen in der Akzentfarbe des Moduls; Kernseiten wechseln die Markenfarben ab
+  const pageAccent = $derived.by(() => {
+    const m = view.menu.find((x) => 'mod:' + x.module === tab)
+    return m ? `var(--${m.accent})` : undefined
+  })
   const page = $derived.by(() => {
     const m = view.menu.find((x) => 'mod:' + x.module === tab)
     return m ? findComponent(m.module, m.page) : null
@@ -86,8 +106,8 @@
 
 {#snippet tile(t: { module: string; accent: string; tile: TileDef })}
   {@const Tile = findComponent(t.module, t.tile.component)}
-  <section class="card tile" aria-label={t.tile.title} style:--accent="var(--{t.accent})">
-    <h2>{t.tile.title}</h2>
+  <section class="card tile" class:wide={t.tile.size === 'wide'} aria-label={t.tile.title} style:--accent="var(--{t.accent})">
+    <h2 class="label">{t.tile.title}</h2>
     {#if Tile}<Tile />{/if}
   </section>
 {/snippet}
@@ -108,10 +128,7 @@
   <Disclaimer />
 {:else}
   <header class="topbar">
-    <div class="brand">
-      <span class="logo"><img src="./icon.svg" alt="" /></span>
-      <div><strong>{T.brand}</strong><small>{T.brandSub}</small></div>
-    </div>
+    <span class="today">{shortDate(localDate())}</span>
     <button
       class="sync"
       class:off={!syncState.online}
@@ -123,8 +140,7 @@
       <i></i>{!syncState.online ? T.offline : syncState.pending ? T.waiting(syncState.pending) : T.synced}
     </button>
   </header>
-
-  <main>
+  <main style:--accent={pageAccent}>
     {#if update.available}
       <div class="banner warn" role="status">
         <span>{T.updateAvailable}</span>
@@ -141,10 +157,12 @@
 
     {#if tab === 'start'}
       <h1>{T.today}</h1>
-      <p class="muted">{shortDate(localDate())}</p>
-      {#each tilesIn(view.tiles, 'today') as t (t.module + '/' + t.tile.id)}
-        {@render tile(t)}
-      {/each}
+      <WeekStrip />
+      <div class="bento">
+        {#each tilesIn(view.tiles, 'today') as t (t.module + '/' + t.tile.id)}
+          {@render tile(t)}
+        {/each}
+      </div>
       <StreakCard />
       <ReportCard />
       <WeightCard />
@@ -201,9 +219,29 @@
       </button>
     {/each}
   </nav>
+
+  {#if tab === 'start'}
+    <button class="fab" type="button" onclick={() => (fabOpen = true)} aria-label={T.fabLabel} data-testid="fab"><span aria-hidden="true">+</span>{T.fab}</button>
+  {/if}
+  {#if fabOpen}
+    <Sheet title={T.fabTitle} onclose={() => (fabOpen = false)}>
+      <div class="pick">
+        {#each view.menu as m (m.module)}
+          <button class="btn big secondary" type="button" style:--accent="var(--{m.accent})" onclick={() => pick('mod:' + m.module)}><i></i>{m.label}</button>
+        {/each}
+        <button class="btn big secondary" type="button" style:--accent="var(--mauve)" onclick={() => pick('weight')}><i></i>{T.fabWeight}</button>
+      </div>
+    </Sheet>
+  {/if}
 {/if}
 
 <style>
-  .tile { border-top: 4px solid var(--accent); }
-  .tabbar button.active { color: var(--accent); }
+  h1 { margin: var(--space-1) 2px var(--space-3); }
+  .bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); margin-bottom: var(--gap); }
+  .bento .tile { margin: 0; }
+  .bento .tile.wide { grid-column: 1 / -1; order: -1; }
+  .tabbar button.active svg { color: var(--accent); }
+  .pick { display: grid; gap: var(--space-2); }
+  .pick .btn { justify-content: flex-start; gap: 12px; }
+  .pick i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
 </style>

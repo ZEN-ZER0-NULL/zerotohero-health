@@ -114,7 +114,7 @@
   .name { font-weight: 650; margin: 0; }
   .star { align-self: flex-start; }
   .star[aria-pressed='true'] { color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 50%, transparent); }
-  .preview { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 14px; border-radius: 14px; background: var(--surface0); }
+  .preview { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 14px; border-radius: var(--radius-sm); background: var(--fill); }
   .preview strong { font-size: 1.3rem; }
   .group { border: 0; padding: 0; margin: 0; }
   .group legend { padding: 0; margin-bottom: 8px; font-weight: 600; }

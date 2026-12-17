@@ -31,7 +31,7 @@
 </div>
 
 <style>
-  .line { border-bottom: 1px solid var(--surface0); }
+  .line { border-bottom: 1px solid var(--line); }
   .item { border: 0; }
   .title { display: block; }
   p { margin: 0; }

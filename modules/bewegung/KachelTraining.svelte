@@ -22,15 +22,24 @@
 </script>
 
 {#if einstellungen.settings?.weekly_goal}
-  <p data-testid="tile-week">{TB.tileWeek(week, einstellungen.settings.weekly_goal)}</p>
+  {@const goal = einstellungen.settings.weekly_goal}
+  <p class="big num" aria-hidden="true">{week}<small>/ {goal}</small></p>
+  <p class="small muted" aria-hidden="true">{TB.tileWeekShort(goal)}</p>
+  <p class="sr-only" data-testid="tile-week">{TB.tileWeek(week, goal)}</p>
+  <div class="seg" aria-hidden="true">
+    {#each Array.from({ length: Math.min(goal, 14) }, (_, i) => i) as i (i)}<i class:on={i < week}></i>{/each}
+  </div>
 {:else}
   <p class="small muted">{TB.tileNoGoal}</p>
 {/if}
 {#if sum.count}
   <p class="small muted" data-testid="tile-today">{TB.tileToday(sum.minutes)}</p>
-  <p class="small muted">{TB.drinkHint}</p>
 {/if}
 
 <style>
   p { margin: 0; }
+  .big { font-size: var(--fs-xl); margin: var(--space-2) 0 var(--space-1); }
+  .seg { display: flex; gap: 4px; margin: var(--space-3) 0 var(--space-2); }
+  .seg i { flex: 1; height: 6px; border-radius: 3px; background: var(--fill-strong); }
+  .seg i.on { background: var(--accent); }
 </style>

@@ -88,6 +88,6 @@
 
 <style>
   .check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
-  .check input { width: 20px; height: 20px; accent-color: var(--mauve); }
+  .check input { width: 20px; height: 20px; accent-color: var(--c-ernaehrung); }
   .warn { color: var(--peach); }
 </style>

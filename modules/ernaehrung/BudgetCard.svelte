@@ -75,14 +75,14 @@
 <style>
   .nums { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
   .nums div { display: flex; flex-direction: column; }
-  .lbl { font-size: .82rem; color: var(--subtext0); }
+  .lbl { font-size: .82rem; color: var(--fg-muted); }
   .nums strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
   .over { color: var(--peach); }
-  .track { height: 10px; border-radius: 99px; background: var(--surface0); overflow: hidden; }
+  .track { height: 10px; border-radius: var(--radius-bar); background: var(--fill); overflow: hidden; }
   .small-track { height: 6px; margin-top: 4px; }
-  .fill { height: 100%; border-radius: 99px; background: var(--mauve); }
+  .fill { height: 100%; border-radius: var(--radius-bar); background: var(--c-ernaehrung); }
   .macro { font-size: .9rem; }
-  .val { font-variant-numeric: tabular-nums; color: var(--subtext1); }
+  .val { font-variant-numeric: tabular-nums; color: var(--fg-2); }
   .week p { margin: 4px 0 0; }
   p { margin: 0; }
 </style>
