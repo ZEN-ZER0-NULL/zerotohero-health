@@ -40,7 +40,7 @@
 <style>
   .nutr { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .nutr caption { text-align: left; margin-bottom: 6px; }
-  .nutr th { text-align: left; font-weight: 400; color: var(--subtext1); padding: 8px 0; }
+  .nutr th { text-align: left; font-weight: 400; color: var(--fg-2); padding: 8px 0; }
   .nutr td { text-align: right; padding: 8px 0; }
-  .nutr tr + tr { border-top: 1px solid var(--surface0); }
+  .nutr tr + tr { border-top: 1px solid var(--line); }
 </style>

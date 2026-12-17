@@ -153,7 +153,7 @@
 <style>
   .now { font-size: 1.5rem; font-weight: 700; margin: 0; }
   .big { font-size: 3rem; font-variant-numeric: tabular-nums; margin: 0; color: var(--green); }
-  .line { padding: 6px 0; border-bottom: 1px solid var(--surface0); }
+  .line { padding: 6px 0; border-bottom: 1px solid var(--line); }
   .toggle input { width: 22px; height: 22px; accent-color: var(--green); }
   .mins input { width: 90px; }
   h3 { margin: 0; font-size: 1.1rem; }

@@ -588,7 +588,7 @@ test('Tagebuch: Mahlzeiten, Wie gestern, auf heute kopieren, Favorit, Schnellein
 
   // Kachel unter „Heute“
   await nav(page, 'Start').click()
-  await expect(page.getByRole('region', { name: 'Kalorienbudget' })).toContainText('1.344 kcal getrackt')
+  await expect(page.getByRole('region', { name: 'Kalorienbudget' })).toContainText(/Getrackt\s*1\.344/)
 })
 
 test('Budget: Bedarf aus Profil und Gewicht, Tempo, Wochenschnitt, Filter nach Ernährungsform', async ({ page }) => {

@@ -73,7 +73,7 @@
   .group legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
   .err { color: var(--red); display: block; margin-top: 4px; }
   .wrap { white-space: normal !important; }
-  .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--surface2); flex: none; }
+  .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line-strong); flex: none; }
   .item[aria-pressed='true'] .radio { border-color: var(--mauve); background: radial-gradient(var(--mauve) 45%, transparent 50%); }
   .item[aria-pressed='true'] .title { color: var(--mauve); font-weight: 650; }
 </style>

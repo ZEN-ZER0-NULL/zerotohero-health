@@ -58,7 +58,7 @@
 <style>
   .amount { margin: 0; }
   .amount strong { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-  .track { height: 8px; border-radius: 99px; background: var(--surface0); overflow: hidden; }
+  .track { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
   .fill { height: 100%; border-radius: 99px; background: var(--sky); }
   .own { align-items: flex-end; }
 </style>

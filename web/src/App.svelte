@@ -140,8 +140,8 @@
     {/if}
 
     {#if tab === 'start'}
+      <p class="muted small date">{shortDate(localDate())}</p>
       <h1>{T.today}</h1>
-      <p class="muted">{shortDate(localDate())}</p>
       {#each tilesIn(view.tiles, 'today') as t (t.module + '/' + t.tile.id)}
         {@render tile(t)}
       {/each}
@@ -204,6 +204,13 @@
 {/if}
 
 <style>
-  .tile { border-top: 4px solid var(--accent); }
-  .tabbar button.active { color: var(--accent); }
+  .date { margin: var(--space-2) 0 0; }
+  /* Kachel: Akzent als Titelfarbe und schwacher Lichtschein statt Randstreifen */
+  .tile {
+    background:
+      radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+      var(--surface);
+  }
+  .tile h2 { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--accent); }
+  .tabbar button.active { color: var(--on-primary); background: var(--accent); box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
 </style>

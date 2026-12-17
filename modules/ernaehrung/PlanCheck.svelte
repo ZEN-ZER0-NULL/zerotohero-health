@@ -41,6 +41,6 @@
 {/if}
 
 <style>
-  .check { border-color: color-mix(in srgb, var(--mauve) 50%, var(--surface0)); }
+  .check { border-color: color-mix(in srgb, var(--mauve) 50%, var(--line)); }
   .check p { margin: 0; }
 </style>

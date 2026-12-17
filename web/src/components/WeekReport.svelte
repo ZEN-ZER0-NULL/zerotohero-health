@@ -47,7 +47,7 @@
 <style>
   dl { margin: 0; }
   .line { display: flex; gap: 10px; justify-content: space-between; padding: 8px 0 8px 10px; border-left: 3px solid var(--accent); margin-bottom: 6px; }
-  dt { color: var(--subtext0); }
+  dt { color: var(--fg-muted); }
   dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
   p { margin: 0; }
 </style>
