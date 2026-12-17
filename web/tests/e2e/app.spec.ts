@@ -387,6 +387,8 @@ test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wi
   await page.getByRole('button', { name: 'Weiter' }).click()
   // Schritt mit eigener Komponente: Ernährungsform ist Pflicht
   await expect(page.getByRole('heading', { name: 'Tempo und Ernährungsform' })).toBeVisible()
+  // Unverträglichkeiten gehören nicht in die Einrichtung, nur auf die Seite Ernährung
+  await expect(page.getByRole('group', { name: /Unverträglichkeiten/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.getByRole('alert')).toHaveText('Bitte eine Ernährungsform wählen.')
   await page.getByRole('button', { name: 'Mischkost' }).click()
@@ -606,6 +608,15 @@ test('Budget: Bedarf aus Profil und Gewicht, Tempo, Wochenschnitt, Filter nach E
   const ziel = page.getByRole('region', { name: 'Tempo und Ernährungsform' })
   await expect(ziel.getByRole('button', { name: /0,5 kg pro Woche/ })).toHaveAttribute('aria-pressed', 'true')
   await ziel.getByRole('button', { name: /0,25 kg pro Woche/ }).click()
+  // Unverträglichkeiten stehen auf der Seite und werden mitgespeichert
+  const avoid = ziel.getByRole('group', { name: /Unverträglichkeiten/ })
+  await avoid.getByRole('button', { name: 'Gluten' }).click()
+  await ziel.getByRole('button', { name: 'Speichern' }).click()
+  await expect(ziel.getByRole('status')).toHaveText('Gespeichert.')
+  await page.reload()
+  await nav(page, 'Ernährung').click()
+  await expect(avoid.getByRole('button', { name: 'Gluten' })).toHaveAttribute('aria-pressed', 'true')
+  await avoid.getByRole('button', { name: 'Gluten' }).click()
   await ziel.getByRole('button', { name: 'Speichern' }).click()
   await expect(ziel.getByRole('status')).toHaveText('Gespeichert.')
   const slower = Math.round((tdee - 275) / 10) * 10

@@ -1,6 +1,7 @@
 <script lang="ts">
   // Tempo, Ernährungsform und Unverträglichkeiten. In der Einrichtung als Schritt des Moduls
-  // (onvalidate speichert), auf der Seite mit eigenem Knopf.
+  // (onvalidate speichert), auf der Seite mit eigenem Knopf. Unverträglichkeiten gibt es nur
+  // auf der Seite: sie filtern die Lebensmittelsuche und gehören nicht zum Einstieg.
   import { onMount, untrack } from 'svelte'
   import type { OnboardingStepProps } from '../../web/src/lib/registry'
   import { ALLERGENS, fmt, type Diet } from './foods'
@@ -17,6 +18,7 @@
   let error = $state('')
   let saved = $state(false)
   let loaded = false
+  const inSetup = $derived(!onsaved)
 
   function fill() {
     const s = ziel.settings
@@ -54,7 +56,11 @@
       error = TE.errDiet
       return false
     }
-    const patch = { pace: paces.length ? chosenPace : 0, diet, avoid: avoid.length ? [...avoid] : null }
+    const patch = {
+      pace: paces.length ? chosenPace : 0,
+      diet,
+      ...(inSetup ? {} : { avoid: avoid.length ? [...avoid] : null }),
+    }
     const s = ziel.settings
     // neues Tempo: Plan beginnt neu; nur Ernährungsform geändert: Plan läuft weiter
     if (!s || !s.plan_start || s.pace !== patch.pace) await restartPlan(patch)
@@ -97,6 +103,7 @@
     </div>
   </fieldset>
 
+  {#if !inSetup}
   <fieldset class="group">
     <legend>{TE.avoidTitle}</legend>
     <div class="chips">
@@ -113,6 +120,7 @@
     </div>
     <p class="small muted">{TE.avoidHint}</p>
   </fieldset>
+  {/if}
 
   {#if error}<p class="banner error" role="alert">{error}</p>{/if}
   {#if saved}<p class="small" role="status">{TE.settingsSaved}</p>{/if}
