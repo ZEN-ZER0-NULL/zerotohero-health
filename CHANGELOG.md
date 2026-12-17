@@ -6,7 +6,7 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 
 ### Geändert
 - Ernährung: Die Einrichtung fragt keine Unverträglichkeiten mehr ab. Sie stehen auf der Seite Ernährung und filtern dort weiter die Suche.
-- Neues Logo: Streak-Kreis wie bei NutriFree, darin ein grünes Herz.
+- Neues Logo: außen ein grüner Ring aus sieben Segmenten (Wochentage), innen zwei Fortschrittsringe in Pfirsich und Blau, in der Mitte ein rosa Herz.
 
 ## 1.0.0 – 2026-12-14
 
