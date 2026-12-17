@@ -1,18 +1,16 @@
 <script lang="ts">
-  // Kachel unter „Heute“: Budget, getrackt und übrig, mit Fortschrittsring.
+  // Kachel unter „Heute“: Budget, getrackt und übrig, mit Balken.
   import { onMount } from 'svelte'
   import { TE } from './texte'
   import { fmt } from './foods'
   import { forDay, totals } from './entries'
   import { diary, loadDiary } from './entries.svelte'
   import { currentBudget, loadZiel } from './ziel.svelte'
-  import { ringShare } from './ring'
+  import { budgetShare } from './anteil'
   import { localDate } from '../../web/src/lib/dates'
 
   const sum = $derived(totals(forDay(diary.entries, localDate())))
   const b = $derived(currentBudget())
-  const R = 50
-  const C = 2 * Math.PI * R
   onMount(() => {
     void loadDiary()
     void loadZiel()
@@ -21,40 +19,27 @@
 
 {#if b.ok}
   {@const rest = b.budget - sum.kcal}
-  {@const ring = ringShare(sum.kcal, b.budget)}
-  <div class="budget">
-    <div class="ring" class:over={ring.over}>
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r={R} class="track" />
-        <circle cx="60" cy="60" r={R} class="value" stroke-dasharray={C} stroke-dashoffset={C * (1 - ring.share)} />
-      </svg>
-      <p class="kcal"><strong>{fmt(Math.abs(rest), 0)}</strong> <span>{TE.kcal} {rest >= 0 ? TE.left.toLowerCase() : TE.over.toLowerCase()}</span></p>
-    </div>
-    <dl class="stats">
-      <div><dt>{TE.eaten}</dt><dd>{fmt(sum.kcal, 0)}</dd></div>
-      <div><dt>{TE.budget}</dt><dd>{fmt(b.budget, 0)}</dd></div>
-    </dl>
-  </div>
+  {@const bar = budgetShare(sum.kcal, b.budget)}
+  <p class="kcal"><strong>{fmt(Math.abs(rest), 0)}</strong> {TE.kcal} {rest >= 0 ? TE.left.toLowerCase() : TE.over.toLowerCase()}</p>
+  <div class="track" class:over={bar.over} aria-hidden="true"><div class="fill" style:width="{bar.share * 100}%"></div></div>
+  <dl class="stats">
+    <div><dt>{TE.eaten}</dt><dd>{fmt(sum.kcal, 0)}</dd></div>
+    <div><dt>{TE.budget}</dt><dd>{fmt(b.budget, 0)}</dd></div>
+  </dl>
 {:else if sum.kcal > 0}
-  <p class="kcal plain"><strong>{fmt(sum.kcal, 0)}</strong> {TE.kcal} {TE.eaten.toLowerCase()}</p>
+  <p class="kcal"><strong>{fmt(sum.kcal, 0)}</strong> {TE.kcal} {TE.eaten.toLowerCase()}</p>
 {:else}
   <p class="small muted">{TE.nothingTracked}</p>
 {/if}
 
 <style>
-  .budget { display: flex; align-items: center; gap: var(--space-5); }
-  .ring { position: relative; width: 128px; height: 128px; flex: none; }
-  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .ring circle { fill: none; stroke-width: 11; stroke-linecap: round; }
-  .track { stroke: var(--fill); }
-  .value { stroke: var(--accent, var(--primary)); transition: stroke-dashoffset .4s ease; }
-  .over .value { stroke: var(--peach); }
-  .kcal { margin: 0; }
-  .ring .kcal { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
-  .kcal strong { font-size: var(--fs-xl); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
-  .ring .kcal span { font-size: var(--fs-xs); color: var(--fg-muted); }
-  .stats { flex: 1; margin: 0; display: grid; gap: var(--space-2); }
-  .stats div { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--fs-sm); }
+  .kcal { margin: 0 0 var(--space-3); }
+  .kcal strong { font-size: var(--fs-2xl); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+  .track { height: 12px; background: var(--fill); border-radius: var(--radius-bar); overflow: hidden; }
+  .fill { height: 100%; background: var(--accent, var(--primary)); transition: width .4s ease; }
+  .over .fill { background: var(--peach); }
+  .stats { margin: var(--space-3) 0 0; display: flex; gap: var(--space-6); }
+  .stats div { display: flex; gap: var(--space-2); align-items: baseline; font-size: var(--fs-sm); }
   .stats dt { color: var(--fg-muted); }
   .stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 </style>

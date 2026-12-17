@@ -70,8 +70,8 @@
 
 <style>
   .big { font-size: 1.4rem; font-variant-numeric: tabular-nums; margin: 0; }
-  .track { height: 10px; border-radius: 99px; background: var(--fill); overflow: hidden; }
-  .fill { height: 100%; border-radius: 99px; background: var(--mauve); }
+  .track { height: 10px; border-radius: var(--radius-bar); background: var(--fill); overflow: hidden; }
+  .fill { height: 100%; border-radius: var(--radius-bar); background: var(--mauve); }
   .group { border: 0; padding: 0; margin: 0; }
   .group legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
   h3 { margin: 0; font-size: 1rem; }

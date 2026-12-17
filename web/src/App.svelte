@@ -78,6 +78,11 @@
     ...view.menu.map((m) => ({ id: 'mod:' + m.module, label: m.label, icon: m.icon, accent: m.accent as string })),
     { id: 'account', label: T.navAccount, icon: PERSON, accent: 'primary' },
   ])
+  // Modulseiten färben ihre Kartenrahmen in der Akzentfarbe des Moduls; Kernseiten wechseln die Markenfarben ab
+  const pageAccent = $derived.by(() => {
+    const m = view.menu.find((x) => 'mod:' + x.module === tab)
+    return m ? `var(--${m.accent})` : undefined
+  })
   const page = $derived.by(() => {
     const m = view.menu.find((x) => 'mod:' + x.module === tab)
     return m ? findComponent(m.module, m.page) : null
@@ -124,7 +129,7 @@
     </button>
   </header>
 
-  <main>
+  <main style:--accent={pageAccent}>
     {#if update.available}
       <div class="banner warn" role="status">
         <span>{T.updateAvailable}</span>
@@ -205,12 +210,6 @@
 
 <style>
   .date { margin: var(--space-2) 0 0; }
-  /* Kachel: Akzent als Titelfarbe und schwacher Lichtschein statt Randstreifen */
-  .tile {
-    background:
-      radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
-      var(--surface);
-  }
-  .tile h2 { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--accent); }
-  .tabbar button.active { color: var(--on-primary); background: var(--accent); box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .tile h2 { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--fg-2); }
+  .tabbar button.active { color: var(--accent); border-top-color: var(--accent); }
 </style>

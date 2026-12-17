@@ -125,7 +125,7 @@
 
 <style>
   .items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .item-card { border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  .item-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .lead { font-weight: 600; }
   h3 { margin: 0; font-size: 1rem; }

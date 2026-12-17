@@ -36,6 +36,6 @@
   .list { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
   .item { display: flex; width: 100%; text-align: left; gap: 10px; min-height: 56px; padding: 8px 4px; background: none; border: 0; border-bottom: 1px solid var(--line); color: inherit; font: inherit; cursor: pointer; }
   .title { display: block; }
-  .tag { margin-left: 8px; font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: var(--fill); color: var(--green); }
+  .tag { margin-left: 8px; font-size: .75rem; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--fill); color: var(--green); }
   p { margin: 0; }
 </style>

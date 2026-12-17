@@ -70,6 +70,6 @@
 </Sheet>
 
 <style>
-  .cam { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: var(--crust); }
+  .cam { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); background: var(--crust); }
   form.row { align-items: flex-end; }
 </style>

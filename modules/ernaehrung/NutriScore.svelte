@@ -8,7 +8,7 @@
 <span class="ns ns-{grade}" aria-label={TE.nutriscore(g)} title={TE.nutriscore(g)}>{g}</span>
 
 <style>
-  .ns { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 8px; font-weight: 800; font-size: .9rem; color: var(--on-primary); }
+  .ns { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: var(--radius-sm); font-weight: 800; font-size: .9rem; color: var(--on-primary); }
   .ns-a { background: var(--green); }
   .ns-b { background: var(--teal); }
   .ns-c { background: var(--yellow); }
