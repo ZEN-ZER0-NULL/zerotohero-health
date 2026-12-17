@@ -250,7 +250,7 @@ Gebaut wird in sechs Etappen; jede endet mit einem lauffähigen Stand und grüne
 5. **Motivation und Alltag:** Streaks mit Joker-Tag, Kalender, Wochenbericht, Urlaubsmodus, Push-Erinnerungen. Ergebnis: Version 1.0; NutriFree und STRIKES werden archiviert.
 6. **Ergänzungen:** (BLS-Import ist mit Etappe 3 vorgezogen, Entscheidung 31.)
 
-Nach Version 1.0, ohne feste Reihenfolge: Rezepte, Einkaufsliste und Meal Prep, Mikronährstoffe, Vorlagen, Mehrsprachigkeit.
+Nach Version 1.0, ohne feste Reihenfolge: Rezepte, Einkaufsliste und Meal Prep, Mikronährstoffe, Vorlagen, Mehrsprachigkeit, Fortschrittskreise im Dashboard (Fortschritt als Ring wie im Logo, Idee aus dem Alphatest, noch nicht geplant).
 
 Jede Etappe bekommt vor dem Start Abnahmekriterien in `docs/etappen.md` im Repo; die für Etappe 1 stehen fest. Regeln fürs Bauen stehen in `CLAUDE.md` im Repo.
 
