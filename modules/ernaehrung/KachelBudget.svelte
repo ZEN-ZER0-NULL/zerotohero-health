@@ -33,12 +33,12 @@
 {/if}
 
 <style>
-  .kcal { margin: 0 0 var(--space-3); }
-  .kcal strong { font-size: var(--fs-2xl); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
-  .track { height: 12px; background: var(--fill); border-radius: var(--radius-bar); overflow: hidden; }
+  .kcal { margin: var(--space-2) 0 var(--space-3); font-weight: 600; color: var(--fg-2); }
+  .kcal strong { font-size: var(--fs-hero); font-weight: 800; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -.05em; line-height: .95; margin-right: 6px; }
+  .track { height: 8px; background: var(--fill-strong); border-radius: var(--radius-bar); overflow: hidden; }
   .fill { height: 100%; background: var(--accent, var(--primary)); transition: width .4s ease; }
   .over .fill { background: var(--peach); }
-  .stats { margin: var(--space-3) 0 0; display: flex; gap: var(--space-6); }
+  .stats { margin: var(--space-3) 0 0; display: flex; justify-content: space-between; gap: var(--space-4); }
   .stats div { display: flex; gap: var(--space-2); align-items: baseline; font-size: var(--fs-sm); }
   .stats dt { color: var(--fg-muted); }
   .stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }

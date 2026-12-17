@@ -34,7 +34,7 @@
   }
 </script>
 
-<section class="card stack" aria-label={T.progress}>
+<section class="card stack" aria-label={T.progress} id="gewicht">
   <h2>{T.progress}</h2>
   <form class="row" onsubmit={submit}>
     <label class="field grow">

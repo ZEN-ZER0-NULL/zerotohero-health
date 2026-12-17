@@ -39,6 +39,8 @@ describe('Modul-Register mit Testmodul', () => {
   })
   it('erscheint auf dem Dashboard', () => {
     expect(dashboardTiles(mods)).toEqual([{ module: 'testmodul', accent: 'green', tile: { id: 'heute', title: 'Test heute', component: 'Kachel' } }])
+    // eigene Farbe der Kachel geht vor der Modulfarbe
+    expect(dashboardTiles([mod({ tiles: [{ id: 'w', title: 'W', component: 'Kachel', accent: 'sky' }] })])[0].accent).toBe('sky')
   })
   it('Kacheln nach Bereich: „today“ oben, sonst nach „Fortschritt“ (Plan: Dashboard)', () => {
     const tiles = dashboardTiles([
@@ -49,6 +51,12 @@ describe('Modul-Register mit Testmodul', () => {
     expect(tilesIn(tiles, 'more').map((t) => t.tile.id)).toEqual(['woche'])
     expect(problems(() => validateModules([{ folder: 'testmodul', description: mod({ tiles: [{ id: 'x', title: 'X', component: 'Kachel', area: 'oben' as 'today' }] }) }]))).toEqual([
       'Modul „testmodul“: Kachel „x“ hat einen unbekannten Bereich „oben“.',
+    ])
+    expect(problems(() => validateModules([{ folder: 'testmodul', description: mod({ tiles: [{ id: 'x', title: 'X', component: 'Kachel', size: 'riesig' as 'wide' }] }) }]))).toEqual([
+      'Modul „testmodul“: Kachel „x“ hat eine unbekannte Breite „riesig“.',
+    ])
+    expect(problems(() => validateModules([{ folder: 'testmodul', description: mod({ tiles: [{ id: 'x', title: 'X', component: 'Kachel', accent: 'pink' as 'sky' }] }) }]))).toEqual([
+      'Modul „testmodul“: Kachel „x“ hat eine Farbe außerhalb der Palette.',
     ])
   })
   it('abgeschaltet: weder im Menü noch auf dem Dashboard', () => {

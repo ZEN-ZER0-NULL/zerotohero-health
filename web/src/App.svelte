@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte'
   import { auth, logout } from './lib/auth.svelte'
   import { engine, syncState } from './lib/sync.svelte'
   import { update } from './lib/update.svelte'
@@ -21,6 +22,8 @@
   import Privacy from './components/Privacy.svelte'
   import AdminOperator from './components/AdminOperator.svelte'
   import ProfileCard from './components/ProfileCard.svelte'
+  import WeekStrip from './components/WeekStrip.svelte'
+  import Sheet from './components/Sheet.svelte'
   import AccountData from './components/AccountData.svelte'
   import { profile, loadProfile, afterSync as profileAfterSync } from './lib/profile.svelte'
   import { localDate, shortDate } from './lib/dates'
@@ -56,6 +59,18 @@
     if (tab.startsWith('mod:') && !view.menu.some((m) => 'mod:' + m.module === tab)) tab = 'start'
   })
 
+  // Eintragen-Knopf: führt zur Seite des gewählten Bereichs; Gewicht liegt auf der Startseite
+  let fabOpen = $state(false)
+  async function pick(target: string) {
+    fabOpen = false
+    if (target !== 'weight') return go(target)
+    go('start')
+    await tick()
+    const card = document.getElementById('gewicht')
+    card?.scrollIntoView({ block: 'center' })
+    card?.querySelector('input')?.focus()
+  }
+
   function go(t: string) {
     tab = t
     window.scrollTo(0, 0)
@@ -73,10 +88,10 @@
   const CALENDAR = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'
   const PERSON = 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z'
   const tabs = $derived([
-    { id: 'start', label: T.navStart, icon: HOME, accent: 'primary' },
-    { id: 'calendar', label: T.navCalendar, icon: CALENDAR, accent: 'primary' },
+    { id: 'start', label: T.navStart, icon: HOME, accent: 'pink' },
+    { id: 'calendar', label: T.navCalendar, icon: CALENDAR, accent: 'pink' },
     ...view.menu.map((m) => ({ id: 'mod:' + m.module, label: m.label, icon: m.icon, accent: m.accent as string })),
-    { id: 'account', label: T.navAccount, icon: PERSON, accent: 'primary' },
+    { id: 'account', label: T.navAccount, icon: PERSON, accent: 'pink' },
   ])
   // Modulseiten färben ihre Kartenrahmen in der Akzentfarbe des Moduls; Kernseiten wechseln die Markenfarben ab
   const pageAccent = $derived.by(() => {
@@ -91,8 +106,8 @@
 
 {#snippet tile(t: { module: string; accent: string; tile: TileDef })}
   {@const Tile = findComponent(t.module, t.tile.component)}
-  <section class="card tile" aria-label={t.tile.title} style:--accent="var(--{t.accent})">
-    <h2>{t.tile.title}</h2>
+  <section class="card tile" class:wide={t.tile.size === 'wide'} aria-label={t.tile.title} style:--accent="var(--{t.accent})">
+    <h2 class="label">{t.tile.title}</h2>
     {#if Tile}<Tile />{/if}
   </section>
 {/snippet}
@@ -112,6 +127,19 @@
 {:else if needsDisclaimer}
   <Disclaimer />
 {:else}
+  <header class="topbar">
+    <span class="today">{shortDate(localDate())}</span>
+    <button
+      class="sync"
+      class:off={!syncState.online}
+      class:busy={syncState.syncing}
+      onclick={() => engine.sync()}
+      aria-label={T.syncNow}
+      data-testid="sync-status"
+    >
+      <i></i>{!syncState.online ? T.offline : syncState.pending ? T.waiting(syncState.pending) : T.synced}
+    </button>
+  </header>
   <main style:--accent={pageAccent}>
     {#if update.available}
       <div class="banner warn" role="status">
@@ -128,11 +156,13 @@
     {/if}
 
     {#if tab === 'start'}
-      <p class="muted small date">{shortDate(localDate())}</p>
       <h1>{T.today}</h1>
-      {#each tilesIn(view.tiles, 'today') as t (t.module + '/' + t.tile.id)}
-        {@render tile(t)}
-      {/each}
+      <WeekStrip />
+      <div class="bento">
+        {#each tilesIn(view.tiles, 'today') as t (t.module + '/' + t.tile.id)}
+          {@render tile(t)}
+        {/each}
+      </div>
       <StreakCard />
       <ReportCard />
       <WeightCard />
@@ -176,41 +206,42 @@
     {/if}
   </main>
 
-  <!-- Dock unten: Marke, Navigation und Abgleich-Status an einer Stelle, im Daumenbereich -->
-  <div class="dock">
-    <div class="dock-brand">
-      <span class="logo"><img src="./icon.svg" alt="" /></span>
-      <strong>{T.brand}</strong>
-    </div>
-    <nav class="tabbar" aria-label="Navigation">
-      {#each tabs as t (t.id)}
-        <button
-          class:active={tab === t.id}
-          style:--accent="var(--{t.accent})"
-          aria-current={tab === t.id ? 'page' : undefined}
-          onclick={() => go(t.id)}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
-          {t.label}
-        </button>
-      {/each}
-    </nav>
-    <button
-      class="sync"
-      class:off={!syncState.online}
-      class:busy={syncState.syncing}
-      onclick={() => engine.sync()}
-      aria-label={T.syncNow}
-      data-testid="sync-status"
-    >
-      <i></i>{!syncState.online ? T.offline : syncState.pending ? T.waiting(syncState.pending) : T.synced}
-    </button>
-  </div>
+  <nav class="tabbar" aria-label="Navigation">
+    {#each tabs as t (t.id)}
+      <button
+        class:active={tab === t.id}
+        style:--accent="var(--{t.accent})"
+        aria-current={tab === t.id ? 'page' : undefined}
+        onclick={() => go(t.id)}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
+        {t.label}
+      </button>
+    {/each}
+  </nav>
+
+  {#if tab === 'start' || tab.startsWith('mod:')}
+    <button class="fab" type="button" onclick={() => (fabOpen = true)} aria-label={T.fabLabel} data-testid="fab"><span aria-hidden="true">+</span>{T.fab}</button>
+  {/if}
+  {#if fabOpen}
+    <Sheet title={T.fabTitle} onclose={() => (fabOpen = false)}>
+      <div class="pick">
+        {#each view.menu as m (m.module)}
+          <button class="btn big secondary" type="button" style:--accent="var(--{m.accent})" onclick={() => pick('mod:' + m.module)}><i></i>{m.label}</button>
+        {/each}
+        <button class="btn big secondary" type="button" style:--accent="var(--mauve)" onclick={() => pick('weight')}><i></i>{T.fabWeight}</button>
+      </div>
+    </Sheet>
+  {/if}
 {/if}
 
 <style>
-  .date { margin: var(--space-2) 0 0; }
-  .tile h2 { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--fg-2); }
-  .tabbar button.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
-  .tabbar button.active::before { background: var(--accent); }
+  h1 { margin: var(--space-1) 2px var(--space-3); }
+  .bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); margin-bottom: var(--gap); }
+  .bento .tile { margin: 0; }
+  .bento .tile.wide { grid-column: 1 / -1; order: -1; }
+  .tabbar button.active svg { color: var(--accent); }
+  .pick { display: grid; gap: var(--space-2); }
+  .pick .btn { justify-content: flex-start; gap: 12px; }
+  .pick i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
 </style>

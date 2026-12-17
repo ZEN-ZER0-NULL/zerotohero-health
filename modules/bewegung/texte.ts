@@ -69,6 +69,7 @@ export const TB = {
   kcalShort: (kcal: number) => `${kcal} kcal`,
   tileWeek: (done: number, goal: number) => `${done} von ${goal} ${goal === 1 ? 'Training' : 'Trainings'} diese Woche`,
   tileToday: (min: number) => `Heute ${min} min`,
+  tileWeekShort: (goal: number) => (goal === 1 ? 'Training diese Woche' : 'Trainings diese Woche'),
   confirmDeleteEntry: (name: string) => `Training „${name}“ löschen?`,
   // Abläufe und Timer
   routinesTitle: 'Abläufe',

@@ -26,7 +26,7 @@
   const time = (ms?: number) => (ms ? new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '')
 </script>
 
-<div class="stack water">
+<div class="stack water" class:compact>
   <p class="amount"><strong data-testid="water-ml">{fmt(total, 0)}</strong> {goal ? TE.waterOf('', fmt(goal, 0)).trim() : 'ml'}</p>
   {#if goal}
     <div class="track" role="progressbar" aria-label={TE.waterTitle} aria-valuemin="0" aria-valuemax={goal} aria-valuenow={total}>
@@ -57,7 +57,11 @@
 
 <style>
   .amount { margin: 0; }
-  .amount strong { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+  .amount { color: var(--fg-2); font-weight: 600; font-size: var(--fs-sm); }
+  .amount strong { font-size: var(--fs-xl); font-weight: 800; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -.04em; margin-right: 4px; }
+  .compact .amount strong { display: block; margin: var(--space-2) 0 2px; }
+  .compact .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .compact .chip { padding: 0 4px; font-size: .8rem; white-space: nowrap; }
   .track { height: 8px; border-radius: var(--radius-bar); background: var(--fill); overflow: hidden; }
   .fill { height: 100%; border-radius: var(--radius-bar); background: var(--sky); }
   .own { align-items: flex-end; }

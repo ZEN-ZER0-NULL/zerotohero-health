@@ -110,5 +110,5 @@
   .group { border: 0; padding: 0; margin: 0; }
   .group legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
   .check { display: flex; gap: 10px; align-items: center; min-height: 44px; margin-top: 6px; }
-  .check input { width: 20px; height: 20px; accent-color: var(--mauve); }
+  .check input { width: 20px; height: 20px; accent-color: var(--c-ernaehrung); }
 </style>

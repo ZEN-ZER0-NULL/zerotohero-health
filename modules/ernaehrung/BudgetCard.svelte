@@ -80,7 +80,7 @@
   .over { color: var(--peach); }
   .track { height: 10px; border-radius: var(--radius-bar); background: var(--fill); overflow: hidden; }
   .small-track { height: 6px; margin-top: 4px; }
-  .fill { height: 100%; border-radius: var(--radius-bar); background: var(--mauve); }
+  .fill { height: 100%; border-radius: var(--radius-bar); background: var(--c-ernaehrung); }
   .macro { font-size: .9rem; }
   .val { font-variant-numeric: tabular-nums; color: var(--fg-2); }
   .week p { margin: 4px 0 0; }

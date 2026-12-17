@@ -138,7 +138,7 @@ test('Gewicht eintragen, ändern, vom Server laden', async ({ page }) => {
   await page.getByRole('button', { name: /^Eintrag vom .* löschen$/ }).click()
   await expect(page.getByTestId('weight-empty')).toBeVisible()
   await page.getByLabel('Gewicht in kg').fill('92,4')
-  await page.getByRole('button', { name: 'Eintragen' }).click()
+  await page.getByRole('button', { name: 'Eintragen', exact: true }).click()
   await expect(page.getByTestId('weight-today')).toHaveText('Heute: 92,4 kg')
   await expect(page.getByTestId('week-avg')).toContainText('92,4 kg')
   await expect(page.getByTestId('sync-status')).toHaveText('Synchron')
@@ -468,7 +468,7 @@ test('Lebensmittel: Barcode über den eigenen Server, eigene Fassung, eigenes Le
   const details = page.getByRole('dialog', { name: 'Haferdrink' })
   await expect(details).toContainText('Open Food Facts')
   await expect(details.getByTestId('citation')).toContainText('ODbL')
-  await expect(details.getByRole('button', { name: 'Eintragen' })).toBeVisible()
+  await expect(details.getByRole('button', { name: 'Eintragen', exact: true })).toBeVisible()
   await expect(details.getByLabel('Nutri-Score B')).toBeVisible()
   await expect(details.getByRole('row', { name: /Energie/ })).toContainText('46')
 
@@ -546,7 +546,7 @@ test('Tagebuch: Mahlzeiten, Wie gestern, auf heute kopieren, Favorit, Schnellein
   const entry = page.getByRole('dialog', { name: 'Haferflocken' })
   await entry.getByLabel('Menge in g').fill('50')
   await expect(entry.getByTestId('preview-kcal')).toHaveText('186 kcal')
-  await entry.getByRole('button', { name: 'Eintragen' }).click()
+  await entry.getByRole('button', { name: 'Eintragen', exact: true }).click()
   await expect(meal('Abendessen')).toContainText('186 kcal')
   await expect(page.getByTestId('day-kcal')).toHaveText('686')
 
@@ -556,7 +556,7 @@ test('Tagebuch: Mahlzeiten, Wie gestern, auf heute kopieren, Favorit, Schnellein
   await add.getByRole('list', { name: 'Lebensmittel' }).getByRole('button', { name: /Haferflocken/ }).click()
   await entry.getByRole('button', { name: '☆ Als Favorit merken' }).click()
   await expect(entry.getByRole('button', { name: '★ Favorit' })).toBeVisible()
-  await entry.getByRole('button', { name: 'Eintragen' }).click()
+  await entry.getByRole('button', { name: 'Eintragen', exact: true }).click()
   await expect(page.getByTestId('day-kcal')).toHaveText('1.058')
   await page.getByRole('button', { name: 'Snacks: hinzufügen' }).click()
   await expect(add.getByRole('region', { name: 'Favoriten' })).toContainText('Haferflocken')
@@ -684,7 +684,7 @@ test('Wasser und Fasten: Ziel nach EFSA, Kachel, Kennzahl, Timer', async ({ page
   await nav(page, 'Ernährung').click()
   const card = page.getByRole('region', { name: 'Wasser', exact: true })
   await card.getByLabel('Andere Menge in ml').fill('400')
-  await card.getByRole('button', { name: 'Eintragen' }).click()
+  await card.getByRole('button', { name: 'Eintragen', exact: true }).click()
   await expect(card.getByTestId('water-ml')).toHaveText('650')
   await card.getByRole('button', { name: /^250 ml von .* löschen$/ }).click()
   await expect(card.getByTestId('water-ml')).toHaveText('400')
@@ -1507,4 +1507,27 @@ test.describe('Ein Tag im Leben', () => {
     expect(await run(await at(1, 15))).toBe(0)
     expect(await run(await at(1, 19))).toBe(0)
   })
+})
+
+test('Startseite: Wochenleiste und Eintragen-Knopf führen zum Bereich', async ({ page }) => {
+  await registerWithNutrition(page, { bewegung: true })
+  await nav(page, 'Start').click()
+  // Wochenleiste: sieben Tage, heute markiert, noch nichts getrackt
+  const week = page.getByTestId('week-strip')
+  await expect(week.getByRole('listitem')).toHaveCount(7)
+  await expect(week.getByRole('listitem', { name: /: nichts getrackt$/ })).toHaveCount(7)
+
+  // Eintragen → Bewegung öffnet die Seite des Moduls
+  await page.getByTestId('fab').click()
+  const sheet = page.getByRole('dialog', { name: 'Was möchtest du eintragen?' })
+  await sheet.getByRole('button', { name: 'Bewegung' }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Bewegung', level: 1 })).toBeVisible()
+
+  // Eintragen → Gewicht springt zur Gewichtskarte und setzt den Fokus ins Feld
+  await page.getByTestId('fab').click()
+  await page.getByRole('dialog', { name: 'Was möchtest du eintragen?' }).getByRole('button', { name: 'Gewicht' }).click()
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible()
+  await expect(page.locator('#gewicht input')).toBeFocused()
+
 })
