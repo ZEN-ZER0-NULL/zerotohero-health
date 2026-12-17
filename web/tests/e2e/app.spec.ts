@@ -1524,7 +1524,11 @@ test('Startseite: Wochenleiste und Eintragen-Knopf führen zum Bereich', async (
   await expect(sheet).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Bewegung', level: 1 })).toBeVisible()
 
+  // nur auf der Startseite
+  await expect(page.getByTestId('fab')).toHaveCount(0)
+
   // Eintragen → Gewicht springt zur Gewichtskarte und setzt den Fokus ins Feld
+  await nav(page, 'Start').click()
   await page.getByTestId('fab').click()
   await page.getByRole('dialog', { name: 'Was möchtest du eintragen?' }).getByRole('button', { name: 'Gewicht' }).click()
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible()
