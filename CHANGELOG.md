@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## Unveröffentlicht
+
+### Geändert
+- Ernährung: Die Einrichtung fragt keine Unverträglichkeiten mehr ab. Sie stehen auf der Seite Ernährung und filtern dort weiter die Suche.
+
 ## 1.0.0 – 2026-12-14
 
 Erste Version für den Alltag. Grundlage sind die Etappen 1 bis 5 aus [`docs/etappen.md`](docs/etappen.md).
