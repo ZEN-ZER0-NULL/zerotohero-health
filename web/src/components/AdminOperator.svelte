@@ -10,10 +10,16 @@
   let busy = $state(false)
   let error = $state('')
   let saved = $state(false)
+  // Bis der gespeicherte Stand da ist, bleibt das Formular gesperrt; sonst überschreibt er die Eingabe.
+  let loaded = $state(false)
 
   onMount(async () => {
-    const op = await getOperator()
-    if (op) ({ name, contact } = op)
+    try {
+      const op = await getOperator()
+      if (op) ({ name, contact } = op)
+    } finally {
+      loaded = true
+    }
   })
 
   async function save(e: SubmitEvent) {
@@ -36,11 +42,11 @@
   <h2>{T.operatorTitle}</h2>
   <p class="small muted">{T.operatorHint}</p>
   <form class="stack" onsubmit={save} novalidate>
-    <label class="field"><span>{T.operatorName}</span><input type="text" maxlength="200" bind:value={name} /></label>
-    <label class="field"><span>{T.operatorContact}</span><input type="text" maxlength="200" bind:value={contact} /></label>
+    <label class="field"><span>{T.operatorName}</span><input type="text" maxlength="200" bind:value={name} disabled={!loaded} /></label>
+    <label class="field"><span>{T.operatorContact}</span><input type="text" maxlength="200" bind:value={contact} disabled={!loaded} /></label>
     {#if error}<p class="banner error" role="alert">{error}</p>{/if}
     {#if saved}<p class="small" role="status">{T.operatorSaved}</p>{/if}
-    <button class="btn" type="submit" disabled={busy}>{T.operatorSave}</button>
+    <button class="btn" type="submit" disabled={busy || !loaded}>{T.operatorSave}</button>
   </form>
 </section>
 
