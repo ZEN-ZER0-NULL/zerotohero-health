@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="0 to Hero – Health: Ernährung und Bewegung tracken, auf deinem eigenen Server" width="100%">
+  <img src="docs/banner.svg" alt="Zero to Hero Health: Ernährung und Bewegung tracken, auf deinem eigenen Server" width="100%">
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 
 ---
 
-**0 to Hero – Health** ist eine quelloffene Plattform zum Selbsthosten. Sie hilft dir, Gewicht, Ernährung und Training zu tracken. Die Daten liegen auf deinem eigenen Server, lassen sich vollständig herunterladen und löschen. Eine Instanz kann mehrere Personen haben, etwa Familie oder Freunde. Die App besteht aus Modulen, und jede Person schaltet nur ein, was sie braucht.
+**Zero to Hero Health** ist eine quelloffene Plattform zum Selbsthosten. Sie hilft dir, Gewicht, Ernährung und Training zu tracken. Die Daten liegen auf deinem eigenen Server, lassen sich vollständig herunterladen und löschen. Eine Instanz kann mehrere Personen haben, etwa Familie oder Freunde. Die App besteht aus Modulen, und jede Person schaltet nur ein, was sie braucht.
 
 > [!IMPORTANT]
 > **Kein Medizinprodukt.** Die App erfasst und zeigt an. Sie stellt keine Diagnosen und gibt keine Therapie- oder Dosishinweise.
