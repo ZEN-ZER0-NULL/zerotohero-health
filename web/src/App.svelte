@@ -112,23 +112,6 @@
 {:else if needsDisclaimer}
   <Disclaimer />
 {:else}
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo"><img src="./icon.svg" alt="" /></span>
-      <div><strong>{T.brand}</strong><small>{T.brandSub}</small></div>
-    </div>
-    <button
-      class="sync"
-      class:off={!syncState.online}
-      class:busy={syncState.syncing}
-      onclick={() => engine.sync()}
-      aria-label={T.syncNow}
-      data-testid="sync-status"
-    >
-      <i></i>{!syncState.online ? T.offline : syncState.pending ? T.waiting(syncState.pending) : T.synced}
-    </button>
-  </header>
-
   <main style:--accent={pageAccent}>
     {#if update.available}
       <div class="banner warn" role="status">
@@ -193,23 +176,40 @@
     {/if}
   </main>
 
-  <nav class="tabbar" aria-label="Navigation">
-    {#each tabs as t (t.id)}
-      <button
-        class:active={tab === t.id}
-        style:--accent="var(--{t.accent})"
-        aria-current={tab === t.id ? 'page' : undefined}
-        onclick={() => go(t.id)}
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
-        {t.label}
-      </button>
-    {/each}
-  </nav>
+  <!-- Dock unten: Marke, Navigation und Abgleich-Status an einer Stelle, im Daumenbereich -->
+  <div class="dock">
+    <div class="dock-brand">
+      <span class="logo"><img src="./icon.svg" alt="" /></span>
+      <strong>{T.brand}</strong>
+    </div>
+    <nav class="tabbar" aria-label="Navigation">
+      {#each tabs as t (t.id)}
+        <button
+          class:active={tab === t.id}
+          style:--accent="var(--{t.accent})"
+          aria-current={tab === t.id ? 'page' : undefined}
+          onclick={() => go(t.id)}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
+          {t.label}
+        </button>
+      {/each}
+    </nav>
+    <button
+      class="sync"
+      class:off={!syncState.online}
+      class:busy={syncState.syncing}
+      onclick={() => engine.sync()}
+      aria-label={T.syncNow}
+      data-testid="sync-status"
+    >
+      <i></i>{!syncState.online ? T.offline : syncState.pending ? T.waiting(syncState.pending) : T.synced}
+    </button>
+  </div>
 {/if}
 
 <style>
   .date { margin: var(--space-2) 0 0; }
   .tile h2 { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--fg-2); }
-  .tabbar button.active { color: var(--accent); border-top-color: var(--accent); }
+  .tabbar button.active { color: var(--on-primary); background: var(--accent); box-shadow: inset 0 0 0 2px var(--on-primary); }
 </style>

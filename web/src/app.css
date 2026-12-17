@@ -61,7 +61,7 @@
 
   /* Bedienung */
   --touch: 56px;
-  --tabbar-h: 68px;
+  --tabbar-h: 160px;                     /* Höhe des Docks samt Markenleiste, für den Abstand unten */
   color-scheme: dark;
 }
 
@@ -70,7 +70,7 @@ html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body {
   margin: 0; color: var(--fg); font-family: var(--font);
   font-size: var(--fs-base); line-height: 1.5; -webkit-tap-highlight-color: transparent;
-  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 32px);
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
   min-height: 100dvh;
 }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 var(--space-3); }
@@ -87,33 +87,33 @@ a { color: var(--primary); }
 .row > .grow { flex: 1; min-width: 0; }
 .stack > * + * { margin-top: var(--space-3); }
 
-/* Kopfzeile */
-.topbar {
-  position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
-  padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-  backdrop-filter: blur(var(--blur)) saturate(1.4); -webkit-backdrop-filter: blur(var(--blur)) saturate(1.4);
-  border-bottom: 1px solid var(--line);
+/* Dock unten: Marke, Navigation und Abgleich-Status. Hängt wie die Karten am rechten Rand. */
+.dock {
+  position: fixed; bottom: 0; right: 0; left: var(--space-6); z-index: 5;
+  background: var(--brand); color: var(--on-primary);
+  padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
 }
-.brand { display: flex; gap: 10px; align-items: center; }
-.brand strong { letter-spacing: .14em; display: block; line-height: 1.1; font-size: .85rem; }
-.brand small { color: var(--fg-muted); font-size: var(--fs-xs); }
-.logo {
-  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px;
-  overflow: hidden;
+.dock-brand {
+  position: absolute; bottom: 100%; right: var(--space-6); left: 18%;
+  display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 var(--space-3);
+  background: var(--brand); color: var(--on-primary);
 }
-.logo img { width: 38px; height: 38px; display: block; }
+.dock-brand strong { letter-spacing: .14em; font-size: .95rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logo { display: grid; place-items: center; width: 30px; height: 30px; flex: none; overflow: hidden; }
+.logo img { width: 30px; height: 30px; display: block; }
 .sync {
-  display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--fg-2); background: var(--fill);
-  border-radius: var(--radius-pill); padding: 5px 12px; border: 1px solid var(--line); font-family: inherit; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 28px; margin-top: var(--space-1);
+  font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--on-primary); background: none;
+  border: 0; font-family: inherit; cursor: pointer;
 }
-.sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.sync i { order: 2; width: 72px; height: 8px; background: var(--green); border: 1px solid var(--on-primary); }
 .sync.off i { background: var(--yellow); }
 .sync.local i { background: var(--lavender); }
 .sync.busy i { background: var(--blue); animation: pulse 1s infinite alternate; }
+.dock :focus-visible { outline-color: var(--on-primary); }
 @keyframes pulse { to { opacity: .3; } }
 
-main { max-width: 640px; margin: 0 auto; padding: var(--space-4); }
+main { max-width: 640px; margin: 0 auto; padding: calc(var(--space-6) + env(safe-area-inset-top)) var(--space-4) var(--space-4); }
 
 .card {
   background: var(--surface); border: 0; border-radius: var(--radius-lg); padding: var(--space-5);
@@ -187,17 +187,14 @@ input::placeholder { color: var(--fg-faint); }
 .item .val { font-variant-numeric: tabular-nums; color: var(--fg-2); white-space: nowrap; }
 .pending-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); margin-left: 6px; vertical-align: middle; }
 
-/* Tabbar: gerade Leiste unten, aktive Seite mit Akzentbalken oben */
-.tabbar {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr);
-  background: var(--mantle); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
-}
+/* Navigation im Dock: eckige Kacheln, aktive Seite in ihrer Akzentfarbe */
+.tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .tabbar button {
-  min-height: var(--tabbar-h); background: none; border: 0; border-top: var(--frame) solid transparent; color: var(--fg-muted);
-  font: inherit; font-size: .72rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  cursor: pointer; transition: color .15s ease, border-color .15s ease;
+  min-height: var(--touch); padding: 6px 2px; background: var(--crust); border: 0; border-radius: 0; color: var(--fg-2);
+  font: inherit; font-size: .68rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  cursor: pointer; transition: background .15s ease, color .15s ease; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.tabbar button svg { width: 24px; height: 24px; }
+.tabbar button svg { width: 22px; height: 22px; flex: none; }
 .tabbar button.active { font-weight: 700; }
 
 /* Dialog (Bottom Sheet) */
@@ -213,8 +210,7 @@ input::placeholder { color: var(--fg-faint); }
 
 @media (min-width: 900px) {
   main { max-width: 760px; padding-top: 28px; }
-  .tabbar { left: 50%; right: auto; transform: translateX(-50%); width: 600px; border: 1px solid var(--line); border-bottom: 0; }
-  body { padding-bottom: 110px; }
+  .dock { left: auto; right: calc(50% - 380px); width: 600px; }
   .sheet-backdrop { align-items: center; }
   .sheet { border-radius: 0; }
 }

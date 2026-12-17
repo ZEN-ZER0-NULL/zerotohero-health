@@ -7,7 +7,7 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 ### Geändert
 - Ernährung: Die Einrichtung fragt keine Unverträglichkeiten mehr ab. Sie stehen auf der Seite Ernährung und filtern dort weiter die Suche.
 - Neues Logo: außen ein grüner Ring aus sieben Segmenten (Wochentage), innen zwei Fortschrittsringe in Pfirsich und Blau, in der Mitte ein rosa Herz.
-- Neues Design: dunkel und gradlinig, mit zentralen Design-Tokens. Karten hängen abwechselnd am linken und rechten Rand und tragen einen Akzentrahmen in der Farbe ihres Moduls. Das Kalorienbudget auf der Startseite zeigt einen Balken. Eingabefelder haben stärkere Rahmen. Markenfarbe ist das Rosa aus dem Logo.
+- Neues Design: dunkel und gradlinig, mit zentralen Design-Tokens. Karten hängen abwechselnd am linken und rechten Rand und tragen einen Akzentrahmen in der Farbe ihres Moduls. Das Kalorienbudget auf der Startseite zeigt einen Balken. Logo, Navigation und Abgleich-Status sitzen zusammen in einem Dock unten. Eingabefelder haben stärkere Rahmen. Markenfarbe ist das Rosa aus dem Logo.
 
 ## 1.0.0 – 2026-12-14
 
