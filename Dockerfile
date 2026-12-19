@@ -10,8 +10,11 @@ COPY web/ ./
 COPY modules/ /app/modules/
 COPY backend/ /app/backend/
 COPY scripts/ /app/scripts/
+# Lebensmittel-Dateien des Betreibers (BLS, USDA) werden zur Katalog-Datei; der Server übernimmt sie beim Start
+COPY katalog/ /app/katalog/
 RUN npm run build \
- && node /app/scripts/server-dirs.mjs /app/server
+ && node /app/scripts/server-dirs.mjs /app/server \
+ && node /app/modules/ernaehrung/scripts/katalog-datei.mjs /app/katalog /app/server/hooks/ernaehrung/katalog.json
 
 # --- Server -------------------------------------------------------------------
 FROM alpine:3.21

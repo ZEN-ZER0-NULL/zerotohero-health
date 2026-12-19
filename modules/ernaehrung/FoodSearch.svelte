@@ -4,7 +4,7 @@
   import { TE } from './texte'
   import { fit, fmt, isCatalog, isValidBarcode, type Food } from './foods'
   import { ziel } from './ziel.svelte'
-  import { searchFoods } from './foods.svelte'
+  import { searchFoods, searchOff } from './foods.svelte'
 
   let { onpick, onbarcode, query = $bindable('') }: { onpick: (f: Food) => void; onbarcode: (code: string) => void; query?: string } = $props()
 
@@ -13,6 +13,9 @@
   let offline = $state(false)
   let failed = $state(false)
   let busy = $state(false)
+  /** Suche bei Open Food Facts: '' | 'busy' | 'done' | Fehlermeldung */
+  let offState = $state('')
+  let offQuery = ''
   let onlyFitting = $state(true)
   const check = (f: Food) => fit(f, ziel.settings?.diet, ziel.settings?.avoid)
   const hasFilter = $derived(!!ziel.settings && ((!!ziel.settings.diet && ziel.settings.diet !== 'mixed') || !!ziel.settings.avoid?.length))
@@ -31,6 +34,7 @@
   export async function run() {
     const q = query.trim()
     failed = false
+    if (q !== offQuery) offState = ''
     if (q.length < 2) {
       results = []
       searched = false
@@ -52,6 +56,24 @@
     }
   }
 
+  async function runOff() {
+    const q = query.trim()
+    if (q.length < 2 || offState === 'busy') return
+    const my = ++seq
+    offQuery = q
+    offState = 'busy'
+    try {
+      const items = await searchOff(q, results)
+      if (my !== seq) return
+      const before = results.length
+      results = items
+      searched = true
+      offState = items.length > before ? 'done' : TE.offSearchNone
+    } catch (err) {
+      if (my === seq) offState = TE.offSearchError((err as { status?: number; message?: string }).status ? String((err as { message?: string }).message || '') : '')
+    }
+  }
+
   const sub = (f: Food) => [f.brand, isCatalog(f) ? '' : TE.own].filter(Boolean).join(' · ')
 </script>
 
@@ -59,7 +81,7 @@
   <span>{TE.search}</span>
   <input type="search" autocomplete="off" enterkeyhint="search" bind:value={query} {oninput} />
 </label>
-{#if failed}<p class="banner warn" role="status">{TE.scanError}</p>{/if}
+{#if failed}<p class="banner warn" role="status">{TE.searchError}</p>{/if}
 {#if offline}<p class="small muted" role="status">{TE.searchOffline}</p>{/if}
 {#if hasFilter && (hidden > 0 || !onlyFitting) && results.length}
   <label class="check"><input type="checkbox" bind:checked={onlyFitting} /> <span class="small">{TE.onlyFitting(hidden)}</span></label>
@@ -84,6 +106,12 @@
   <p class="small muted" role="status">{TE.noResults}</p>
 {:else if !query.trim()}
   <p class="small muted">{TE.searchHint}</p>
+{/if}
+{#if searched && !offline && !failed && query.trim().length >= 2 && offState !== 'done'}
+  {#if offState && offState !== 'busy'}<p class="small muted" role="status">{offState}</p>{/if}
+  <button class="btn secondary" type="button" onclick={runOff} disabled={offState === 'busy'}>
+    {offState === 'busy' ? TE.offSearchBusy : TE.offSearch}
+  </button>
 {/if}
 
 <style>

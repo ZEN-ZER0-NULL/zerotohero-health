@@ -77,4 +77,36 @@ function mapProduct(product, code) {
 const FIELDS =
   "code,product_name,product_name_de,brands,quantity,nutrition_data_per,serving_quantity,serving_size,nutriments,allergens_tags,ingredients_analysis_tags,nutriscore_grade"
 
-module.exports = { isValidBarcode, mapProduct, FIELDS }
+// Textsuche bei Open Food Facts: höchstens so viele Anfragen je Minute für die ganze Instanz.
+// Open Food Facts erlaubt 10 Suchen pro Minute und IP und verbietet Suche beim Tippen
+// (https://openfoodfacts.github.io/openfoodfacts-server/api/). Die App sucht dort nur per Knopf.
+const SEARCH_PER_MINUTE = 8
+
+/** Suchbegriff bereinigen: 2 bis 100 Zeichen, sonst leer. */
+function cleanQuery(q) {
+  const t = String(q || "").replace(/\s+/g, " ").trim().slice(0, 100)
+  return t.length >= 2 ? t : ""
+}
+
+function searchUrl(base, q) {
+  return (
+    base +
+    "/cgi/search.pl?action=process&json=1&search_simple=1&page_size=20&lc=de&search_terms=" +
+    encodeURIComponent(q) +
+    "&fields=" +
+    FIELDS
+  )
+}
+
+/**
+ * Gleitendes Fenster über die letzten 60 s; times = bisherige Zeitpunkte (ms).
+ * Gibt die neue Liste zurück oder null, wenn das Limit erreicht ist.
+ */
+function takeSearchSlot(times, now) {
+  const recent = (Array.isArray(times) ? times : []).filter((t) => now - t < 60000)
+  if (recent.length >= SEARCH_PER_MINUTE) return null
+  recent.push(now)
+  return recent
+}
+
+module.exports = { isValidBarcode, mapProduct, FIELDS, cleanQuery, searchUrl, takeSearchSlot, SEARCH_PER_MINUTE }

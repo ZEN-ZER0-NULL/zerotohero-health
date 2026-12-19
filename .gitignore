@@ -9,6 +9,10 @@ web/dist/
 data/
 pb_data/
 
+# Lebensmittel-Dateien des Betreibers (BLS, USDA): nie ins Repo (docs/datenquellen.md)
+katalog/*
+!katalog/README.md
+
 # Einstellungen mit Geheimnissen
 .env
 .env.*

@@ -32,6 +32,14 @@ const off = createServer((req, res) => {
       },
     }))
   }
+  // Textsuche: „skyr“ findet ein Produkt, alles andere nichts
+  if ((req.url || '').startsWith('/cgi/search.pl')) {
+    const terms = new URL(req.url || '', 'http://x').searchParams.get('search_terms')
+    const products = terms === 'skyr'
+      ? [{ code: '4000000000021', product_name_de: 'Skyr Natur', brands: 'Testmolkerei', quantity: '450 g', nutriments: { 'energy-kcal_100g': 63, proteins_100g: 11, fat_100g: 0.2, carbohydrates_100g: 4 } }]
+      : []
+    return res.end(JSON.stringify({ count: products.length, products }))
+  }
   res.statusCode = 404
   res.end(JSON.stringify({ status: 0 }))
 })

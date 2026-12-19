@@ -40,6 +40,15 @@ export async function searchFoods(q: string): Promise<SearchResult> {
   }
 }
 
+/**
+ * Suche bei Open Food Facts über den eigenen Server, nur auf Knopfdruck (Open Food Facts verbietet
+ * Suche beim Tippen). Treffer landen im Katalog und werden mit den bisherigen zusammengeführt.
+ */
+export async function searchOff(q: string, current: Food[]): Promise<Food[]> {
+  const res = await pb.send<{ items: Food[] }>(`/api/ernaehrung/off-search?q=${encodeURIComponent(q.trim())}`, { method: 'GET', requestKey: null })
+  return rankResults(q, [...current, ...res.items])
+}
+
 /** Barcode nachschlagen: eigenes Lebensmittel, Katalog, sonst Open Food Facts über den Server. */
 export async function lookupBarcode(code: string): Promise<Food | null> {
   const mine = foods.own.find((f) => f.barcode === code)

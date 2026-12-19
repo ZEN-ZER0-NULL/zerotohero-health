@@ -54,10 +54,11 @@ export function colIndex(ref) {
 
 /**
  * Zeilen des ersten Tabellenblatts als Arrays. Zahlen als Number, Texte als String, leere Zellen undefined.
+ * file: Pfad oder Inhalt (Buffer) der Datei.
  * Liefert die Zeilen über einen Generator, damit große Dateien nicht doppelt im Speicher liegen.
  */
 export function* readRows(file) {
-  const files = unzip(readFileSync(file), ["xl/sharedStrings.xml", "xl/worksheets/sheet1.xml"])
+  const files = unzip(Buffer.isBuffer(file) ? file : readFileSync(file), ["xl/sharedStrings.xml", "xl/worksheets/sheet1.xml"])
   const sheet = files.get("xl/worksheets/sheet1.xml")
   if (!sheet) throw new Error("Tabellenblatt 1 fehlt in der Datei.")
   const shared = files.has("xl/sharedStrings.xml")

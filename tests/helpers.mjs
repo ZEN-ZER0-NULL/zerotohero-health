@@ -29,13 +29,15 @@ export const TEST_REMINDERS = {
 /**
  * from: anderer Stand des Repos (Ordner mit backend/ und modules/), z. B. für den Migrationstest;
  * catalog = null behält dessen registry.js.
+ * katalog: Lebensmittel für die Katalog-Datei des Moduls Ernährung (wie beim Bauen des Images).
  */
-export async function startPocketBase({ env = {}, port, catalog = TEST_CATALOG, reminders = TEST_REMINDERS, dir, from = root } = {}) {
+export async function startPocketBase({ env = {}, port, catalog = TEST_CATALOG, reminders = TEST_REMINDERS, dir, from = root, katalog } = {}) {
   dir = dir || mkdtempSync(join(tmpdir(), "zth-pb-"))
   const runEnv = { ...process.env, ...env }
   // Kern und Module zusammenstellen; Kennzahlen-Katalog durch den der Tests ersetzen
   const { migrations, hooks } = assembleServer(join(dir, "server"), from)
   if (catalog) writeFileSync(join(hooks, "lib/registry.js"), `module.exports = { metrics: ${JSON.stringify(catalog)}, reminders: ${JSON.stringify(reminders)} }\n`)
+  if (katalog) writeFileSync(join(hooks, "ernaehrung/katalog.json"), JSON.stringify(katalog))
   const args = ["--dir", join(dir, "data"), "--migrationsDir", migrations, "--hooksDir", hooks]
   execFileSync(PB_BIN, ["migrate", "up", ...args], { stdio: "ignore", env: runEnv })
   execFileSync(PB_BIN, ["superuser", "upsert", SUPERUSER.email, SUPERUSER.password, ...args], { stdio: "ignore", env: runEnv })

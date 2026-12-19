@@ -541,6 +541,19 @@ test('Lebensmittel: Barcode über den eigenen Server, eigene Fassung, eigenes Le
   await expect(results.getByRole('button')).toHaveCount(1)
   await expect(results.getByRole('button')).toContainText('eigenes')
 
+  // nichts im Katalog: auf Knopfdruck bei Open Food Facts suchen (über den eigenen Server)
+  await page.getByLabel('Lebensmittel suchen').fill('skyr')
+  await expect(page.getByText(/^Nichts gefunden/)).toBeVisible()
+  await page.getByRole('button', { name: 'Bei Open Food Facts suchen' }).click()
+  await expect(results.getByRole('button', { name: /Skyr Natur.*63 kcal/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bei Open Food Facts suchen' })).toHaveCount(0)
+  // danach liegt das Produkt im Katalog und kommt mit der normalen Suche
+  await page.getByLabel('Lebensmittel suchen').fill('skyr n')
+  await expect(results.getByRole('button', { name: /Skyr Natur/ })).toBeVisible()
+  await page.getByLabel('Lebensmittel suchen').fill('xyzzy')
+  await page.getByRole('button', { name: 'Bei Open Food Facts suchen' }).click()
+  await expect(page.getByText('Auch bei Open Food Facts nichts gefunden.')).toBeVisible()
+
   // unbekannter Barcode: Formular mit vorausgefülltem Code
   await page.getByLabel('Lebensmittel suchen').fill('')
   await page.getByRole('button', { name: 'Barcode scannen' }).click()
