@@ -119,6 +119,8 @@ docker compose exec zth pocketbase superuser upsert du@example.org EIN-LANGES-PA
 
 Danach unter `http://127.0.0.1:8090/_/` anmelden, in der Sammlung `users` ein Konto anlegen und `role` auf `admin` setzen. Alles Weitere geht in der App unter **Konto**: freie Registrierung an- und abschalten, Einladungslinks erstellen (7 Tage gültig, einmal nutzbar, widerrufbar) und Rollen vergeben. `ZTH_OPEN_SIGNUP` wirkt nur beim allerersten Start; danach zählt der Schalter in der App.
 
+**Lebensmittel:** Damit die Suche deutsche Grundlebensmittel findet, lade den Bundeslebensmittelschlüssel (BLS 4.0) kostenlos bei [blsdb.de](https://blsdb.de) und leg die ZIP-Datei unverändert in den Ordner `katalog/`. Beim nächsten `docker compose up -d --build` übernimmt der Server die gut 7.100 Lebensmittel von selbst in den Katalog. Optional gehen dort auch USDA-Dateien (JSON). Markenprodukte findet die App über den Barcode oder mit dem Knopf „Bei Open Food Facts suchen“. Details: [`katalog/README.md`](katalog/README.md).
+
 **Daten:** Jede Person lädt unter **Konto > Deine Daten** alle eigenen Einträge als JSON herunter und kann ihr Konto samt aller Daten löschen. Auf dem Server liegt alles in `./data`.
 
 ## Datenschutz

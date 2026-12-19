@@ -31,6 +31,21 @@ before(async () => {
     calls.push({ url: req.url, ua: req.headers["user-agent"] })
     const code = (req.url.match(/product\/(\d+)\.json/) || [])[1]
     res.setHeader("Content-Type", "application/json")
+    if (req.url.startsWith("/cgi/search.pl")) {
+      const terms = new URL(req.url, "http://x").searchParams.get("search_terms")
+      if (terms !== "hafer drink") return res.end(JSON.stringify({ count: 0, products: [] }))
+      return res.end(
+        JSON.stringify({
+          count: 4,
+          products: [
+            { code: "4000000000011", ...PRODUCT.product, product_name_de: "Haferdrink Barista" },
+            { code: "4000000000012", product_name: "Ohne Werte", nutriments: {} },
+            { code: "abc", ...PRODUCT.product },
+            { code: "4000000000001", ...PRODUCT.product, product_name_de: "Neuer Name aus der Suche" },
+          ],
+        }),
+      )
+    }
     if (code === "4000000000001") return res.end(JSON.stringify(PRODUCT))
     if (code === "4000000000002") return res.end(JSON.stringify({ status: 1, product: { product_name: "Ohne Werte", nutriments: {} } }))
     res.statusCode = 404
@@ -126,6 +141,41 @@ test("Barcode: über den eigenen Server zu Open Food Facts, Ergebnis landet im K
 
   assert.equal((await a.req("GET", "/api/ernaehrung/barcode/4000000000009")).status, 404)
   assert.equal((await a.req("GET", "/api/ernaehrung/barcode/4000000000002")).status, 404)
+})
+
+test("Textsuche bei Open Food Facts: über den eigenen Server, Treffer im Katalog, Limit je Minute", async () => {
+  const a = client(pb.url)
+  await a.signup("offsearch-a@example.test")
+  const S = "/api/ernaehrung/off-search"
+  assert.equal((await client(pb.url).req("GET", `${S}?q=hafer`)).status, 401)
+  assert.equal((await a.req("GET", `${S}?q=h`)).status, 400)
+
+  // Katalog-Eintrag mit demselben Barcode besteht schon und bleibt unverändert
+  const known = await a.req("GET", "/api/ernaehrung/barcode/4000000000001")
+  assert.equal(known.status, 200)
+
+  calls.length = 0
+  const r = await a.req("GET", `${S}?q=${encodeURIComponent("  hafer   drink ")}`)
+  assert.equal(r.status, 200)
+  assert.deepEqual(r.json.items.map((f) => f.name), ["Haferdrink Barista", "Haferdrink"])
+  assert.equal(r.json.items[1].id, known.json.id)
+  assert.ok(r.json.items.every((f) => f.user === "" && f.source === "off"))
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].ua, "ZTH-Test/1.0")
+  assert.match(calls[0].url, /search_simple=1/)
+
+  // Treffer sind danach in der normalen Katalogsuche
+  const list = await a.req("GET", `${F}?filter=${encodeURIComponent('name ~ "Barista"')}`)
+  assert.deepEqual(list.json.items.map((f) => f.barcode), ["4000000000011"])
+
+  // ohne Treffer: leere Liste
+  assert.deepEqual((await a.req("GET", `${S}?q=nichts`)).json.items, [])
+
+  // höchstens 8 Suchen je Minute für die ganze Instanz (Open Food Facts erlaubt 10)
+  const statuses = []
+  for (let i = 0; i < 8; i++) statuses.push((await a.req("GET", `${S}?q=nichts`)).status)
+  assert.ok(statuses.includes(429))
+  assert.equal(calls.length, 8)
 })
 
 test("Barcode: Modul abgeschaltet heißt keine Anfrage an Open Food Facts", async () => {

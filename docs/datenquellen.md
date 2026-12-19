@@ -7,12 +7,13 @@ Stand: Dezember 2026
 | Quelle | Modul | Inhalt | Lizenz | Im Repo enthalten? |
 | --- | --- | --- | --- | --- |
 | Open Food Facts | Ernährung | verpackte Produkte, Barcodes, Nutri-Score | Datenbank: ODbL 1.0, Einzelinhalte: DbCL 1.0, Bilder: CC BY-SA | Nein. Abfrage über den eigenen Server, Ergebnisse werden im Katalog der Instanz gespeichert |
-| USDA FoodData Central | Ernährung | Grundlebensmittel (englisch) | U.S. Public Domain ([Katalogeintrag](https://catalog.data.gov/dataset/fooddata-central)) | Nein. Import-Skript, die Daten lädt der Betreiber selbst |
-| Bundeslebensmittelschlüssel (BLS) 4.0 | Ernährung | über 7.100 Lebensmittel und Gerichte (deutsch) | kostenfrei, ausdrücklich auch für App- und Softwareentwicklung; keine benannte Lizenz (z. B. CC BY), Quellenangabe verlangt | Nein. Import-Skript, die Datei lädt der Betreiber selbst |
+| USDA FoodData Central | Ernährung | Grundlebensmittel (englisch) | U.S. Public Domain ([Katalogeintrag](https://catalog.data.gov/dataset/fooddata-central)) | Nein. Der Betreiber legt die Datei in `katalog/`, der Server übernimmt sie beim Start (oder Import-Skript) |
+| Bundeslebensmittelschlüssel (BLS) 4.0 | Ernährung | über 7.100 Lebensmittel und Gerichte (deutsch) | kostenfrei, ausdrücklich auch für App- und Softwareentwicklung; keine benannte Lizenz (z. B. CC BY), Quellenangabe verlangt | Nein. Der Betreiber lädt die Datei selbst und legt sie in `katalog/`, der Server übernimmt sie beim Start (oder Import-Skript) |
 
 ## Open Food Facts
 
 - Nur der Server fragt Open Food Facts, nie das Gerät (Regel 6). Route: `GET /api/ernaehrung/barcode/{code}`, nur für angemeldete Personen mit eingeschaltetem Modul Ernährung.
+- Textsuche: `GET /api/ernaehrung/off-search?q=…` fragt `/cgi/search.pl` von Open Food Facts, nur wenn die Person in der Suche auf „Bei Open Food Facts suchen“ tippt. Open Food Facts erlaubt 10 Suchanfragen pro Minute und IP und untersagt Suche beim Tippen ([API-Doku](https://openfoodfacts.github.io/openfoodfacts-server/api/), geprüft am 19.12.2026). Der Server lässt deshalb höchstens 8 Suchen pro Minute für die ganze Instanz durch (danach HTTP 429). Treffer mit Nährwerten landen im Katalog; vorhandene Katalog-Einträge mit demselben Barcode bleiben unverändert.
 - Reihenfolge: eigenes Lebensmittel mit diesem Barcode, dann der Katalog, erst dann Open Food Facts. Ein Treffer landet im Katalog, die nächste Anfrage geht nicht mehr nach außen.
 - Daten aus Open Food Facts bleiben unter der ODbL. Wer eine Datenbank der Instanz mit diesen Daten veröffentlicht, muss Open Food Facts nennen und die Datenbank unter derselben Lizenz weitergeben.
 - Open Food Facts bittet um einen eindeutigen User-Agent. Die App sendet `ZTH_OFF_USER_AGENT` (Standardwert mit Projektname und Repo-Adresse). `ZTH_OFF_DISABLED=true` schaltet die Abfrage ab.
@@ -22,7 +23,7 @@ Stand: Dezember 2026
 ## USDA FoodData Central
 
 - Gemeinfrei. Empfohlene Quellenangabe: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central.
-- Import: `modules/ernaehrung/scripts/import-usda.mjs` (Aufruf im Kopf der Datei). Der Import ist wiederholbar, gleiche `fdcId` wird aktualisiert.
+- Übernahme: JSON-Datei in den Ordner `katalog/` legen, beim Bauen des Images wird sie zur Katalog-Datei (`modules/ernaehrung/scripts/katalog-datei.mjs`), der Server übernimmt sie beim Start. Alternativ von Hand: `modules/ernaehrung/scripts/import-usda.mjs` (Aufruf im Kopf der Datei). Der Import ist wiederholbar, gleiche `fdcId` wird aktualisiert.
 - Verwendete Nährstoffnummern: 208 (Energie kcal; ersatzweise 958/957 Atwater), 203 Eiweiß, 204 Fett, 205 Kohlenhydrate, 269 Zucker, 291 Ballaststoffe, 307 Natrium. Salz = Natrium × 2,5 (Umrechnung nach LMIV Anhang I Nr. 11).
 
 ## Bundeslebensmittelschlüssel (BLS)
@@ -37,6 +38,7 @@ Geprüft am 14.12.2026 an der Primärquelle [blsdb.de](https://blsdb.de) des Max
 Folge für das Projekt:
 
 - Die BLS-Daten kommen **nicht ins Repo**. Weitergabe ist nicht ausdrücklich erlaubt.
+- **Katalog-Ordner:** Die ZIP-Datei des MRI (`BLS_4_0_2025_DE.zip`) oder die entpackte `BLS_4_0_Daten_2025_DE.xlsx` in `katalog/` legen und das Image bauen (`docker compose up -d --build`). Der Server übernimmt die Einträge beim Start, nur wenn sich die Datei geändert hat (Prüfsumme in `pb_data/ernaehrung_katalog.sha256`). Die Datei landet nur im lokal gebauten Image des Betreibers, nie im Repo (`.gitignore`). Geprüft mit der Datei vom 11.12.2025: 7.140 Lebensmittel.
 - **Import-Skript** wie bei USDA: Der Betreiber lädt die Datei selbst beim MRI und importiert sie in den Katalog seiner Instanz. Das deckt die Nutzung „App- und Softwareentwicklung“ ab.
 
   ```
