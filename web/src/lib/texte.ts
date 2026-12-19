@@ -1,4 +1,8 @@
 // Oberflächentexte des Kerns an einer Stelle (Regel 14). Module bringen eigene Texte mit.
+import { releaseStage, type Stage } from './version'
+
+const STAGE_LABEL: Record<Stage, string> = { alpha: 'Alpha', beta: 'Beta', rc: 'Release Candidate' }
+
 export const T = {
   appName: 'Zero to Hero Health',
   brand: 'ZERO TO HERO',
@@ -214,7 +218,10 @@ export const T = {
     'Hast du Beschwerden oder eine Erkrankung, oder planst du große Änderungen, sprich vorher mit deiner Ärztin oder deinem Arzt.',
   ],
   disclaimerOk: 'Verstanden',
-  appVersion: (v: string) => `Zero to Hero Health ${v}`,
+  appVersion: (v: string) => {
+    const stage = releaseStage(v)
+    return `Zero to Hero Health ${v}` + (stage ? ` · ${STAGE_LABEL[stage]}` : '')
+  },
   privacyOpen: 'Datenschutz und Hinweise',
   privacyTitle: 'Datenschutz',
   privacyHintTitle: 'Hinweis',

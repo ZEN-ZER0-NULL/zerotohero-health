@@ -2,9 +2,12 @@
 
 Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
-## Unveröffentlicht
+## 1.1.0-alpha.1 – Alphatest (unveröffentlicht)
+
+Vorabversion für den Alpha-Test. Die Nummer folgt Semantic Versioning: `1.1.0` ist die nächste Version nach 1.0.0 mit neuen Funktionen, `-alpha.1` kennzeichnet den ersten Alpha-Stand davon. Weitere Alpha-Stände zählen hoch (`-alpha.2`), danach folgen bei Bedarf `-beta.1` und die fertige `1.1.0`.
 
 ### Neu
+- Versionsnummer mit Status: Unter Konto steht jetzt „Zero to Hero Health 1.1.0-alpha.1 · Alpha“.
 - Zieldatum: Beim Abnehmen gibst du in der Einrichtung dein tägliches Kaloriendefizit ein (Vorgabe oder eigene Zahl) und siehst sofort, wann du dein Wunschgewicht voraussichtlich erreichst. Auf der Seite Ernährung lässt es sich ändern.
 - Dashboard: Ganz oben steht jetzt dein Fortschritt zum Ziel, mit „X % erreicht“, „noch X Tage“ und dem Zieldatum. Danach folgen Streaks, Training, Kalorienbudget und Wasser.
 - Ernährung: Selbst gekochte Gerichte. Zutaten roh eintragen, nach dem Kochen das fertige Gericht wiegen, die App rechnet die Werte je 100 g. Danach nur noch die eigene Portion in Gramm eintragen. Gerichte bleiben gespeichert und lassen sich wieder eintragen.
