@@ -5,7 +5,7 @@
   // der sich füllt, Münzen bei Etappen, rein optisch, ohne Zufall, Einsatz oder Gewinn.
   // Am Ende Minuten, Stufe und optional Strecke und Watt, dann ein Eintrag über die Warteschlange.
   import { onDestroy, onMount, untrack } from 'svelte'
-  import Sheet from '../../web/src/components/Sheet.svelte'
+  import { T } from '../../web/src/lib/texte'
   import { localDate } from '../../web/src/lib/dates'
   import { activity, defaultIntensity, intensitiesOf, type Intensity } from './katalog'
   import { allExercises } from './uebungen.svelte'
@@ -157,7 +157,17 @@
     }
   }
   let tick: ReturnType<typeof setInterval>
+  // Vollbild anfragen; ohne Klick davor (z. B. nach dem Neuladen) lehnt der Browser ab, dann bleibt die Fläche
+  async function fullscreen(on: boolean) {
+    try {
+      if (on && !document.fullscreenElement) await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })
+      if (!on && document.fullscreenElement) await document.exitFullscreen()
+    } catch {
+      // Vollbild ist nur eine Hilfe
+    }
+  }
   onMount(() => {
+    void fullscreen(true)
     if (!l.pausedAt) void keepAwake(true)
     tick = setInterval(() => (now = Date.now()), 250)
     document.addEventListener('visibilitychange', visible)
@@ -168,10 +178,19 @@
     clearInterval(counter)
     document.removeEventListener('visibilitychange', visible)
     void keepAwake(false)
+    void fullscreen(false)
   })
 </script>
 
-<Sheet title={TB.liveSheet(l.name)} {onclose}>
+<svelte:window onkeydown={(e) => e.key === 'Escape' && onclose()} />
+
+<!-- Vollbild beim Tracken: eigene Fläche statt Sheet, dazu die Fullscreen API, wo der Browser sie erlaubt -->
+<div class="full" role="dialog" aria-modal="true" aria-label={TB.liveSheet(l.name)}>
+  <header>
+    <h2>{TB.liveSheet(l.name)}</h2>
+    <button class="btn icon secondary" type="button" onclick={onclose} aria-label={T.sheetClose}>✕</button>
+  </header>
+  <div class="body">
   {#if finish}
     <form class="stack" onsubmit={save} novalidate>
       <h3>{TB.finishTitle}</h3>
@@ -278,7 +297,8 @@
     </div>
 
   {/if}
-</Sheet>
+  </div>
+</div>
 
 <style>
   h3 { margin: 0; font-size: var(--fs-lg); }
@@ -287,7 +307,15 @@
   .group legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
   .row { display: flex; gap: 12px; align-items: flex-end; }
 
-  .dial { position: relative; width: min(300px, 80vw); aspect-ratio: 1; margin: 0 auto; }
+  .full {
+    position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; overflow: auto; background: var(--bg);
+    padding: calc(16px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+  }
+  .full header { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 640px; margin: 0 auto 8px; }
+  .full header h2 { flex: 1; margin: 0; }
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 640px; margin: 0 auto; }
+  .body > .stack { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .dial { position: relative; width: min(440px, 88vw, 56dvh); aspect-ratio: 1; margin: auto; }
   .dial svg { width: 100%; height: 100%; overflow: visible; }
   .ring { animation: grow .6s cubic-bezier(.2, 1.4, .4, 1) both; transform-origin: 150px 150px; }
   .track { fill: none; stroke: var(--fill-strong); stroke-width: 10; }
