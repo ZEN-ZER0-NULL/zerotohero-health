@@ -1630,13 +1630,17 @@ test('Startseite: Wochenleiste und Eintragen-Knopf führen zum Bereich', async (
 
 })
 
-test('Live-Stoppuhr: Warm-up überspringen oder abbrechen', async ({ page }) => {
+test('Live-Stoppuhr: Vollbild, Warm-up überspringen oder abbrechen', async ({ page }) => {
   await page.clock.install()
   await registerWithNutrition(page, { bewegung: true })
   await nav(page, 'Bewegung').click()
   const card = page.getByRole('region', { name: 'Live mitstoppen' })
   await card.getByRole('button', { name: 'Fahrradergometer' }).click()
   const live = page.getByRole('dialog', { name: 'Live: Fahrradergometer' })
+  // Vollbild: die Stoppuhr füllt den ganzen Bildschirm
+  const box = await live.boundingBox()
+  const vp = page.viewportSize()!
+  expect([box?.x, box?.y, box?.width, box?.height]).toEqual([0, 0, vp.width, vp.height])
   await live.getByRole('button', { name: 'Abbrechen' }).click()
   await expect(live).toHaveCount(0)
   await expect(card.getByTestId('live-running')).toHaveCount(0)
