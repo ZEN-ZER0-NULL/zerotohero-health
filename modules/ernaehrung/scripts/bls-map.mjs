@@ -1,7 +1,7 @@
 // Umwandlung einer Zeile des Bundeslebensmittelschlüssels (BLS) 4.0 in einen Eintrag für
 // ernaehrung_foods (gemeinsamer Katalog). Werte je 100 g essbarer Anteil (BLS-Dokumentation 2.2).
 // Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe.
-// Nutzung laut BLS-Dokumentation 9.3 kostenfrei; die Daten kommen nicht ins Repo (docs/datenquellen.md).
+// Nutzung laut BLS-Dokumentation 9.3 kostenfrei; umgewandelt in modules/ernaehrung/data/ (Entscheidung 50).
 
 /** Nährstoffcodes des BLS (Kopfzeile „CODE Bezeichnung [Einheit/100g]“) für die Felder der App. */
 export const BLS_FIELDS = {

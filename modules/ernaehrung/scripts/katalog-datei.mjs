@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// Baut beim Erstellen des Docker-Images die Katalog-Datei des Moduls Ernährung aus den Dateien,
-// die der Betreiber in den Ordner katalog/ gelegt hat. Der Server übernimmt sie beim Start
-// in den gemeinsamen Katalog (server/lib/katalog.js). Die Daten selbst kommen nie ins Repo.
+// Baut beim Erstellen des Docker-Images die Katalog-Datei des Moduls Ernährung. Quellen:
+// die mitgelieferten Daten des Moduls (modules/ernaehrung/data/, BLS 4.0) und zusätzliche Dateien,
+// die der Betreiber in den Ordner katalog/ legt. Der Server übernimmt die Katalog-Datei beim Start
+// in den gemeinsamen Katalog (server/lib/katalog.js).
 //
-//   *.zip   BLS 4.0, so wie das Max Rubner-Institut es ausliefert (enthält BLS_4_0_Daten_2025_DE.xlsx)
-//   *.xlsx  BLS 4.0, bereits entpackt
-//   *.json  USDA FoodData Central (Foundation Foods, SR Legacy)
+//   *.katalog.json  fertig umgewandelte Einträge (Liste), z. B. data/bls-4.0.katalog.json
+//   *.zip           BLS, so wie das Max Rubner-Institut es ausliefert (enthält BLS_*_Daten_*.xlsx)
+//   *.xlsx          BLS, bereits entpackt
+//   *.json          USDA FoodData Central (Foundation Foods, SR Legacy)
 //
-// Aufruf: node modules/ernaehrung/scripts/katalog-datei.mjs <ordner> <ausgabe.json>
+// Aufruf: node modules/ernaehrung/scripts/katalog-datei.mjs <ausgabe.json> <ordner> [<ordner> …]
+// Spätere Ordner gewinnen bei gleicher Quelle und gleichem Bezug.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs"
 import { join, dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -28,11 +31,11 @@ function blsFoods(buf) {
   return out
 }
 
-/** Alle Lebensmittel aus den Dateien eines Ordners; log meldet je Datei die Zahl. */
-export function katalogFromDir(dir, log = () => {}) {
+/** Alle Lebensmittel aus den Dateien eines oder mehrerer Ordner; log meldet je Datei die Zahl. */
+export function katalogFromDir(dirs, log = () => {}) {
   const foods = []
-  const files = existsSync(dir) ? readdirSync(dir).sort() : []
-  for (const name of files) {
+  const files = (Array.isArray(dirs) ? dirs : [dirs]).flatMap((dir) => (existsSync(dir) ? readdirSync(dir).sort().map((name) => [dir, name]) : []))
+  for (const [dir, name] of files) {
     const file = join(dir, name)
     const lower = name.toLowerCase()
     let list = null
@@ -41,6 +44,9 @@ export function katalogFromDir(dir, log = () => {}) {
       list = inner.flatMap(([, buf]) => blsFoods(buf))
     } else if (lower.endsWith(".xlsx")) {
       list = blsFoods(readFileSync(file))
+    } else if (lower.endsWith(".katalog.json")) {
+      list = JSON.parse(readFileSync(file, "utf8"))
+      if (!Array.isArray(list)) throw new Error(`${name}: keine Liste von Einträgen`)
     } else if (lower.endsWith(".json")) {
       list = foodsFromFdcJson(JSON.parse(readFileSync(file, "utf8"))).map(mapFdcFood).filter(Boolean)
     }
@@ -57,13 +63,13 @@ export function katalogFromDir(dir, log = () => {}) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [dir, out] = process.argv.slice(2)
-  if (!dir || !out) {
-    console.error("Aufruf: node modules/ernaehrung/scripts/katalog-datei.mjs <ordner> <ausgabe.json>")
+  const [out, ...dirs] = process.argv.slice(2)
+  if (!out || dirs.length === 0) {
+    console.error("Aufruf: node modules/ernaehrung/scripts/katalog-datei.mjs <ausgabe.json> <ordner> [<ordner> …]")
     process.exit(1)
   }
-  const foods = katalogFromDir(dir, console.log)
+  const foods = katalogFromDir(dirs, console.log)
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, JSON.stringify(foods))
-  console.log(`Katalog-Datei: ${foods.length} Lebensmittel${foods.length ? "" : " (Ordner katalog/ ist leer)"}`)
+  console.log(`Katalog-Datei: ${foods.length} Lebensmittel${foods.length ? "" : " (keine Dateien gefunden)"}`)
 }

@@ -10,7 +10,7 @@
 //
 // Der Import ist wiederholbar: Vorhandene Einträge (gleicher BLS-Code) werden aktualisiert.
 // Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe.
-// Die Daten kommen nicht ins Repo (docs/datenquellen.md).
+// Der BLS 4.0 ist schon mitgeliefert (modules/ernaehrung/data/); das Skript ist für neuere Stände (docs/datenquellen.md).
 
 import { readRows } from "./xlsx.mjs"
 import { blsColumns, mapBlsRow } from "./bls-map.mjs"
