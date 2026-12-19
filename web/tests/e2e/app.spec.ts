@@ -1451,7 +1451,7 @@ test('Haftungshinweis: ältere Konten bestätigen einmal; Datenschutzseite mit B
   await expect(page.getByRole('heading', { name: 'Datenschutz', level: 1 })).toBeVisible()
   await expect(page.getByTestId('privacy-operator-none')).toBeVisible()
   await page.getByRole('button', { name: 'Zurück zum Konto' }).click()
-  await expect(page.getByTestId('app-version')).toHaveText('Zero to Hero Health 1.0.0')
+  await expect(page.getByTestId('app-version')).toHaveText('Zero to Hero Health 1.1.0-alpha.1 · Alpha')
   await page.getByRole('button', { name: 'Datenschutz und Hinweise' }).click()
   await expect(page.getByText('Wer den Server betreibt, hat technisch Zugriff')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Hinweis' })).toContainText('kein Medizinprodukt')
