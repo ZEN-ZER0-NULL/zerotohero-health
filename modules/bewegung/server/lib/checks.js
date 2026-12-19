@@ -20,7 +20,7 @@ function checkLevels(record) {
 const int = (v, min, max) => typeof v === "number" && Math.floor(v) === v && v >= min && v <= max
 const text = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max
 
-/** items eines Ablaufs: 1 bis 50 Übungen mit gültigen Werten (Aufbau: RoutineItem in timer.ts). */
+/** items eines Ablaufs: 1 bis 50 Übungen mit gültigen Werten. Abläufe zeigt die App seit Entscheidung 46 nicht mehr; die Tabelle bleibt für Export und Löschen. */
 function checkItems(record) {
   let items = null
   try {

@@ -169,6 +169,9 @@ Das Modul liegt in `modules/bewegung/`, Akzentfarbe Grün, Tabellen mit Präfix 
 - [x] Tagesübersicht der Trainings mit Dauer und geschätztem Verbrauch; Wochenstand gegen das Wochenziel
 
 ### Eigene Abläufe mit Timer
+
+Nach Etappe 5 durch Vorlagen und die Live-Stoppuhr ersetzt (Entscheidung 46). Die Punkte bleiben als Stand der Etappe stehen.
+
 - [x] Ablauf aus dem Katalog zusammenstellen: Übungen, Wiederholungen oder Dauer, Pausen; Reihenfolge ändern, Ablauf kopieren und löschen
 - [x] Der Timer zeigt aktuelle Übung, Wiederholungen oder Restzeit und die nächste Übung; Pause, Weiter, Übung überspringen
 - [x] Die Zeit läuft über Zeitstempel, nicht über gezählte Intervalle: Sperrbildschirm, Tab-Wechsel oder Neuladen verlieren keine Zeit (Unit-Test mit künstlicher Uhr)
