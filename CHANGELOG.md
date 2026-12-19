@@ -14,7 +14,7 @@ Vorabversion für den Alpha-Test. Die Nummer folgt Semantic Versioning: `1.1.0` 
 - Ernährung: Lob für Selbstgekochtes. Topf-Abzeichen im Tagesprotokoll, ein kurzer wechselnder Satz beim Eintragen und die Koch-Serie (Tage in Folge mit Selbstgekochtem) unter Streaks. Der Wochenbericht zeigt die Tage mit Selbstgekochtem.
 
 ### Geändert
-- Ernährung: Die Lebensmittelsuche findet wieder etwas. Der Katalog füllt sich beim Start von selbst aus dem Ordner `katalog/` (BLS-Datei des Max Rubner-Instituts, optional USDA). Findet die Suche nichts, sucht der Knopf „Bei Open Food Facts suchen“ dort nach Markenprodukten, über den eigenen Server.
+- Ernährung: Die Lebensmittelsuche findet wieder etwas. Gut 7.100 deutsche Grundlebensmittel aus dem Bundeslebensmittelschlüssel (BLS 4.0) sind mitgeliefert und landen beim Start von selbst im Katalog. Weitere Quellen (neuerer BLS, USDA) gehen über den Ordner `katalog/`. Findet die Suche nichts, sucht der Knopf „Bei Open Food Facts suchen“ dort nach Markenprodukten, über den eigenen Server.
 - Bewegung: Die Live-Stoppuhr füllt beim Tracken den ganzen Bildschirm.
 - Bewegung: Training tracken statt anleiten. Die Abläufe mit geführtem Timer sind weg. Neu sind Vorlagen zum schnellen Eintragen und eine Live-Stoppuhr für Ergometer, Rudern und Co.: Nach 10 Sekunden Warm-up läuft sie offen, Ringe füllen sich bis zur Stunde, alle 5 Minuten gibt es einen Anfeuer-Moment im Automaten-Stil mit wechselndem Spruch, Etappen und Jackpot. Am Ende lassen sich Strecke und Watt nachtragen.
 - Ernährung: Eigene Lebensmittel lassen sich je Portion eintragen, etwa für ein selbst gekochtes Gericht. Die App rechnet die Werte auf 100 g um. Werte von der Verpackung gehen weiter je 100 g.

@@ -70,9 +70,31 @@ test("Katalog-Datei: BLS als ZIP vom MRI, BLS als .xlsx und USDA-JSON; andere Da
 
   // Aufruf wie im Dockerfile
   const out = join(dir, "out/katalog.json")
-  const log = execFileSync("node", [new URL("../modules/ernaehrung/scripts/katalog-datei.mjs", import.meta.url).pathname, dir, out]).toString()
+  const log = execFileSync("node", [new URL("../modules/ernaehrung/scripts/katalog-datei.mjs", import.meta.url).pathname, out, dir]).toString()
   assert.match(log, /Katalog-Datei: 3 Lebensmittel/)
   assert.equal(JSON.parse(readFileSync(out, "utf8")).length, 3)
+
+  // fertige Katalog-Datei plus Ordner des Betreibers: der spätere Ordner gewinnt
+  const dir3 = mkdtempSync(join(tmpdir(), "zth-katalog-"))
+  writeFileSync(join(dir3, "x.katalog.json"), JSON.stringify([{ user: "", name: "Alt", source: "bls", source_ref: "Z000001", unit: "g", kcal: 1 }, { user: "", name: "Nur mitgeliefert", source: "bls", source_ref: "Z009999", unit: "g", kcal: 2 }]))
+  const merged = katalogFromDir([dir3, dir2])
+  assert.deepEqual(merged.map((f) => f.name).sort(), ["Nur mitgeliefert", "Testbrot & Körner <hell>", "Testkäse"])
+})
+
+test("Mitgelieferte BLS-Daten: vollständig und gültig", () => {
+  const foods = JSON.parse(readFileSync(new URL("../modules/ernaehrung/data/bls-4.0.katalog.json", import.meta.url), "utf8"))
+  assert.equal(foods.length, 7140)
+  const refs = new Set()
+  for (const f of foods) {
+    assert.equal(f.source, "bls")
+    assert.equal(f.user, "")
+    assert.ok(f.name && f.name.length <= 300, f.source_ref)
+    assert.ok(f.kcal >= 0 && f.kcal <= 1000, f.source_ref)
+    for (const n of ["protein", "fat", "carbs", "sugar", "fiber", "salt"]) assert.ok(f[n] >= 0 && f[n] <= 100, `${f.source_ref} ${n}`)
+    assert.ok(!refs.has(f.source_ref), f.source_ref)
+    refs.add(f.source_ref)
+  }
+  assert.ok(foods.some((f) => f.name === "Apfel roh"))
 })
 
 test("Katalog: Server übernimmt die Datei beim Start, nur bei Änderung, ohne Doppelte", async () => {

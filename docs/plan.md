@@ -152,7 +152,7 @@ Begründung:
 
 ### Neu in der ersten Version
 
-- **Deutsche Grundlebensmittel** aus dem Bundeslebensmittelschlüssel (BLS) 4.0 des Max Rubner-Instituts, seit Version 4.0 kostenfrei, ausdrücklich auch für App- und Softwareentwicklung (`docs/datenquellen.md`). Der Betreiber importiert die Datei mit einem Skript; die Daten kommen nicht ins Repo (Entscheidung 31).
+- **Deutsche Grundlebensmittel** aus dem Bundeslebensmittelschlüssel (BLS) 4.0 des Max Rubner-Instituts, seit Version 4.0 kostenfrei, ausdrücklich auch für App- und Softwareentwicklung (`docs/datenquellen.md`). Die Daten liegen umgewandelt im Repo und kommen beim Start von selbst in den Katalog (Entscheidung 50, ersetzt diesen Teil von Entscheidung 31).
 - **Rezepte in der App:** zurückgestellt, kommen nach der ersten Version. Das Backend von NutriFree kann sie schon und dient als Vorlage.
 
 ### Später

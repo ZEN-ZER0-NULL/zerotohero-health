@@ -8,6 +8,8 @@ web/dist/
 # Daten der Instanz (PocketBase), niemals einchecken
 data/
 pb_data/
+# mitgelieferte Lebensmitteldaten des Moduls Ernährung (Entscheidung 50)
+!modules/ernaehrung/data/
 
 # Lebensmittel-Dateien des Betreibers (BLS, USDA): nie ins Repo (docs/datenquellen.md)
 katalog/*
