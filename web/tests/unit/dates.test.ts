@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { localDate, weekStart, addDays, shortDate } from '../../src/lib/dates'
+import { localDate, weekStart, addDays, shortDate, longDate } from '../../src/lib/dates'
 import { parseWeight, weeklyAverages, weeklyChange } from '../../src/lib/weights'
 
 const TZ = process.env.TZ
@@ -53,5 +53,12 @@ describe('Gewicht', () => {
     ])
     expect(weeklyChange(w)).toBe(-1.2)
     expect(weeklyChange(w.slice(0, 2))).toBeNull()
+  })
+})
+
+describe('Langes Datum', () => {
+  it('Tag, Monat ausgeschrieben, Jahr', () => {
+    expect(longDate('2027-05-21')).toBe('21. Mai 2027')
+    expect(longDate('2027-03-01')).toBe('1. März 2027')
   })
 })

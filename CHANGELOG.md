@@ -5,6 +5,8 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 ## Unveröffentlicht
 
 ### Neu
+- Zieldatum: Beim Abnehmen gibst du in der Einrichtung dein tägliches Kaloriendefizit ein (Vorgabe oder eigene Zahl) und siehst sofort, wann du dein Wunschgewicht voraussichtlich erreichst. Auf der Seite Ernährung lässt es sich ändern.
+- Dashboard: Ganz oben steht jetzt dein Fortschritt zum Ziel, mit „X % erreicht“, „noch X Tage“ und dem Zieldatum. Danach folgen Streaks, Training, Kalorienbudget und Wasser.
 - Ernährung: Selbst gekochte Gerichte. Zutaten roh eintragen, nach dem Kochen das fertige Gericht wiegen, die App rechnet die Werte je 100 g. Danach nur noch die eigene Portion in Gramm eintragen. Gerichte bleiben gespeichert und lassen sich wieder eintragen.
 - Ernährung: Lob für Selbstgekochtes. Topf-Abzeichen im Tagesprotokoll, ein kurzer wechselnder Satz beim Eintragen und die Koch-Serie (Tage in Folge mit Selbstgekochtem) unter Streaks. Der Wochenbericht zeigt die Tage mit Selbstgekochtem.
 
@@ -17,6 +19,8 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 - Neues Logo: ein Herz aus sieben Balken, einer je Wochentag.
 
 ### Behoben
+- Ernährung: Wer auf der Seite Ernährung speicherte, bevor die Einstellungen geladen waren, bekam manchmal „Bitte eine Ernährungsform wählen“. Jetzt werden unberührte Felder erst mit den gespeicherten Werten gefüllt.
+- Ernährung: Budget und Ziel auf dem Dashboard folgen einem neu eingetragenen Gewicht nach dem Abgleich, ohne Neuladen.
 - Wochenbericht und Kalender: Nach dem Öffnen blieb manchmal ein alter Teilstand der Kennzahlen stehen, bis der Abgleich mit dem Server fertig war. Die Kennzahlen kommen jetzt in einer Anfrage, und das Lesen vom Gerät wartet nicht mehr auf den Server.
 
 ## 1.0.0 – 2026-12-14

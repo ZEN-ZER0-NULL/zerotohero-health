@@ -15,7 +15,7 @@ export default {
     icon: 'M13 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9 21l2-6 3 3v5M7 12l3-4 4 1 3 3M10 8l-1 5',
     page: 'Seite',
   },
-  tiles: [{ id: 'training', title: 'Training', component: 'KachelTraining', area: 'today' }],
+  tiles: [{ id: 'training', title: 'Training', component: 'KachelTraining', area: 'today', order: 10 }],
   provides: [
     { key: 'bewegung.verbrauch_kcal', label: 'Verbrauch durch Training', unit: 'kcal' },
     { key: 'bewegung.minuten', label: 'Trainingszeit', unit: 'min' },

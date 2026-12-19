@@ -27,11 +27,13 @@
   import AccountData from './components/AccountData.svelte'
   import { profile, loadProfile, afterSync as profileAfterSync } from './lib/profile.svelte'
   import { localDate, shortDate } from './lib/dates'
-  import { tilesIn, type TileDef } from './lib/registry'
+  import { tilesIn, tileSpans, type TileDef } from './lib/registry'
 
   // 'start', 'account' oder 'mod:<id>'
   let tab = $state('start')
   const view = $derived(active())
+  const todayTiles = $derived(tilesIn(view.tiles, 'today'))
+  const spans = $derived(tileSpans(todayTiles))
 
   // Stand der Instanz laden, sobald jemand angemeldet und der Server erreichbar ist
   $effect(() => {
@@ -104,9 +106,9 @@
   })
 </script>
 
-{#snippet tile(t: { module: string; accent: string; tile: TileDef })}
+{#snippet tile(t: { module: string; accent: string; tile: TileDef }, full = false)}
   {@const Tile = findComponent(t.module, t.tile.component)}
-  <section class="card tile" class:wide={t.tile.size === 'wide'} aria-label={t.tile.title} style:--accent="var(--{t.accent})">
+  <section class="card tile" class:wide={full} aria-label={t.tile.title} style:--accent="var(--{t.accent})">
     <h2 class="label">{t.tile.title}</h2>
     {#if Tile}<Tile />{/if}
   </section>
@@ -157,13 +159,17 @@
 
     {#if tab === 'start'}
       <h1>{T.today}</h1>
+      <!-- Reihenfolge nach dem Alpha-Test (Entscheidung 47): Ziel, Streak, Training, Kalorienbudget, Wasser -->
+      {#each tilesIn(view.tiles, 'goal') as t (t.module + '/' + t.tile.id)}
+        {@render tile(t)}
+      {/each}
       <WeekStrip />
+      <StreakCard />
       <div class="bento">
-        {#each tilesIn(view.tiles, 'today') as t (t.module + '/' + t.tile.id)}
-          {@render tile(t)}
+        {#each todayTiles as t, i (t.module + '/' + t.tile.id)}
+          {@render tile(t, spans[i] === 'full')}
         {/each}
       </div>
-      <StreakCard />
       <ReportCard />
       <WeightCard />
       {#if view.tiles.length === 0}
@@ -239,7 +245,7 @@
   h1 { margin: var(--space-1) 2px var(--space-3); }
   .bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); margin-bottom: var(--gap); }
   .bento .tile { margin: 0; }
-  .bento .tile.wide { grid-column: 1 / -1; order: -1; }
+  .bento .tile.wide { grid-column: 1 / -1; }
   .tabbar button.active svg { color: var(--accent); }
   .pick { display: grid; gap: var(--space-2); }
   .pick .btn { justify-content: flex-start; gap: 12px; }

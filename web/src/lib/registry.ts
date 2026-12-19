@@ -19,10 +19,13 @@ export type TileDef = {
   title: string
   component: string
   /**
-   * Bereich auf dem Dashboard (Plan, Abschnitt Dashboard): "today" steht oben unter „Heute“
-   * (etwa Kalorienbudget, Training, Streaks), "more" nach „Fortschritt“. Standard: "more".
+   * Bereich auf dem Dashboard (Plan, Abschnitt Dashboard): "goal" steht ganz oben über den Streaks
+   * (Fortschritt zum Ziel, Entscheidung 47), "today" unter den Streaks (etwa Training, Kalorienbudget),
+   * "more" nach „Fortschritt“. Standard: "more".
    */
-  area?: 'today' | 'more'
+  area?: 'goal' | 'today' | 'more'
+  /** Reihenfolge im Bereich über alle Module: kleinere Zahl zuerst. Standard: 100, dann Modul-Reihenfolge. */
+  order?: number
   /** Breite im Kachelraster unter „Heute“: "wide" nimmt die ganze Zeile und steht oben. Standard: halbe Breite. */
   size?: 'half' | 'wide'
   /** Eigene Farbe der Kachel aus der Palette, etwa Wasser in Ernährung. Standard: Akzentfarbe des Moduls. */
@@ -69,6 +72,21 @@ export type OnboardingStepProps = {
   onvalidate: (fn: () => boolean | Promise<boolean>) => void
   /** Ziel aus dem vorigen Schritt der Einrichtung (das Profil wird erst am Ende gespeichert) */
   goal: 'lose' | 'maintain' | 'gain' | ''
+  /**
+   * Angaben aus den vorigen Schritten, noch nicht gespeichert: für eine Vorschau wie das Zieldatum
+   * (Entscheidung 47). Sicherheitsantworten nur die des eigenen Moduls, ohne Präfix. Fehlt, wo unbekannt.
+   */
+  body?: OnboardingBody
+}
+
+export type OnboardingBody = {
+  weightKg: number | null
+  targetKg: number | null
+  sex: 'female' | 'male' | null
+  heightCm: number | null
+  birthYear: number | null
+  activity: number | null
+  safety: Record<string, boolean>
 }
 
 /**
@@ -177,9 +195,10 @@ export function validateModules(
       if (tileIds.has(t.id)) problems.push(`${at}: Kachel „${t.id}“ ist doppelt.`)
       tileIds.add(t.id)
       if (hasFile && !hasFile(folder, t.component)) problems.push(`${at}: Kachel „${t.component}.svelte“ fehlt.`)
-      if (t.area !== undefined && t.area !== 'today' && t.area !== 'more') problems.push(`${at}: Kachel „${t.id}“ hat einen unbekannten Bereich „${t.area}“.`)
+      if (t.area !== undefined && t.area !== 'goal' && t.area !== 'today' && t.area !== 'more') problems.push(`${at}: Kachel „${t.id}“ hat einen unbekannten Bereich „${t.area}“.`)
       if (t.accent !== undefined && !(ACCENTS as readonly string[]).includes(t.accent)) problems.push(`${at}: Kachel „${t.id}“ hat eine Farbe außerhalb der Palette.`)
       if (t.size !== undefined && t.size !== 'half' && t.size !== 'wide') problems.push(`${at}: Kachel „${t.id}“ hat eine unbekannte Breite „${t.size}“.`)
+      if (t.order !== undefined && !(Number.isInteger(t.order) && t.order >= 0)) problems.push(`${at}: Kachel „${t.id}“ hat eine ungültige Reihenfolge.`)
     }
     const stepIds = new Set<string>()
     const questionIds = new Set<string>()
@@ -259,9 +278,32 @@ export function dashboardTiles(mods: ModuleDescription[]): { module: string; acc
   return mods.flatMap((m) => m.tiles.map((tile) => ({ module: m.id, accent: tile.accent ?? m.accent, tile })))
 }
 
-/** Kacheln eines Bereichs, in Modul-Reihenfolge. */
-export function tilesIn<T extends { tile: TileDef }>(tiles: T[], area: 'today' | 'more'): T[] {
-  return tiles.filter((t) => (t.tile.area ?? 'more') === area)
+/** Kacheln eines Bereichs, nach `order` (Standard 100), bei Gleichstand in Modul-Reihenfolge. */
+export function tilesIn<T extends { tile: TileDef }>(tiles: T[], area: 'goal' | 'today' | 'more'): T[] {
+  return tiles.filter((t) => (t.tile.area ?? 'more') === area).sort((a, b) => (a.tile.order ?? 100) - (b.tile.order ?? 100))
+}
+
+/**
+ * Breite im Kachelraster (zwei Spalten): breite Kacheln nehmen die ganze Zeile; eine halbe Kachel ohne
+ * Nachbarn in ihrer Zeile auch, damit keine Lücke bleibt. Die Reihenfolge bleibt, wie sie ist.
+ */
+export function tileSpans<T extends { tile: TileDef }>(tiles: T[]): ('half' | 'full')[] {
+  const out: ('half' | 'full')[] = []
+  let i = 0
+  while (i < tiles.length) {
+    const wide = (t: T | undefined) => !t || t.tile.size === 'wide'
+    if (wide(tiles[i])) {
+      out.push('full')
+      i++
+    } else if (wide(tiles[i + 1])) {
+      out.push('full')
+      i++
+    } else {
+      out.push('half', 'half')
+      i += 2
+    }
+  }
+  return out
 }
 
 /** Katalog für den Server: welche Kennzahlen jedes Modul schreiben darf. */

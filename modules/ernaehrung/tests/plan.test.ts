@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adjust, bmr, exerciseBonus, exerciseShare, kcalFloor, macros, makePlan, safetyCheck, tdee, trend, weekStatus } from '../plan'
+import { adjust, bmr, DEFICIT_MAX, DEFICIT_MIN, deficitFromPace, exerciseBonus, exerciseShare, goalBaseline, goalProgress, kcalFloor, macros, makePlan, paceFromDeficit, parseDeficit, safetyCheck, tdee, trend, weekStatus } from '../plan'
 
 const base = { sex: 'female' as const, kg: 80, cm: 170, years: 35, activity: 2, targetKg: 70, pace: 0, today: '2027-01-01' }
 
@@ -148,5 +148,88 @@ describe('Training im Budget (Entscheidung 4)', () => {
     // Montag mit Training: Budget 2100, Dienstag 1900 → im Schnitt genau im Budget
     const budget = (d: string) => (d === '2026-12-14' ? 2100 : 1900)
     expect(weekStatus(daily, budget, '2026-12-16')).toEqual({ start: '2026-12-14', trackedDays: 2, average: 2000, difference: 0 })
+  })
+})
+
+describe('Tägliches Defizit statt Tempo (Entscheidung 47)', () => {
+  it('7.700 kcal je kg: 0,5 kg pro Woche = 550 kcal am Tag und zurück', () => {
+    expect(deficitFromPace(0.5)).toBe(550)
+    expect(deficitFromPace(0.25)).toBe(275)
+    expect(paceFromDeficit(550)).toBe(0.5)
+    expect(paceFromDeficit(500)).toBeCloseTo(0.4545, 4)
+    expect(deficitFromPace(paceFromDeficit(500))).toBe(500)
+  })
+  it('Grenzen: 100 bis 1.100 kcal (höchstens 1 kg pro Woche, wie der Server)', () => {
+    expect(DEFICIT_MIN).toBe(100)
+    expect(DEFICIT_MAX).toBe(1100)
+    expect(paceFromDeficit(DEFICIT_MAX)).toBeLessThanOrEqual(1)
+    expect(parseDeficit('500')).toBe(500)
+    expect(parseDeficit(' 1.100 ')).toBe(1100)
+    expect(parseDeficit('99')).toBeNull()
+    expect(parseDeficit('1101')).toBeNull()
+    expect(parseDeficit('5,5')).toBeNull()
+    expect(parseDeficit('abc')).toBeNull()
+    expect(parseDeficit('')).toBeNull()
+  })
+  it('Zieldatum aus dem Defizit: 500 kcal, 10 kg ab = 154 Tage', () => {
+    const p = makePlan({ ...base, goal: 'lose', pace: paceFromDeficit(500) })
+    expect(p.kcal).toBe(1710) // 2213 − 500, auf 10 gerundet
+    expect(Math.round(p.weeks * 7)).toBe(154) // 10 kg × 7.700 / 500
+    expect(p.date).toBe('2027-06-04')
+  })
+  it('Sicherheitsregeln gelten auch für ein eigenes Defizit', () => {
+    // 1.100 kcal bei 60 kg wären mehr als 1 % pro Woche: Tempo wird begrenzt
+    const fast = makePlan({ ...base, kg: 60, targetKg: 55, goal: 'lose', pace: paceFromDeficit(1100) })
+    expect(fast.warnings.map((w) => w.code)).toContain('too_fast')
+    // Untergrenze 1.200 kcal bleibt
+    const low = makePlan({ ...base, kg: 60, cm: 160, targetKg: 55, activity: 1, goal: 'lose', pace: paceFromDeficit(1000) })
+    expect(low.kcal).toBeGreaterThanOrEqual(1200)
+    // Sicherheitsfragen: kein Defizit, kein Zieldatum
+    const none = makePlan({ ...base, goal: 'lose', pace: paceFromDeficit(500), noDeficit: true })
+    expect(none.date).toBe('')
+    expect(none.pace).toBe(0)
+    expect(none.warnings.map((w) => w.code)).toEqual(['no_deficit'])
+  })
+})
+
+describe('Fortschritt zum Wunschgewicht (Entscheidung 47)', () => {
+  it('Abnehmen: 90 → 80 kg, jetzt 86 kg = 40 %', () => {
+    expect(goalProgress({ goal: 'lose', startKg: 90, currentKg: 86, targetKg: 80 })).toEqual({ percent: 40, remainingKg: 6, reached: false })
+  })
+  it('Zunehmen: 60 → 65 kg, jetzt 61 kg = 20 %', () => {
+    expect(goalProgress({ goal: 'gain', startKg: 60, currentKg: 61, targetKg: 65 })).toEqual({ percent: 20, remainingKg: 4, reached: false })
+  })
+  it('begrenzt auf 0 bis 100 %, erreicht bei Ziel oder darüber hinaus', () => {
+    expect(goalProgress({ goal: 'lose', startKg: 90, currentKg: 92, targetKg: 80 })!.percent).toBe(0)
+    expect(goalProgress({ goal: 'lose', startKg: 90, currentKg: 79.5, targetKg: 80 })).toEqual({ percent: 100, remainingKg: 0, reached: true })
+    // knapp davor zeigt nicht 100 %
+    expect(goalProgress({ goal: 'lose', startKg: 90, currentKg: 80.05, targetKg: 80 })!.percent).toBe(99)
+  })
+  it('kein Fortschritt ohne Wunschgewicht, beim Halten oder wenn der Start schon am Ziel lag', () => {
+    expect(goalProgress({ goal: 'maintain', startKg: 90, currentKg: 86, targetKg: 80 })).toBeNull()
+    expect(goalProgress({ goal: 'lose', startKg: 90, currentKg: 86, targetKg: 0 })).toBeNull()
+    expect(goalProgress({ goal: 'lose', startKg: 78, currentKg: 78, targetKg: 80 })).toBeNull()
+  })
+})
+
+describe('Ausgangsgewicht festhalten', () => {
+  const weights = [
+    { date: '2027-01-01', value: 92 },
+    { date: '2027-01-10', value: 90 },
+    { date: '2027-02-01', value: 87 },
+  ]
+  it('erstes Mal: Gewicht zum Planbeginn', () => {
+    expect(goalBaseline({ startKg: 0, targetKg: 0, planStart: '2027-01-05' }, 80, weights, '2027-02-02')).toEqual({ goal_start_kg: 92, goal_target_kg: 80 })
+  })
+  it('ohne Planbeginn: aktuelles Gewicht', () => {
+    expect(goalBaseline({ startKg: 0, targetKg: 0, planStart: '' }, 80, weights, '2027-02-02')).toEqual({ goal_start_kg: 87, goal_target_kg: 80 })
+  })
+  it('neues Wunschgewicht: Messung beginnt mit dem aktuellen Gewicht', () => {
+    expect(goalBaseline({ startKg: 92, targetKg: 80, planStart: '2027-01-05' }, 75, weights, '2027-02-02')).toEqual({ goal_start_kg: 87, goal_target_kg: 75 })
+  })
+  it('nichts zu tun, wenn alles stimmt, ohne Wunschgewicht oder ohne Gewicht', () => {
+    expect(goalBaseline({ startKg: 92, targetKg: 80, planStart: '2027-01-05' }, 80, weights, '2027-02-02')).toBeNull()
+    expect(goalBaseline({ startKg: 0, targetKg: 0, planStart: '' }, 0, weights, '2027-02-02')).toBeNull()
+    expect(goalBaseline({ startKg: 0, targetKg: 0, planStart: '' }, 80, [], '2027-02-02')).toBeNull()
   })
 })

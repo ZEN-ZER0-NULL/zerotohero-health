@@ -32,3 +32,11 @@ export function shortDate(s: string): string {
   const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()]
   return `${wd}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.`
 }
+
+const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+
+/** Langes deutsches Datum, z. B. „21. Mai 2027“ */
+export function longDate(s: string): string {
+  const d = parseDate(s)
+  return `${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
+}
