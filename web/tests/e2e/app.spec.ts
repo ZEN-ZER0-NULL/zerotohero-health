@@ -982,7 +982,7 @@ test('Vorlage: ein Tipp füllt das Formular vor, alles bleibt änderbar', async 
   await expect(edit.getByRole('alert')).toHaveText('Bitte Strecke (0 bis 1000 km) und Watt (0 bis 2000) prüfen, oder die Felder leer lassen.')
 })
 
-test('Live-Stoppuhr: offen, Ringe, Anfeuern alle 5 min verschwindet nach 7 s, Pause übersteht Neuladen, Eintrag mit Strecke und Watt', async ({ page }) => {
+test('Live-Stoppuhr: Warm-up, offen, Ringe, Anfeuern alle 5 min verschwindet nach 7 s, Pause übersteht Neuladen, Eintrag mit Strecke und Watt', async ({ page }) => {
   await page.clock.install()
   await registerWithNutrition(page, { bewegung: true })
   await nav(page, 'Bewegung').click()
@@ -990,6 +990,13 @@ test('Live-Stoppuhr: offen, Ringe, Anfeuern alle 5 min verschwindet nach 7 s, Pa
   const card = page.getByRole('region', { name: 'Live mitstoppen' })
   await card.getByRole('button', { name: 'Rudergerät' }).click()
   const live = page.getByRole('dialog', { name: 'Live: Rudergerät' })
+  // 10 s Warm-up: Countdown, die Uhr zählt noch nicht
+  await expect(live.getByTestId('warmup')).toContainText('Mach dich bereit')
+  await expect(live.getByTestId('warmup-count')).toHaveText('10')
+  await page.clock.fastForward(7000)
+  await expect(live.getByTestId('warmup-count')).toHaveText('3')
+  await page.clock.fastForward(3100)
+  await expect(live.getByTestId('warmup')).toHaveCount(0)
   await expect(live.getByTestId('live-time')).toHaveText(/^0:0[01]$/)
   await expect(live.getByTestId('live-rings')).toHaveText('0 von 6 Ringen voll · Nächster Ring voll bei 5 min')
 
@@ -997,7 +1004,7 @@ test('Live-Stoppuhr: offen, Ringe, Anfeuern alle 5 min verschwindet nach 7 s, Pa
   await page.clock.fastForward(5 * 60_000 + 1000)
   const cheer = live.getByTestId('cheer')
   await expect(cheer).toBeVisible()
-  await expect(cheer).toContainText('Ring voll')
+  await expect(cheer).toContainText('Etappe erreicht')
   await expect(cheer).toContainText('5 Minuten!')
   const first = await cheer.getByTestId('cheer-text').textContent()
   await expect(live.getByTestId('live-rings')).toHaveText('1 von 6 Ringen voll · Nächster Ring voll bei 10 min')
@@ -1536,4 +1543,21 @@ test('Startseite: Wochenleiste und Eintragen-Knopf führen zum Bereich', async (
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible()
   await expect(page.locator('#gewicht input')).toBeFocused()
 
+})
+
+test('Live-Stoppuhr: Warm-up überspringen oder abbrechen', async ({ page }) => {
+  await page.clock.install()
+  await registerWithNutrition(page, { bewegung: true })
+  await nav(page, 'Bewegung').click()
+  const card = page.getByRole('region', { name: 'Live mitstoppen' })
+  await card.getByRole('button', { name: 'Fahrradergometer' }).click()
+  const live = page.getByRole('dialog', { name: 'Live: Fahrradergometer' })
+  await live.getByRole('button', { name: 'Abbrechen' }).click()
+  await expect(live).toHaveCount(0)
+  await expect(card.getByTestId('live-running')).toHaveCount(0)
+  await card.getByRole('button', { name: 'Fahrradergometer' }).click()
+  await live.getByRole('button', { name: 'Sofort los' }).click()
+  await expect(live.getByTestId('warmup')).toHaveCount(0)
+  await page.clock.fastForward(65_000)
+  await expect(live.getByTestId('live-time')).toHaveText(/^1:0\d$/)
 })

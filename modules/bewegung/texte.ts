@@ -100,8 +100,15 @@ export const TB = {
   finishHint: 'Prüf die Minuten, wähl die Stufe und trag, wenn du magst, Strecke und Watt nach.',
   finishSave: 'Eintragen',
   cheerMinutes: (min: number) => `${min} Minuten!`,
-  cheerTier: { rare: 'Boost', epic: 'Ring voll', legendary: 'Legendär: 1 Stunde' } as Record<string, string>,
+  cheerTier: { rare: 'Boost', bonus: 'Bonus!', epic: 'Etappe erreicht', legendary: 'Jackpot: 1 Stunde' } as Record<string, string>,
   cheerClose: 'Weiter geht’s',
+  minUnit: 'min',
+  warmupTitle: 'Mach dich bereit',
+  warmupHint: 'Position finden, Griff fassen, tief durchatmen.',
+  warmupGo: 'Los!',
+  warmupSkip: 'Sofort los',
+  warmupCancel: 'Abbrechen',
+  cheerMeter: (stage: number, all: number) => `Etappe ${stage} von ${all} · deine Stunde füllt sich`,
   // Sprüche wechseln der Reihe nach (stoppuhr.ts, cheerIndex). Nur anfeuern, nichts bewerten (Regel 8).
   cheers: [
     'Stark. Bleib dran!',

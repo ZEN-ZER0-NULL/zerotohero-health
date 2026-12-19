@@ -184,9 +184,10 @@ Bewegung funktioniert wie Ernährung: Man trägt ein, was man gemacht hat, die A
 
 1. Für Training mit Zeit (Ergometer, Rudern, Laufen …): Übung wählen, die Uhr startet. Es gibt kein Ziel; sie läuft, so lange man will. Start, Pause, Stopp.
 2. Ringe füllen sich bei 5, 10, 15, 25, 40 und 60 Minuten; ist einer voll, kommt der nächste dazu. Nach 60 Minuten läuft die Uhr weiter.
-3. Alle 5 Minuten feuert die App an: eine Karte mit kurzem Effekt (wie beim Öffnen einer Kiste), Ton und Vibration, wo der Browser sie kann, und ein Spruch, der jedes Mal wechselt. Die Karte verschwindet nach 7 Sekunden von selbst. Rein optisch, ohne Zufall und ohne Belohnung in der App. Ton abschaltbar.
-4. Bei Stopp: Minuten prüfen, Stufe wählen, optional Strecke und Watt nachtragen, dann landet das Training im Protokoll.
-5. Die Zeit läuft über Zeitstempel: Sperrbildschirm, Tab-Wechsel oder Neuladen verlieren keine Zeit.
+3. Vor dem Start 10 Sekunden Warm-up: Countdown, die Ringe bauen sich auf, man macht sich bereit (überspringbar).
+4. Alle 5 Minuten feuert die App an, angelehnt an Spielautomaten: Lichter, Glitzern, hochzählende Minuten, ein Balken, der sich füllt, Klingeln und Vibration, wo der Browser sie kann, und ein Spruch, der jedes Mal wechselt. Bei einer Etappe (volle Ringe) und beim Jackpot nach 60 Minuten mehr Effekt, manchmal ein Bonus als Überraschung. In den 30 Sekunden davor pulsiert der Ring. Die Karte verschwindet nach 7 Sekunden von selbst. Kein Einsatz, kein Verlust. Ton abschaltbar.
+5. Bei Stopp: Minuten prüfen, Stufe wählen, optional Strecke und Watt nachtragen, dann landet das Training im Protokoll.
+6. Die Zeit läuft über Zeitstempel: Sperrbildschirm, Tab-Wechsel oder Neuladen verlieren keine Zeit.
 
 ### Ziel, Streak und Verbrauch
 

@@ -23,10 +23,15 @@ export function beep(): void {
   }
 }
 
-/** Kleiner Akkord nach oben (C–E–G–C) für den Anfeuer-Moment, dazu kurz vibrieren, wo möglich. */
-export function chime(): void {
+/**
+ * Klingeln wie am Automaten für den Anfeuer-Moment: Akkord nach oben (C–E–G–C), bei einer Etappe
+ * zweimal, beim Jackpot mit Glockenkette. Dazu kurz vibrieren, wo der Browser es kann.
+ */
+export function chime(level: 'rare' | 'epic' | 'legendary' = 'rare'): void {
+  const base = [523.25, 659.25, 783.99, 1046.5]
+  const notes = level === 'rare' ? base : level === 'epic' ? [...base, ...base] : [...base, ...base, 1046.5, 1318.5, 1046.5, 1318.5, 1568]
   try {
-    navigator.vibrate?.([60, 40, 60, 40, 120])
+    navigator.vibrate?.(level === 'rare' ? [60, 40, 60, 40, 120] : [80, 40, 80, 40, 80, 40, 200])
   } catch {
     // Vibration ist nur eine Hilfe
   }
@@ -35,7 +40,7 @@ export function chime(): void {
     if (!AC) return
     ctx ??= new AC()
     if (ctx.state === 'suspended') void ctx.resume()
-    ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    ;notes.forEach((f, i) => {
       const t = ctx!.currentTime + i * 0.09
       const osc = ctx!.createOscillator()
       const gain = ctx!.createGain()

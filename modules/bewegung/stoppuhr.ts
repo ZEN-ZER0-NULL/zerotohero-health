@@ -18,8 +18,22 @@ export interface Live {
   pausedMs: number
 }
 
+/** Warm-up vor dem Start: Die Anzeige baut sich auf, man macht sich bereit. */
+export const WARMUP_MS = 10_000
+
+/** Neue Stoppuhr; die Zeit zählt erst nach dem Warm-up (started liegt in der Zukunft). */
 export function startLive(exercise: { id: string; name: string }, now: number): Live {
-  return { exercise: exercise.id, name: exercise.name, started: now, pausedAt: 0, pausedMs: 0 }
+  return { exercise: exercise.id, name: exercise.name, started: now + WARMUP_MS, pausedAt: 0, pausedMs: 0 }
+}
+
+/** Restzeit des Warm-ups in ms, 0 = die Uhr läuft. */
+export function warmupLeft(l: Live, now: number): number {
+  return l.pausedAt ? 0 : Math.max(0, l.started - now)
+}
+
+/** Warm-up überspringen: sofort los. */
+export function skipWarmup(l: Live, now: number): Live {
+  return l.started > now ? { ...l, started: now } : l
 }
 
 /** Gelaufene Zeit in ms ohne Pausen. */
@@ -60,7 +74,7 @@ export function nextRing(ms: number): number | null {
   return RINGS.find((m) => m * 60_000 > ms) ?? null
 }
 
-export type Tier = 'rare' | 'epic' | 'legendary'
+export type Tier = 'rare' | 'bonus' | 'epic' | 'legendary'
 
 /** Seltenheit des n-ten Moments (n × 5 min), rein optisch: voller Ring episch, 60 min legendär, sonst selten. */
 export function tier(n: number): Tier {
@@ -68,6 +82,16 @@ export function tier(n: number): Tier {
   if (min === RINGS[RINGS.length - 1]) return 'legendary'
   if (RINGS.includes(min)) return 'epic'
   return 'rare'
+}
+
+/**
+ * Überraschung wie am Automaten (variable Belohnung): Ein normaler Moment wird mit Wahrscheinlichkeit
+ * BONUS_CHANCE zum Bonus mit mehr Glitzer. `roll` ist eine Zufallszahl von 0 bis < 1. Nur Optik, kein Einsatz.
+ */
+export const BONUS_CHANCE = 0.25
+
+export function withBonus(t: Tier, roll: number): Tier {
+  return t === 'rare' && roll < BONUS_CHANCE ? 'bonus' : t
 }
 
 /**

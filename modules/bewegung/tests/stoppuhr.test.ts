@@ -1,17 +1,30 @@
 import { describe, expect, it } from 'vitest'
-import { CHEER_MS, RINGS, cheerIndex, cheers, clock, elapsed, liveMinutes, nextRing, pauseLive, resumeLive, ringFill, startLive, tier } from '../stoppuhr'
+import { BONUS_CHANCE, WARMUP_MS, skipWarmup, warmupLeft, withBonus, CHEER_MS, RINGS, cheerIndex, cheers, clock, elapsed, liveMinutes, nextRing, pauseLive, resumeLive, ringFill, startLive, tier } from '../stoppuhr'
 
 const MIN = 60_000
 const ex = { id: 'rudergeraet', name: 'Rudergerät' }
+/** ohne Warm-up, Start bei t */
+const at = (t: number) => skipWarmup(startLive(ex, t), t)
 
 describe('Live-Stoppuhr: Zeit über Zeitstempel', () => {
-  it('läuft offen ab dem Start', () => {
+  it('10 s Warm-up, dann läuft sie offen', () => {
     const l = startLive(ex, 1000)
-    expect(l).toEqual({ exercise: 'rudergeraet', name: 'Rudergerät', started: 1000, pausedAt: 0, pausedMs: 0 })
-    expect(elapsed(l, 1000 + 90 * MIN)).toBe(90 * MIN)
+    expect(WARMUP_MS).toBe(10_000)
+    expect(l).toEqual({ exercise: 'rudergeraet', name: 'Rudergerät', started: 11_000, pausedAt: 0, pausedMs: 0 })
+    expect(warmupLeft(l, 1000)).toBe(10_000)
+    expect(warmupLeft(l, 8000)).toBe(3000)
+    expect(elapsed(l, 8000)).toBe(0)
+    expect(warmupLeft(l, 11_000)).toBe(0)
+    expect(elapsed(l, 11_000 + 90 * MIN)).toBe(90 * MIN)
+  })
+  it('Warm-up überspringen startet sofort', () => {
+    const l = skipWarmup(startLive(ex, 1000), 4000)
+    expect(l.started).toBe(4000)
+    expect(warmupLeft(l, 4000)).toBe(0)
+    expect(skipWarmup(l, 9000)).toBe(l)
   })
   it('Pausen zählen nicht, auch mehrere', () => {
-    let l = startLive(ex, 0)
+    let l = at(0)
     l = pauseLive(l, 5 * MIN)
     expect(elapsed(l, 50 * MIN)).toBe(5 * MIN)
     expect(pauseLive(l, 9 * MIN)).toBe(l)
@@ -22,7 +35,7 @@ describe('Live-Stoppuhr: Zeit über Zeitstempel', () => {
     expect(resumeLive(l, 30 * MIN)).toBe(l)
   })
   it('nie negativ', () => {
-    expect(elapsed(startLive(ex, 1000), 0)).toBe(0)
+    expect(elapsed(at(1000), 0)).toBe(0)
   })
 })
 
@@ -73,5 +86,15 @@ describe('Anzeige und Eintrag', () => {
     expect(liveMinutes(20 * MIN + 29_000)).toBe(20)
     expect(liveMinutes(20 * MIN + 31_000)).toBe(21)
     expect(liveMinutes(2000 * MIN)).toBe(1440)
+  })
+})
+
+describe('Bonus als Überraschung', () => {
+  it('nur normale Momente, mit fester Wahrscheinlichkeit', () => {
+    expect(BONUS_CHANCE).toBe(0.25)
+    expect(withBonus('rare', 0.1)).toBe('bonus')
+    expect(withBonus('rare', 0.25)).toBe('rare')
+    expect(withBonus('epic', 0)).toBe('epic')
+    expect(withBonus('legendary', 0)).toBe('legendary')
   })
 })
