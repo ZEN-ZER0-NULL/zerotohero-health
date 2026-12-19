@@ -52,7 +52,7 @@ Regeln, die beim Bauen geprüft werden (`npm run modules` im Ordner `web`):
 - Version im Format `X.Y.Z`, Akzentfarbe aus der Palette des Kerns.
 - Gelieferte Kennzahlen beginnen mit `<id>.` und sind einmalig.
 - Gelesene Kennzahlen muss ein anderes Modul oder der Kern liefern (`core.gewicht_kg`).
-- Eine Streak zählt nur eigene Kennzahlen (`key`, bei Wochen auch `goalKey`); der Joker hat ganze Zahlen ab 1. Gerechnet wird im Kern (`web/src/lib/streaks.ts`), Urlaubstage sind neutral.
+- Eine Streak zählt nur eigene Kennzahlen (`key`, bei Wochen auch `goalKey`); der Joker hat ganze Zahlen ab 1. Gerechnet wird im Kern (`web/src/lib/streaks.ts`), Urlaubstage sind neutral. Mehrere Streaks als Liste, ab der zweiten mit eindeutiger `id` (z. B. Ernährung: Kalorien getrackt und Selbst gekocht, Entscheidung 45).
 - Zeilen im Wochenbericht nutzen nur eigene Kennzahlen. Der Kalender öffnet die Seite eines Moduls an einem Tag; die Seite holt ihn mit `takeFocusDate()` aus `web/src/lib/nav.svelte.ts` ab.
 - Erinnerungen prüfen nur eigene Kennzahlen (`unless`), haben eine Uhrzeit `HH:MM`, Titel (höchstens 60 Zeichen) und Text (höchstens 160). Ihr Schlüssel ist `<id>.<erinnerung>`. Verschickt wird im Kern (`backend/pb_hooks/lib/push.js`): nicht im Urlaub, nicht bei abgewähltem Modul, höchstens einmal pro Tag.
 - Seiten und Kacheln verweisen auf vorhandene `.svelte`-Dateien im Modulordner.

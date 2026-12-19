@@ -6,6 +6,9 @@
   import { quickEntry, type Meal } from './entries'
   import { addEntry, favoriteFoods, recentFoods } from './entries.svelte'
   import FoodSearch from './FoodSearch.svelte'
+  import Topf from './Topf.svelte'
+  import { foods } from './foods.svelte'
+  import { isRecipe } from './recipe'
 
   let {
     meal,
@@ -14,6 +17,7 @@
     onscan,
     onbarcode,
     onnewfood,
+    onrecipe,
     onclose,
   }: {
     meal: Meal
@@ -22,6 +26,7 @@
     onscan: () => void
     onbarcode: (code: string) => void
     onnewfood: (name: string) => void
+    onrecipe: (name: string) => void
     onclose: () => void
   } = $props()
 
@@ -30,7 +35,8 @@
   let quickKcal = $state('')
   let error = $state('')
   const favs = $derived(favoriteFoods())
-  const recent = $derived(recentFoods().filter((f) => !favs.some((x) => x.id === f.id)))
+  const recipes = $derived(foods.own.filter((f) => isRecipe(f)))
+  const recent = $derived(recentFoods().filter((f) => !favs.some((x) => x.id === f.id) && !isRecipe(f)))
 
   async function addQuick(e: SubmitEvent) {
     e.preventDefault()
@@ -49,6 +55,7 @@
         {#each list as f (f.id)}
           <li>
             <button class="item" type="button" onclick={() => onpick(f)}>
+              {#if isRecipe(f)}<Topf />{/if}
               <span class="grow">
                 <span class="title">{f.name}</span>
                 {#if f.brand}<span class="sub">{f.brand}</span>{/if}
@@ -69,7 +76,9 @@
       <button class="btn secondary grow" type="button" onclick={onscan}>{TE.scan}</button>
       <button class="btn secondary grow" type="button" onclick={() => onnewfood(query.trim())}>{TE.newFood}</button>
     </div>
+    <button class="btn cook" type="button" onclick={() => onrecipe(query.trim())}><Topf /> {TE.newRecipe}</button>
     {#if !query.trim()}
+      {@render foodList(TE.myRecipes, recipes)}
       {@render foodList(TE.favorites, favs)}
       {@render foodList(TE.recent, recent)}
     {/if}
@@ -88,5 +97,6 @@
 
 <style>
   h3 { margin: 0 0 4px; font-size: 1rem; }
+  .cook { gap: 8px; background: color-mix(in srgb, var(--c-ernaehrung) 16%, var(--fill)); color: var(--fg); border-color: color-mix(in srgb, var(--c-ernaehrung) 60%, transparent); }
   .quick { border-top: 1px solid var(--line); padding-top: 14px; }
 </style>

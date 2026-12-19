@@ -515,6 +515,80 @@ test('Lebensmittel: Barcode über den eigenen Server, eigene Fassung, eigenes Le
   expect(foreign).toEqual([])
 })
 
+test('Selbst gekocht: Zutaten roh, Gewicht nach dem Kochen, Portion eintragen, Topf-Abzeichen, Lob, Koch-Serie', async ({ page }) => {
+  await registerWithNutrition(page)
+  // zwei eigene Zutaten über die API
+  await page.evaluate(async () => {
+    const a = JSON.parse(localStorage.getItem('pocketbase_auth') || '{}')
+    const post = (body: object) =>
+      fetch('/api/collections/ernaehrung_foods/records', {
+        method: 'POST',
+        headers: { Authorization: a.token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user: a.record.id, source: 'custom', unit: 'g', changed: 1, ...body }),
+      })
+    await post({ name: 'Testlinsen roh', kcal: 330, protein: 24, carbs: 49, fat: 1.5, veg: 'vegan' })
+    await post({ name: 'Testzwiebel', kcal: 28, carbs: 5, protein: 1.2, veg: 'vegan' })
+  })
+  await page.reload()
+  await nav(page, 'Ernährung').click()
+
+  // Mittagessen: Selbst gekocht
+  await page.getByRole('button', { name: 'Mittagessen: hinzufügen' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Selbst gekocht' }).click()
+  const form = page.getByRole('dialog', { name: 'Selbst gekochtes Gericht' })
+  await form.getByLabel('Name des Gerichts').fill('Testlinsensuppe')
+  await form.getByLabel('Lebensmittel suchen').fill('Testlinsen')
+  // Enter im Suchfeld speichert nicht
+  await form.getByLabel('Lebensmittel suchen').press('Enter')
+  await form.getByRole('button', { name: /Testlinsen roh/ }).click()
+  await form.getByLabel('Menge von Testlinsen roh in g').fill('200')
+  await form.getByLabel('Lebensmittel suchen').fill('Testzwiebel')
+  await form.getByRole('button', { name: /Testzwiebel/ }).click()
+  await form.getByLabel('Menge von Testzwiebel in g').fill('100')
+  // Trefferliste verschwindet nach dem Übernehmen
+  await expect(form.getByRole('list', { name: 'Lebensmittel' })).toHaveCount(0)
+  // roh: 300 g, 688 kcal; ohne Endgewicht rechnet die App mit dem Rohgewicht
+  await expect(form.getByTestId('recipe-raw')).toHaveText('Roh zusammen 300 g und 688 kcal')
+  await expect(form.getByTestId('recipe-per100')).toHaveText('Fertiges Gericht: 229 kcal je 100 g')
+  await expect(form.getByText(/Noch nicht gewogen/)).toBeVisible()
+  // nach dem Kochen (mit Wasser) 1100 g: 688 / 1100 × 100 = 62,5 kcal je 100 g
+  await form.getByLabel('Gewicht nach dem Kochen in g').fill('1100')
+  await expect(form.getByTestId('recipe-per100')).toHaveText('Fertiges Gericht: 63 kcal je 100 g')
+  await form.getByRole('button', { name: 'Speichern und Portion eintragen' }).click()
+
+  // Portion wiegen: 350 g = 219 kcal, als selbst gekocht markiert
+  const entry = page.getByRole('dialog', { name: 'Testlinsensuppe' })
+  await expect(entry.getByText('Wieg deine Portion und trag die Gramm ein.')).toBeVisible()
+  await expect(entry.getByTestId('homemade')).toBeChecked()
+  await entry.getByLabel('Menge in g').fill('350')
+  await expect(entry.getByTestId('preview-kcal')).toHaveText('219 kcal')
+  await entry.getByRole('button', { name: 'Eintragen', exact: true }).click()
+
+  // Lob mit Koch-Serie, Topf-Abzeichen im Tagesprotokoll
+  await expect(page.getByTestId('lob')).toBeVisible()
+  await expect(page.getByTestId('lob-streak')).toHaveText('Tag 1 deiner Koch-Serie')
+  const lunch = page.getByRole('region', { name: 'Mittagessen', exact: true })
+  await expect(lunch.getByRole('button', { name: /Testlinsensuppe.*219 kcal/ })).toBeVisible()
+  await expect(lunch.getByLabel('Selbst gekocht')).toBeVisible()
+  await page.getByTestId('lob').getByRole('button').click()
+  await expect(page.getByTestId('lob')).toHaveCount(0)
+
+  // Gericht steht unter „Meine Gerichte“ und lässt sich mit Zutaten ansehen
+  await page.getByRole('button', { name: 'Abendessen: hinzufügen' }).click()
+  const add = page.getByRole('dialog')
+  await expect(add.getByRole('region', { name: 'Meine Gerichte' }).getByRole('button', { name: /Testlinsensuppe/ })).toBeVisible()
+  await add.getByRole('button', { name: 'Schließen' }).first().click()
+  await page.getByRole('region', { name: 'Meine Lebensmittel' }).getByRole('button', { name: /Testlinsensuppe/ }).click()
+  const details = page.getByRole('dialog', { name: 'Testlinsensuppe' })
+  await expect(details.getByRole('region', { name: 'Zutaten (roh)' })).toContainText('Testzwiebel')
+  await expect(details).toContainText('nach dem Kochen 1.100 g')
+
+  // Koch-Serie unter Heute (aus der Kennzahl des Servers)
+  await page.goto('/')
+  await expect(page.getByTestId('streak-ernaehrung-kochen-current')).toHaveText('1 Tag')
+  await expect(page.getByTestId('streak-ernaehrung-kochen')).toContainText('Selbst gekocht')
+})
+
 test('Tagebuch: Mahlzeiten, Wie gestern, auf heute kopieren, Favorit, Schnelleintrag offline, Kennzahl', async ({ page, context }) => {
   await registerWithNutrition(page)
   await nav(page, 'Ernährung').click()

@@ -4,6 +4,10 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 
 ## Unveröffentlicht
 
+### Neu
+- Ernährung: Selbst gekochte Gerichte. Zutaten roh eintragen, nach dem Kochen das fertige Gericht wiegen, die App rechnet die Werte je 100 g. Danach nur noch die eigene Portion in Gramm eintragen. Gerichte bleiben gespeichert und lassen sich wieder eintragen.
+- Ernährung: Lob für Selbstgekochtes. Topf-Abzeichen im Tagesprotokoll, ein kurzer wechselnder Satz beim Eintragen und die Koch-Serie (Tage in Folge mit Selbstgekochtem) unter Streaks. Der Wochenbericht zeigt die Tage mit Selbstgekochtem.
+
 ### Geändert
 - Ernährung: Eigene Lebensmittel lassen sich je Portion eintragen, etwa für ein selbst gekochtes Gericht. Die App rechnet die Werte auf 100 g um. Werte von der Verpackung gehen weiter je 100 g.
 - Ernährung: Die Einrichtung fragt keine Unverträglichkeiten mehr ab. Sie stehen auf der Seite Ernährung und filtern dort weiter die Suche.

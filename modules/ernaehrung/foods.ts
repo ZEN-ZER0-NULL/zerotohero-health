@@ -1,5 +1,6 @@
 // Lebensmittel: Typen, Nährwerte, Suche und Filter nach Ernährungsform (aus NutriFree, angepasst).
 // Reiner Code ohne Svelte und ohne Netz, damit er sich direkt testen lässt.
+import type { Recipe } from './recipe'
 
 export const NUTRIENTS = ['kcal', 'protein', 'fat', 'carbs', 'sugar', 'fiber', 'salt'] as const
 export type Nutrient = (typeof NUTRIENTS)[number]
@@ -24,6 +25,8 @@ export interface Food extends Nutrients {
   allergens?: string[] | null
   veg?: Veg
   nutriscore?: 'a' | 'b' | 'c' | 'd' | 'e' | ''
+  /** selbst gekochtes Gericht: Zutaten (roh) und Endgewicht; die Werte je 100 g gelten fürs fertige Gericht */
+  recipe?: Recipe | null
 }
 
 /** Hauptallergene nach LMIV Anhang II, Schlüssel wie bei Open Food Facts. */

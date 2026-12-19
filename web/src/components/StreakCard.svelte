@@ -35,16 +35,17 @@
   const today = localDate()
   const onVacation = $derived(vacations.list.some((v) => v.from <= today && today <= v.to))
 
-  type Row = { module: string; accent: string; label: string; result: StreakResult; week: boolean; noGoal: boolean; joker: boolean }
+  type Row = { module: string; id: string; accent: string; label: string; result: StreakResult; week: boolean; noGoal: boolean; joker: boolean }
   const rows = $derived.by((): Row[] => {
     const vac = (void vacations.list, allVacationDays())
     return defs.map(({ module, accent, streak }) => {
+      const id = streak.id ? `${module}-${streak.id}` : module
       const days = new Set((points[streak.key] ?? []).map((p) => p.date))
-      if (streak.period === 'day') return { module, accent, label: streak.label, result: dayStreak(days, vac, today), week: false, noGoal: false, joker: false }
+      if (streak.period === 'day') return { module, id, accent, label: streak.label, result: dayStreak(days, vac, today), week: false, noGoal: false, joker: false }
       const goals = points[streak.goalKey] ?? []
       const r = weekStreak(days, goals, vac, today, streak.joker)
       const lastDone = [...r.weeks].reverse().find((w) => w.state !== 'open' && w.state !== 'neutral')
-      return { module, accent, label: streak.label, result: r, week: true, noGoal: goals.length === 0, joker: lastDone?.state === 'joker' }
+      return { module, id, accent, label: streak.label, result: r, week: true, noGoal: goals.length === 0, joker: lastDone?.state === 'joker' }
     })
   })
   const amount = (n: number, week: boolean) => (week ? T.streakWeeks(n) : T.streakDays(n))
@@ -55,8 +56,8 @@
     <h2>{T.streaksTitle}</h2>
     {#if onVacation}<p class="small muted" data-testid="streak-vacation">{T.streakVacation}</p>{/if}
     <ul class="list">
-      {#each rows as r (r.module)}
-        <li class="row line" data-testid={`streak-${r.module}`} style={`--accent: var(--${r.accent})`}>
+      {#each rows as r (r.id)}
+        <li class="row line" data-testid={`streak-${r.id}`} style={`--accent: var(--${r.accent})`}>
           <span class="grow">
             <span class="title">{r.label}</span>
             {#if r.noGoal}
@@ -68,7 +69,7 @@
             {/if}
             {#if r.joker}<span class="small muted">{T.streakJoker}</span>{/if}
           </span>
-          <span class="count" data-testid={`streak-${r.module}-current`}>{amount(r.result.current, r.week)}</span>
+          <span class="count" data-testid={`streak-${r.id}-current`}>{amount(r.result.current, r.week)}</span>
         </li>
       {/each}
     </ul>

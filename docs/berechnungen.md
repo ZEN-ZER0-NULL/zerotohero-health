@@ -107,6 +107,17 @@ Code: `modules/ernaehrung/wasser.ts` (Timer), Tabelle `ernaehrung_fasts`. Fasten
 - Der Timer rechnet mit Zeitpunkten in ms; das Datum ist der lokale Kalendertag des Starts (Regel 12), Laufzeit über Mitternacht ist getestet.
 - Bei Schwangerschaft, Stillzeit, Essstörung oder Diabetes zeigt die App einen Hinweis, das mit Ärztin oder Arzt abzusprechen. Keine Dosis- oder Therapiehinweise (Regel 8). [Festlegung]
 
+## Ernährung: Selbst gekocht
+
+Code: `modules/ernaehrung/recipe.ts` (Unit-Tests in `modules/ernaehrung/tests/recipe.test.ts`). Entscheidung 45.
+
+- **Werte je 100 g des fertigen Gerichts** = Summe der Nährwerte aller Zutaten (roh, Menge × Wert je 100 g / 100) × 100 / Gewicht des fertigen Gerichts. Eine Portion ist dann Gewicht der Portion × Wert je 100 g / 100. Das entspricht dem Rezeptverfahren von EuroFIR: Gewichtsänderung beim Kochen über einen Ausbeutefaktor auf Ebene des Rezepts (Ovaskainen, Bell, Reinivuo 2009). Statt eines Faktors aus Tabellen wiegt die Person das Gericht selbst. [Belegt: Verfahren; Festlegung: Wiegen statt Tabellenfaktor]
+- **Ohne Endgewicht** rechnet die App mit dem Rohgewicht der Zutaten (Summe der Mengen) und zeigt einen Hinweis. [Festlegung]
+- **Milliliter** zählen beim Rohgewicht wie Gramm (Dichte etwa 1). Das betrifft nur das Rohgewicht ohne Endgewicht, nicht die Nährwerte. [Annahme]
+- **Keine Retentionsfaktoren:** EuroFIR sieht zusätzlich Retentionsfaktoren je Zutat vor, vor allem für Vitamine und Mineralstoffe. Die App erfasst keine Mikronährstoffe und rechnet Energie und Makronährstoffe ohne Verluste. Was beim Kochen abtropft (z. B. Fett beim Braten), bleibt in der Rechnung. [Annahme]
+- **Vegan/vegetarisch und Allergene** des Gerichts ergeben sich aus den Zutaten: die schwächste Angabe gilt, Allergene werden vereinigt; fehlt bei einer Zutat die Angabe, bleibt das Gericht ohne Angabe. [Festlegung]
+- **Koch-Serie:** Tage in Folge mit mindestens einem selbst gekochten Eintrag (Kennzahl `ernaehrung.selbstgekocht`, Zahl der Mahlzeiten mit Selbstgekochtem), Regeln wie die Tages-Streak im Kern. [Festlegung] Ob Lob für Selbstgekochtes das Kochverhalten ändert, ist nicht untersucht. [Nicht verifizierbar]
+
 ## Bewegung: Verbrauch
 
 Code: `burnedKcal` in `modules/bewegung/training.ts` (Unit-Tests in `modules/bewegung/tests/training.test.ts`). Das Gerät rechnet den Verbrauch beim Eintragen mit dem letzten Gewicht bis zum Tag des Trainings (`core.gewicht_kg`) und speichert ihn mit dem Eintrag; spätere Gewichtsänderungen ändern alte Tage nicht. Kennzahlen pro lokalem Tag, vom Server bei jeder Änderung neu berechnet: `bewegung.verbrauch_kcal` (Summe, auf ganze kcal gerundet) und `bewegung.minuten`.
@@ -140,6 +151,8 @@ Code: `burnedKcal` in `modules/bewegung/training.ts` (Unit-Tests in `modules/bew
 - Intermittierende vs. kontinuierliche Energierestriktion, Meta-Analyse von RCTs bei Erwachsenen (2023): https://pubmed.ncbi.nlm.nih.gov/37827491/
 - Netzwerk-Meta-Analyse verschiedener Fastenformen und Kalorienrestriktion (2025): https://pubmed.ncbi.nlm.nih.gov/40367516/
 - Isokalorisches Fasten vs. tägliche Restriktion, systematischer Review: https://pubmed.ncbi.nlm.nih.gov/36126910/
+
+- Ovaskainen ML, Bell S, Reinivuo H (2009): Harmonisation of recipe calculation procedures in European food composition databases. J Food Compos Anal 22(5). DOI 10.1016/j.jfca.2009.04.003 (Zusammenfassung: https://zenodo.org/records/10058411)
 
 ## Quellen (Bewegung)
 
