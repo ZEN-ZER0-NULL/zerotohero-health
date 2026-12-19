@@ -59,6 +59,17 @@ export function scale(per100: Partial<Nutrients>, amount: number): Nutrients {
   return out
 }
 
+/**
+ * Werte je Portion auf je 100 g/ml umrechnen (Dreisatz), z. B. für ein eigenes Rezept.
+ * kcal mit einer, sonst zwei Nachkommastellen, damit beim Zurückrechnen kaum etwas verloren geht.
+ */
+export function per100FromPortion(perPortion: Partial<Nutrients>, portion: number): Nutrients {
+  const factor = portion > 0 ? 100 / portion : 0
+  const out = {} as Nutrients
+  for (const n of NUTRIENTS) out[n] = round((Number(perPortion[n]) || 0) * factor, n === 'kcal' ? 1 : 2)
+  return out
+}
+
 /** Zahl mit deutschem Komma. */
 export function fmt(v: number, digits = 1): string {
   return (Number(v) || 0).toLocaleString('de-DE', { maximumFractionDigits: digits, minimumFractionDigits: 0 })

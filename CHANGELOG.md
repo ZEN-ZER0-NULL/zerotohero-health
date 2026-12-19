@@ -5,6 +5,7 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 ## Unveröffentlicht
 
 ### Geändert
+- Ernährung: Eigene Lebensmittel lassen sich je Portion eintragen, etwa für ein selbst gekochtes Gericht. Die App rechnet die Werte auf 100 g um. Werte von der Verpackung gehen weiter je 100 g.
 - Ernährung: Die Einrichtung fragt keine Unverträglichkeiten mehr ab. Sie stehen auf der Seite Ernährung und filtern dort weiter die Suche.
 - Neues Design: fast schwarzer Grund mit satten Farben je Bereich, große Zahlen und ein Kachelraster unter „Heute“. Dazu eine Wochenleiste mit den getrackten Tagen und ein Knopf „Eintragen“, der direkt zum Bereich führt. Die Kopfzeile zeigt nur Datum und Abgleich.
 - Neues Logo: ein Herz aus sieben Balken, einer je Wochentag.

@@ -495,9 +495,18 @@ test('Lebensmittel: Barcode über den eigenen Server, eigene Fassung, eigenes Le
   await expect(page.getByText(/Zum Barcode 4000000000099 gibt es noch keine Daten/)).toBeVisible()
   await expect(form.getByLabel('Barcode (optional)')).toHaveValue('4000000000099')
   await form.getByLabel('Name').fill('Omas Linsensuppe')
-  await form.getByLabel('Energie (kcal)').fill('90,5')
+  // ohne Werte startet das Formular je Portion: 400 g mit 362 kcal = 90,5 kcal je 100 g
+  await form.getByLabel('Portionsgröße in g').fill('400')
+  await form.getByLabel('Energie (kcal)').fill('362')
+  await expect(form.getByTestId('per100-kcal')).toHaveText('Entspricht 90,5 kcal je 100 g')
+  // Umschalten rechnet die eingetragenen Werte mit um
+  await form.getByRole('button', { name: '100 g', exact: true }).click()
+  await expect(form.getByLabel('Energie (kcal)')).toHaveValue('90,5')
+  await expect(form.getByLabel('Portion in g (optional)')).toHaveValue('400')
+  await form.getByRole('button', { name: '1 Portion', exact: true }).click()
+  await expect(form.getByLabel('Energie (kcal)')).toHaveValue('362')
   await form.getByRole('button', { name: 'Speichern' }).click()
-  await expect(mine.getByRole('button', { name: /Omas Linsensuppe/ })).toBeVisible()
+  await expect(mine.getByRole('button', { name: /Omas Linsensuppe.*91 kcal/ })).toBeVisible()
 
   // bleibt nach dem Neuladen erhalten
   await page.reload()
@@ -540,6 +549,7 @@ test('Tagebuch: Mahlzeiten, Wie gestern, auf heute kopieren, Favorit, Schnellein
   await add.getByRole('button', { name: 'Eigenes Lebensmittel' }).click()
   const form = page.getByRole('dialog', { name: 'Neues Lebensmittel' })
   await form.getByLabel('Name').fill('Haferflocken')
+  await form.getByRole('button', { name: '100 g', exact: true }).click()
   await form.getByLabel('Energie (kcal)').fill('372')
   await form.getByLabel('Eiweiß (g)').fill('13,5')
   await form.getByRole('button', { name: 'Speichern' }).click()
@@ -634,6 +644,7 @@ test('Budget: Bedarf aus Profil und Gewicht, Tempo, Wochenschnitt, Filter nach E
   await page.getByRole('button', { name: 'Eigenes Lebensmittel' }).click()
   const form = page.getByRole('dialog', { name: 'Neues Lebensmittel' })
   await form.getByLabel('Name').fill('Testsalami')
+  await form.getByRole('button', { name: '100 g', exact: true }).click()
   await form.getByLabel('Energie (kcal)').fill('400')
   await form.getByRole('button', { name: 'Mit Fleisch oder Fisch' }).click()
   await form.getByRole('button', { name: 'Speichern' }).click()
