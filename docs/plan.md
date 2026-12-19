@@ -78,9 +78,10 @@ Die Einrichtung ist einer der wichtigsten Teile, weil alle Berechnungen auf ihr 
 
 ### Dashboard
 
-1. Oben steht der heutige Tag: Kalorienbudget, Training und Streaks.
-2. Darunter folgt der langfristige Fortschritt: Gewichtsverlauf und Wochenschnitt.
-3. Jedes Modul kann eigene Kacheln beisteuern.
+1. Ganz oben steht der Fortschritt zum Ziel: „X % erreicht“, „noch X Tage“ und das voraussichtliche Zieldatum (Entscheidung 47).
+2. Danach der heutige Tag in dieser Reihenfolge: Streaks, Training, Kalorienbudget, Wasser.
+3. Darunter folgt der langfristige Fortschritt: Wochenbericht, Gewichtsverlauf und Wochenschnitt.
+4. Jedes Modul kann eigene Kacheln beisteuern und ihre Reihenfolge anmelden. Panels selbst ein- und ausblenden und umsortieren ist eine spätere Idee.
 
 ### Streaks und Motivation
 

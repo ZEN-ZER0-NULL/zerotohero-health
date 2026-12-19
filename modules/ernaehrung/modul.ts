@@ -13,9 +13,12 @@ export default {
     icon: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-1.7 0-3 2-3 5s1.3 4 3 4v9',
     page: 'Seite',
   },
+  // Reihenfolge auf dem Dashboard nach dem Alpha-Test (Entscheidung 47): Ziel ganz oben,
+  // unter den Streaks Training (Bewegung, order 10), Kalorienbudget, Wasser.
   tiles: [
-    { id: 'budget', title: 'Kalorienbudget', component: 'KachelBudget', area: 'today', size: 'wide' },
-    { id: 'wasser', title: 'Wasser', component: 'KachelWasser', area: 'today', accent: 'sky' },
+    { id: 'ziel', title: 'Dein Ziel', component: 'KachelZiel', area: 'goal' },
+    { id: 'budget', title: 'Kalorienbudget', component: 'KachelBudget', area: 'today', size: 'wide', order: 20 },
+    { id: 'wasser', title: 'Wasser', component: 'KachelWasser', area: 'today', accent: 'sky', order: 30 },
   ],
   provides: [
     { key: 'ernaehrung.kcal', label: 'Gegessen', unit: 'kcal' },

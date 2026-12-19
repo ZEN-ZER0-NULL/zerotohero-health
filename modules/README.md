@@ -24,7 +24,9 @@ export default {
   version: '0.1.0',
   accent: 'green',
   menu: { label: 'Bewegung', icon: 'M13 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', page: 'Seite' },
-  // area: 'today' = oben unter „Heute“, sonst nach „Fortschritt“
+  // area: 'goal' = ganz oben über den Streaks (Fortschritt zum Ziel), 'today' = unter den Streaks,
+  // sonst nach „Fortschritt“. order: Reihenfolge im Bereich über alle Module (kleiner zuerst, Standard 100).
+  // size: 'wide' = ganze Zeile; eine halbe Kachel ohne Nachbarn bekommt die Zeile auch.
   tiles: [{ id: 'heute', title: 'Training heute', component: 'KachelHeute', area: 'today' }],
   provides: [{ key: 'bewegung.verbrauch_kcal', label: 'Verbrauch', unit: 'kcal' }],
   reads: [],

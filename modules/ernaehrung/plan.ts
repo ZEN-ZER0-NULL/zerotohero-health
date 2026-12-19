@@ -160,6 +160,75 @@ export function makePlan(p: PlanInput): Plan {
 }
 
 // ---------------------------------------------------------------------------
+// Tägliches Defizit statt Tempo (Alpha-Test, Entscheidung 47)
+// ---------------------------------------------------------------------------
+/** Defizit in kcal am Tag bei einem Tempo in kg pro Woche (7.700 kcal je kg). */
+export function deficitFromPace(pace: number): number {
+  return Math.round((pace * KCAL_PER_KG) / 7)
+}
+
+/** Tempo in kg pro Woche bei einem täglichen Defizit, auf 4 Stellen gerundet. */
+export function paceFromDeficit(kcal: number): number {
+  return Math.round(((kcal * 7) / KCAL_PER_KG) * 10000) / 10000
+}
+
+/** Eingabegrenzen des Defizits: darunter kaum messbar, darüber mehr als 1 kg pro Woche (Grenze des Servers). */
+export const DEFICIT_MIN = 100
+export const DEFICIT_MAX = deficitFromPace(LOSE_PACES[LOSE_PACES.length - 1])
+
+/** Eingabe prüfen: ganze kcal zwischen DEFICIT_MIN und DEFICIT_MAX, sonst null. */
+export function parseDeficit(text: string): number | null {
+  const t = text.trim().replace(/\s|\./g, '')
+  if (!/^\d+$/.test(t)) return null
+  const n = Number(t)
+  return n >= DEFICIT_MIN && n <= DEFICIT_MAX ? n : null
+}
+
+// ---------------------------------------------------------------------------
+// Fortschritt zum Wunschgewicht (Dashboard, Entscheidung 47)
+// ---------------------------------------------------------------------------
+export interface Progress {
+  /** erreichter Anteil des Weges vom Startgewicht zum Wunschgewicht, 0–100, ganze Prozent */
+  percent: number
+  /** noch fehlende kg (0, wenn erreicht) */
+  remainingKg: number
+  reached: boolean
+}
+
+/**
+ * Anteil des Weges: (Start − Aktuell) / (Start − Ziel) beim Abnehmen, umgekehrt beim Zunehmen.
+ * Begrenzt auf 0–100 %. Null ohne Wunschgewicht, beim Halten oder wenn Start schon auf der Zielseite lag.
+ */
+export function goalProgress(o: { goal: Goal; startKg: number; currentKg: number; targetKg: number }): Progress | null {
+  if (o.goal === 'maintain' || !(o.targetKg > 0) || !(o.startKg > 0) || !(o.currentKg > 0)) return null
+  const sign = o.goal === 'lose' ? 1 : -1
+  const total = sign * (o.startKg - o.targetKg)
+  if (total <= 0) return null
+  const done = sign * (o.startKg - o.currentKg)
+  const remaining = Math.max(0, sign * (o.currentKg - o.targetKg))
+  const percent = Math.max(0, Math.min(100, Math.floor((done / total) * 100)))
+  return { percent: remaining === 0 ? 100 : Math.min(percent, 99), remainingKg: Math.round(remaining * 10) / 10, reached: remaining === 0 }
+}
+
+/**
+ * Ausgangsgewicht, das gespeichert werden soll, oder null, wenn nichts zu tun ist.
+ * Erstes Mal: Gewicht zum Planbeginn (sonst das aktuelle). Neues Wunschgewicht: aktuelles Gewicht.
+ */
+export function goalBaseline(
+  stored: { startKg: number; targetKg: number; planStart: string },
+  targetKg: number,
+  weights: { date: string; value: number }[],
+  today: string,
+): { goal_start_kg: number; goal_target_kg: number } | null {
+  if (!(targetKg > 0)) return null
+  if (stored.startKg > 0 && stored.targetKg === targetKg) return null
+  const at = (day: string) => [...weights].filter((w) => w.date <= day).sort((a, b) => (a.date < b.date ? -1 : 1)).at(-1) ?? null
+  const first = !(stored.targetKg > 0)
+  const w = (first && stored.planStart ? at(stored.planStart) : null) ?? at(today)
+  return w ? { goal_start_kg: w.value, goal_target_kg: targetKg } : null
+}
+
+// ---------------------------------------------------------------------------
 // Makros
 // ---------------------------------------------------------------------------
 export interface Macros {

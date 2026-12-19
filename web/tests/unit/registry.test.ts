@@ -7,6 +7,7 @@ import {
   menuEntries,
   dashboardTiles,
   tilesIn,
+  tileSpans,
   metricCatalog,
   mayReadMetric,
   RegistryError,
@@ -50,6 +51,25 @@ describe('Modul-Register mit Testmodul', () => {
     ])
     expect(tilesIn(tiles, 'today').map((t) => t.tile.id)).toEqual(['budget', 'training'])
     expect(tilesIn(tiles, 'more').map((t) => t.tile.id)).toEqual(['woche'])
+    // Reihenfolge über Module hinweg mit order (Entscheidung 47): Training vor Budget, Budget vor Wasser
+    const ordered = dashboardTiles([
+      mod({ id: 'a', tiles: [
+        { id: 'ziel', title: 'Ziel', component: 'Kachel', area: 'goal' },
+        { id: 'budget', title: 'Budget', component: 'Kachel', area: 'today', size: 'wide', order: 20 },
+        { id: 'wasser', title: 'Wasser', component: 'Kachel', area: 'today', order: 30 },
+        { id: 'extra', title: 'Extra', component: 'Kachel', area: 'today' },
+      ] }),
+      mod({ id: 'b', tiles: [{ id: 'training', title: 'Training', component: 'Kachel', area: 'today', order: 10 }] }),
+    ])
+    expect(tilesIn(ordered, 'goal').map((t) => t.tile.id)).toEqual(['ziel'])
+    const today = tilesIn(ordered, 'today')
+    expect(today.map((t) => t.tile.id)).toEqual(['training', 'budget', 'wasser', 'extra'])
+    // halbe Kachel ohne Nachbarn in der Zeile nimmt die ganze Zeile, zwei halbe teilen sich eine
+    expect(tileSpans(today)).toEqual(['full', 'full', 'half', 'half'])
+    expect(tileSpans(today.slice(0, 3))).toEqual(['full', 'full', 'full'])
+    expect(problems(() => validateModules([{ folder: 'testmodul', description: mod({ tiles: [{ id: 'x', title: 'X', component: 'Kachel', order: -1 }] }) }]))).toEqual([
+      'Modul „testmodul“: Kachel „x“ hat eine ungültige Reihenfolge.',
+    ])
     expect(problems(() => validateModules([{ folder: 'testmodul', description: mod({ tiles: [{ id: 'x', title: 'X', component: 'Kachel', area: 'oben' as 'today' }] }) }]))).toEqual([
       'Modul „testmodul“: Kachel „x“ hat einen unbekannten Bereich „oben“.',
     ])

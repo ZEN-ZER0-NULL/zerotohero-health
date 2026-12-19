@@ -412,7 +412,7 @@ test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wi
 })
 
 /** Registrieren und dabei das Modul Ernährung wählen. */
-async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Gewicht halten'; target?: string; diet?: string; bewegung?: boolean } = {}) {
+async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Gewicht halten'; target?: string; diet?: string; bewegung?: boolean; zielStep?: (page: Page) => Promise<void> } = {}) {
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.test`
   await page.goto('/')
   await page.getByRole('button', { name: 'Noch kein Konto? Registrieren' }).click()
@@ -444,11 +444,65 @@ async function registerWithNutrition(page: Page, opts: { goal?: 'abnehmen' | 'Ge
   }
   for (let i = 0; i < 4; i++) await questions.nth(i).getByRole('button', { name: 'Nein' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
+  if (opts.zielStep) await opts.zielStep(page)
   await page.getByRole('button', { name: opts.diet ?? 'Mischkost' }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(nav(page, 'Ernährung')).toBeVisible()
 }
+
+/** Langes deutsches Datum in n Tagen, wie die App es zeigt („21. Mai 2027“) */
+function inDays(n: number): string {
+  const d = new Date()
+  d.setHours(12, 0, 0, 0)
+  d.setDate(d.getDate() + n)
+  return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+test('Zieldatum aus dem Defizit in der Einrichtung; Dashboard zeigt Ziel, Streak, Training, Budget, Wasser', async ({ page }) => {
+  await registerWithNutrition(page, {
+    goal: 'abnehmen',
+    target: '75',
+    bewegung: true,
+    zielStep: async (page) => {
+      // Vorgabe: 550 kcal am Tag (0,5 kg pro Woche); 5 kg × 7.700 / 550 = 70 Tage
+      await expect(page.getByRole('button', { name: /550 kcal am Tag \(0,5 kg pro Woche\)/ })).toHaveAttribute('aria-pressed', 'true')
+      const preview = page.getByTestId('goal-preview')
+      await expect(preview).toContainText(`Zieldatum: etwa am ${inDays(70)}`)
+      // eigenes Defizit: 500 kcal = 77 Tage
+      await page.getByLabel(/Eigenes Defizit in kcal am Tag/).fill('500')
+      await expect(page.getByRole('button', { name: /550 kcal am Tag/ })).toHaveAttribute('aria-pressed', 'false')
+      await expect(preview).toContainText(`Zieldatum: etwa am ${inDays(77)}`)
+      await expect(preview).toContainText('Noch 77 Tage für 5 kg.')
+      // außerhalb der Grenzen: Fehler statt Weiter
+      await page.getByLabel(/Eigenes Defizit in kcal am Tag/).fill('2000')
+      await page.getByRole('button', { name: 'Mischkost' }).click()
+      await page.getByRole('button', { name: 'Weiter' }).click()
+      await expect(page.getByRole('alert')).toHaveText('Bitte ein Defizit zwischen 100 und 1100 kcal als ganze Zahl eintragen.')
+      await page.getByLabel(/Eigenes Defizit in kcal am Tag/).fill('500')
+    },
+  })
+
+  // Dashboard: Ziel ganz oben, dann Streaks, Training, Kalorienbudget, Wasser
+  await nav(page, 'Start').click()
+  const goal = page.getByRole('region', { name: 'Dein Ziel' })
+  await expect(goal.getByTestId('goal-summary')).toHaveText(`0 % deines Ziels erreicht. noch 77 Tage. Ziel etwa am ${inDays(77)}.`)
+  const order = await page.locator('main').getByRole('region').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
+  const want = ['Dein Ziel', 'Streaks', 'Training', 'Kalorienbudget', 'Wasser']
+  expect(order.filter((n) => want.includes(n ?? ''))).toEqual(want)
+  await expect(page.getByTestId('sync-status')).toHaveText('Synchron')
+
+  // Gewicht sinkt auf 78 kg: 2 von 5 kg = 40 %; 3 kg × 7.700 / 500 = 46 Tage
+  await page.reload()
+  await expect(page.getByTestId('sync-status')).toHaveText('Synchron')
+  await page.getByLabel('Gewicht in kg').fill('78')
+  await page.getByRole('button', { name: 'Ändern' }).click()
+  await expect(goal.getByTestId('goal-summary')).toHaveText(`40 % deines Ziels erreicht. noch 46 Tage. Ziel etwa am ${inDays(46)}.`)
+
+  // Seite Ernährung: das eigene Defizit steht wieder im Feld
+  await nav(page, 'Ernährung').click()
+  await expect(page.getByLabel(/Eigenes Defizit in kcal am Tag/)).toHaveValue('500')
+})
 
 test('Lebensmittel: Barcode über den eigenen Server, eigene Fassung, eigenes Lebensmittel, Suche', async ({ page, baseURL }) => {
   // keine Anfrage verlässt den eigenen Server (Regel 6)

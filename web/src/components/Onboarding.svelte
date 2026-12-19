@@ -5,7 +5,7 @@
   import { profile, saveProfile } from '../lib/profile.svelte'
   import { draftFrom, readDraft, type ProfileField } from '../lib/profile'
   import { offered, findComponent } from '../lib/modules.svelte'
-  import { onboardingSteps } from '../lib/registry'
+  import { onboardingSteps, safetyKey, type OnboardingBody } from '../lib/registry'
   import { weights, loadWeights, saveWeight } from '../lib/weights.svelte'
   import { parseWeight } from '../lib/weights'
   import { T } from '../lib/texte'
@@ -46,6 +46,23 @@
     { kind: 'install' },
   ])
   const step = $derived(steps[Math.min(index, steps.length - 1)])
+
+  /** Angaben bisher, für Vorschauen in Modul-Schritten (z. B. Zieldatum) */
+  function bodyFor(module: string): OnboardingBody {
+    const { value } = readDraft(draft)
+    const prefix = safetyKey(module, '')
+    const own: Record<string, boolean> = {}
+    for (const [k, v] of Object.entries(safety)) if (k.startsWith(prefix)) own[k.slice(prefix.length)] = v === true
+    return {
+      weightKg: parseWeight(weightInput),
+      targetKg: value.target_weight_kg || null,
+      sex: value.sex || null,
+      heightCm: value.height_cm || null,
+      birthYear: value.birth_year || null,
+      activity: value.activity || null,
+      safety: own,
+    }
+  }
   const last = $derived(index >= steps.length - 1)
 
   const FIELDS: Record<string, ProfileField[]> = {
@@ -142,7 +159,7 @@
       {#if ms.step.component}
         {@const Step = findComponent(ms.module, ms.step.component)}
         {#key ms.module + ms.step.id}
-          {#if Step}<Step onvalidate={(fn: () => boolean | Promise<boolean>) => (stepCheck = fn)} goal={draft.goal} />{/if}
+          {#if Step}<Step onvalidate={(fn: () => boolean | Promise<boolean>) => (stepCheck = fn)} goal={draft.goal} body={bodyFor(ms.module)} />{/if}
         {/key}
       {/if}
       {#if errors.safety}<p class="banner error" role="alert">{T.errSafety}</p>{/if}
