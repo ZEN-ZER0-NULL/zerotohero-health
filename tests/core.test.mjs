@@ -494,6 +494,62 @@ test("Export: alle eigenen Zeilen aus Tabellen mit Feld user, auch von Modulen; 
   assert.equal((await su.req("DELETE", "/api/collections/testmodul_entries")).status, 204)
 })
 
+test("Zurücksetzen: löscht alle eigenen Zeilen, Konto und Anmeldung bleiben; B und Katalog unberührt", async () => {
+  const su = client(pb.url)
+  await su.superuser()
+  const users = (await su.req("GET", "/api/collections/users")).json
+  const col = await su.req("POST", "/api/collections", {
+    name: "testmodul_resets",
+    type: "base",
+    fields: [
+      { name: "user", type: "relation", collectionId: users.id, maxSelect: 1, cascadeDelete: true },
+      { name: "title", type: "text" },
+      { name: "created", type: "autodate", onCreate: true },
+    ],
+  })
+  assert.equal(col.status, 200, JSON.stringify(col.json))
+
+  const a = client(pb.url)
+  const ua = (await a.signup("reset-a@example.test")).user
+  const b = client(pb.url)
+  const ub = (await b.signup("reset-b@example.test")).user
+  const E = "/api/collections/testmodul_resets/records"
+  for (const [user, title] of [[ua.id, "A1"], [ua.id, "A2"], [ub.id, "B1"], ["", "Katalog"]]) {
+    assert.equal((await su.req("POST", E, { user, title })).status, 200)
+  }
+  const profile = { id: ua.id, user: ua.id, birth_year: 1990, sex: "male", height_cm: 175, activity: 2, goal: "maintain", modules: [], safety: {}, onboarded: true, changed: 1 }
+  assert.equal((await a.req("POST", "/api/collections/core_profiles/records", profile)).status, 200)
+  assert.equal((await a.req("POST", "/api/collections/core_weights/records", { user: ua.id, date: "2026-12-01", weight_kg: 70, changed: 1 })).status, 200)
+  assert.equal((await b.req("POST", "/api/collections/core_weights/records", { user: ub.id, date: "2026-12-01", weight_kg: 90, changed: 1 })).status, 200)
+
+  // nur angemeldet, nur per POST
+  assert.equal((await client(pb.url).req("POST", "/api/core/reset")).status, 401)
+  assert.notEqual((await a.req("GET", "/api/core/reset")).status, 200)
+
+  const r = await a.req("POST", "/api/core/reset")
+  assert.equal(r.status, 200, JSON.stringify(r.json))
+  assert.equal(r.json.deleted.testmodul_resets, 2)
+  assert.equal(r.json.deleted.core_weights, 1)
+  assert.equal(r.json.deleted.core_profiles, 1)
+
+  // A: keine Zeilen mehr in irgendeiner Tabelle mit Feld user
+  const exr = await a.req("GET", "/api/core/export")
+  assert.equal(exr.status, 200, JSON.stringify(exr.json))
+  const ex = exr.json
+  for (const [name, rows] of Object.entries(ex.tables)) assert.equal(rows.length, 0, name)
+  // Konto und Sitzung bleiben, ebenso E-Mail
+  assert.equal(ex.account.email, "reset-a@example.test")
+  assert.equal((await a.req("GET", `/api/collections/users/records/${ua.id}`)).status, 200)
+  // B und Katalog bleiben
+  const left = (await su.req("GET", `${E}?perPage=500`)).json.items.map((x) => x.title).sort()
+  assert.deepEqual(left, ["B1", "Katalog"])
+  assert.equal((await b.req("GET", "/api/collections/core_weights/records")).json.items.length, 1)
+  // Neu anfangen geht: Profil wieder anlegen
+  assert.equal((await a.req("POST", "/api/collections/core_profiles/records", { ...profile, changed: 2 })).status, 200)
+
+  assert.equal((await su.req("DELETE", "/api/collections/testmodul_resets")).status, 204)
+})
+
 test("Jede Tabelle mit Feld user hat dort cascadeDelete", async () => {
   const su = client(pb.url)
   await su.superuser()

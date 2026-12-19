@@ -1,7 +1,8 @@
-// Eigene Daten exportieren und Konto löschen (Entscheidung 16).
+// Eigene Daten exportieren, zurücksetzen und Konto löschen (Entscheidungen 16 und 51).
 import { pb } from './pb'
 import { clearUserStorage } from './userstorage'
 import { engine } from './sync.svelte'
+import { removeDevicePush } from './push.svelte'
 import { localDate } from './dates'
 
 export function exportFileName(date = localDate()): string {
@@ -38,4 +39,21 @@ export async function deleteAccount(id: string): Promise<void> {
   await engine.clear()
   clearUserStorage()
   pb.authStore.clear()
+}
+
+/**
+ * Alle Daten zurücksetzen, Konto behalten (Entscheidung 51). Reihenfolge:
+ * 1. Server erreichbar? Sonst Abbruch, nichts ist verändert.
+ * 2. Push-Abo des Geräts kündigen, Warteschlange und lokale Daten leeren. Wartende Änderungen
+ *    fallen weg, damit sie nach dem Zurücksetzen nicht wieder beim Server ankommen.
+ * 3. Auf dem Server alle Zeilen der Person löschen.
+ * 4. App neu laden: Die Anmeldung bleibt, ohne Profil beginnt die Einrichtung.
+ */
+export async function resetData(reload: () => void = () => window.location.reload()): Promise<void> {
+  await pb.health.check({ requestKey: null })
+  await removeDevicePush()
+  await engine.clear()
+  clearUserStorage()
+  await pb.send('/api/core/reset', { method: 'POST', requestKey: null })
+  reload()
 }
