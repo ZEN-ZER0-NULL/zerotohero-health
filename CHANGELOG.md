@@ -4,8 +4,13 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 
 ## Unveröffentlicht
 
+### Neu
+- Ernährung: Selbst gekochte Gerichte. Zutaten roh eintragen, nach dem Kochen das fertige Gericht wiegen, die App rechnet die Werte je 100 g. Danach nur noch die eigene Portion in Gramm eintragen. Gerichte bleiben gespeichert und lassen sich wieder eintragen.
+- Ernährung: Lob für Selbstgekochtes. Topf-Abzeichen im Tagesprotokoll, ein kurzer wechselnder Satz beim Eintragen und die Koch-Serie (Tage in Folge mit Selbstgekochtem) unter Streaks. Der Wochenbericht zeigt die Tage mit Selbstgekochtem.
+
 ### Geändert
 - Bewegung: Training tracken statt anleiten. Die Abläufe mit geführtem Timer sind weg. Neu sind Vorlagen zum schnellen Eintragen und eine Live-Stoppuhr für Ergometer, Rudern und Co.: Nach 10 Sekunden Warm-up läuft sie offen, Ringe füllen sich bis zur Stunde, alle 5 Minuten gibt es einen Anfeuer-Moment im Automaten-Stil mit wechselndem Spruch, Etappen und Jackpot. Am Ende lassen sich Strecke und Watt nachtragen.
+- Ernährung: Eigene Lebensmittel lassen sich je Portion eintragen, etwa für ein selbst gekochtes Gericht. Die App rechnet die Werte auf 100 g um. Werte von der Verpackung gehen weiter je 100 g.
 - Ernährung: Die Einrichtung fragt keine Unverträglichkeiten mehr ab. Sie stehen auf der Seite Ernährung und filtern dort weiter die Suche.
 - Neues Design: fast schwarzer Grund mit satten Farben je Bereich, große Zahlen und ein Kachelraster unter „Heute“. Dazu eine Wochenleiste mit den getrackten Tagen und ein Knopf „Eintragen“, der direkt zum Bereich führt. Die Kopfzeile zeigt nur Datum und Abgleich.
 - Neues Logo: ein Herz aus sieben Balken, einer je Wochentag.

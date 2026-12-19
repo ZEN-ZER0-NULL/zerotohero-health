@@ -289,6 +289,41 @@ test("Kennzahl ernaehrung.kcal folgt jeder Änderung der Einträge eines Tages",
   assert.equal(await kcalOf(a, "2026-12-14"), null)
 })
 
+test("Selbst gekocht: Rezept am eigenen Lebensmittel, Kennzahl ernaehrung.selbstgekocht zählt Mahlzeiten", async () => {
+  const a = client(pb.url)
+  const ua = (await a.signup("cook-a@example.test")).user
+  const b = client(pb.url)
+  await b.signup("cook-b@example.test")
+  const cookedOf = async (c, date) => {
+    const items = (await c.req("GET", `${M}?filter=${encodeURIComponent(`key="ernaehrung.selbstgekocht" && date="${date}"`)}`)).json.items
+    return items.length ? items[0].value : null
+  }
+
+  const recipe = { items: [{ food: "", name: "Linsen", amount: 200, unit: "g", kcal: 330, protein: 24, fat: 1.5, carbs: 49, sugar: 0, fiber: 17, salt: 0 }], cooked_g: 600 }
+  const soup = await a.req("POST", F, own(ua.id, { name: "Linsensuppe", kcal: 110, protein: 8, fat: 0.5, carbs: 16.33, recipe }))
+  assert.equal(soup.status, 200)
+  assert.deepEqual(soup.json.recipe, recipe)
+  // fremde Rezepte bleiben unsichtbar
+  assert.equal((await b.req("GET", `${F}/${soup.json.id}`)).status, 404)
+
+  const e1 = (await a.req("POST", E, entry(ua.id, { food: soup.json.id, name: "Linsensuppe", meal: "lunch", amount: 300, kcal: 330, homemade: true }))).json
+  assert.equal(e1.homemade, true)
+  assert.equal(await cookedOf(a, "2026-12-14"), 1)
+  // gleiche Mahlzeit zählt einmal, nicht gekochte Einträge zählen nicht
+  await a.req("POST", E, entry(ua.id, { meal: "lunch", homemade: true }))
+  await a.req("POST", E, entry(ua.id, { meal: "breakfast" }))
+  assert.equal(await cookedOf(a, "2026-12-14"), 1)
+  const e3 = (await a.req("POST", E, entry(ua.id, { meal: "dinner", homemade: true }))).json
+  assert.equal(await cookedOf(a, "2026-12-14"), 2)
+  assert.equal(await cookedOf(b, "2026-12-14"), null)
+  // Markierung entfernt und Eintrag gelöscht: Kennzahl folgt
+  await a.req("PATCH", `${E}/${e3.id}`, { homemade: false, changed: 2 })
+  assert.equal(await cookedOf(a, "2026-12-14"), 1)
+  for (const r of (await a.req("GET", `${E}?filter=${encodeURIComponent('homemade=true')}`)).json.items) await a.req("DELETE", `${E}/${r.id}`)
+  assert.equal(await cookedOf(a, "2026-12-14"), null)
+  assert.ok((await kcalOf(a, "2026-12-14")) > 0)
+})
+
 test("Einträge: Modul abgeschaltet heißt keine neuen Einträge; Konto löschen entfernt alles", async () => {
   const su = client(pb.url)
   await su.superuser()

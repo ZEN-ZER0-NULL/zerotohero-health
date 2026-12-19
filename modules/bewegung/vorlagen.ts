@@ -1,5 +1,5 @@
 // Vorlagen für den Einstieg: ein Tipp füllt das Formular „Training eintragen“ vor, man ändert,
-// was nicht passt. Keine Empfehlung und keine Anleitung (Regel 8), nur eine Abkürzung (Entscheidung 44).
+// was nicht passt. Keine Empfehlung und keine Anleitung (Regel 8), nur eine Abkürzung (Entscheidung 46).
 // Jede Vorlage zeigt auf eine Übung aus dem Katalog und eine Stufe, die diese Übung hat (Test).
 import type { Intensity } from './katalog'
 

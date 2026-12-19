@@ -1,7 +1,7 @@
 // Live-Stoppuhr für Training mit Zeit (Ergometer, Rudern, Laufen …). Reine Logik ohne Svelte
 // (Tests: tests/stoppuhr.test.ts). Kein Ziel, keine Vorgabe: Die Uhr läuft offen, bis man stoppt.
 // Die Zeit läuft über Zeitstempel, nicht über gezählte Intervalle: Sperrbildschirm, Tab-Wechsel
-// oder Neuladen verlieren keine Zeit. Alle 5 Minuten gibt es einen Anfeuer-Moment (Entscheidung 44).
+// oder Neuladen verlieren keine Zeit. Alle 5 Minuten gibt es einen Anfeuer-Moment (Entscheidung 46).
 
 /** Abstand der Anfeuer-Momente in ms */
 export const CHEER_MS = 5 * 60_000

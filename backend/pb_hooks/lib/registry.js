@@ -10,7 +10,8 @@ module.exports = {
   ],
   "ernaehrung": [
     "ernaehrung.kcal",
-    "ernaehrung.wasser_ml"
+    "ernaehrung.wasser_ml",
+    "ernaehrung.selbstgekocht"
   ]
 },
   reminders: {

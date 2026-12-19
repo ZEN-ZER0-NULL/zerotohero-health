@@ -78,9 +78,13 @@ export type OnboardingStepProps = {
  * - period "week": Wochen in Folge (Mo–So), in denen die Zahl dieser Tage das Ziel aus `goalKey`
  *   erreicht; optional ein Joker (Entscheidung 37)
  */
-export type StreakDef =
+export type StreakDef = (
   | { label: string; key: string; period: 'day' }
   | { label: string; key: string; period: 'week'; goalKey: string; joker?: { short: number; every: number } }
+) & {
+  /** Kennung, wenn ein Modul mehrere Streaks anmeldet (ab der zweiten Pflicht), z. B. "kochen" */
+  id?: string
+}
 
 /**
  * Zeile im Wochenbericht des Kerns, aus einer eigenen Kennzahl über die Tage Mo–So.
@@ -108,8 +112,8 @@ export type ModuleDescription = {
   reads: string[]
   /** eigene Schritte in der Einrichtung */
   onboarding?: OnboardingStep[]
-  /** Streak des Moduls, aus eigenen Kennzahlen */
-  streak?: StreakDef
+  /** Streak des Moduls, aus eigenen Kennzahlen; mehrere als Liste (die erste ist die Haupt-Streak) */
+  streak?: StreakDef | StreakDef[]
   /** Zeilen im Wochenbericht, aus eigenen Kennzahlen */
   report?: ReportLine[]
   /** Erinnerungen per Push, Bedingung über eine eigene Kennzahl */
@@ -192,9 +196,14 @@ export function validateModules(
         if (!q.question?.trim() || !q.hint?.trim()) problems.push(`${at}: Sicherheitsfrage „${q.id}“ braucht Frage und Hinweis.`)
       }
     }
-    if (m.streak) {
-      const st = m.streak
+    const streakIds = new Set<string>()
+    for (const [i, st] of streakList(m).entries()) {
       const own = (k: string) => (m.provides ?? []).some((p) => p.key === k)
+      if (st.id !== undefined || i > 0) {
+        if (!ID_PATTERN.test(st.id ?? '')) problems.push(`${at}: Streak „${st.id ?? ''}“ braucht eine Kennung (a-z, 0-9, _).`)
+        else if (streakIds.has(st.id!)) problems.push(`${at}: Streak „${st.id}“ ist doppelt.`)
+        streakIds.add(st.id ?? '')
+      }
       if (!st.label?.trim()) problems.push(`${at}: Streak ohne Bezeichnung.`)
       if (!own(st.key)) problems.push(`${at}: Streak zählt „${st.key}“, das das Modul nicht liefert.`)
       if (st.period === 'week') {
@@ -276,9 +285,14 @@ export function onboardingSteps(mods: ModuleDescription[]): { module: string; ac
   return mods.flatMap((m) => (m.onboarding ?? []).map((step) => ({ module: m.id, accent: m.accent, step })))
 }
 
-/** Streaks der Module, in Modul-Reihenfolge. */
+/** Streaks eines Moduls als Liste (eine einzelne oder mehrere angemeldet). */
+export function streakList(m: Pick<ModuleDescription, 'streak'>): StreakDef[] {
+  return !m.streak ? [] : Array.isArray(m.streak) ? m.streak : [m.streak]
+}
+
+/** Streaks der Module, in Modul-Reihenfolge; je Modul die Haupt-Streak zuerst. */
 export function streakDefs(mods: ModuleDescription[]): { module: string; accent: Accent; streak: StreakDef }[] {
-  return mods.flatMap((m) => (m.streak ? [{ module: m.id, accent: m.accent, streak: m.streak }] : []))
+  return mods.flatMap((m) => streakList(m).map((streak) => ({ module: m.id, accent: m.accent, streak })))
 }
 
 /** Zeilen des Wochenberichts der Module, in Modul-Reihenfolge. */

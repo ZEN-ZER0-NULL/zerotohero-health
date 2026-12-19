@@ -13,6 +13,7 @@ import {
   type ModuleDescription,
   reminderDefs,
   reminderCatalog,
+  streakDefs,
 } from '../../src/lib/registry'
 import { loadModules, renderCatalog } from '../../scripts/modules'
 import testmodul from '../fixtures/modules/testmodul/modul'
@@ -97,6 +98,16 @@ describe('Prüfung der Beschreibung', () => {
     expect(ok({ label: 'x', key: own, period: 'week', goalKey: 'x.y' }).join('\n')).toMatch(/Wochenziel/)
     expect(ok({ label: 'x', key: own, period: 'week', goalKey: own, joker: { short: 0, every: 4 } }).join('\n')).toMatch(/Joker/)
     expect(ok({ label: '', key: own, period: 'month' } as never).join('\n')).toMatch(/Bezeichnung[\s\S]*Zeitraum/)
+  })
+  it('Streak: mehrere je Modul, ab der zweiten mit eindeutiger Kennung', () => {
+    const own = mod().provides[0].key
+    const ok = (streak: ModuleDescription['streak']) => problems(() => validateModules([{ folder: 'testmodul', description: mod({ streak }) }])).join('\n')
+    const day = { label: 'Tage', key: own, period: 'day' } as const
+    expect(ok([day, { ...day, id: 'kochen' }])).toBe('')
+    expect(ok([day, day])).toMatch(/Kennung/)
+    expect(ok([day, { ...day, id: 'a' }, { ...day, id: 'a' }])).toMatch(/doppelt/)
+    const defs = streakDefs([mod({ streak: [day, { ...day, id: 'kochen' }] })])
+    expect(defs.map((d) => d.streak.id ?? '')).toEqual(['', 'kochen'])
   })
   it('Wochenbericht: nur eigene Kennzahlen, bekannte Rechnung', () => {
     const own = mod().provides[0].key

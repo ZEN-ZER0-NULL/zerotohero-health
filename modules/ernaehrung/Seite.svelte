@@ -12,6 +12,10 @@
   import { addDays, localDate, shortDate } from '../../web/src/lib/dates'
   import FoodDetails from './FoodDetails.svelte'
   import FoodForm from './FoodForm.svelte'
+  import RecipeForm from './RecipeForm.svelte'
+  import Topf from './Topf.svelte'
+  import Lob from './Lob.svelte'
+  import { isRecipe } from './recipe'
   import FoodSearch from './FoodSearch.svelte'
   import Scanner from './Scanner.svelte'
   import AddSheet from './AddSheet.svelte'
@@ -32,6 +36,7 @@
     | { kind: 'entry'; food?: Food | null; entry?: Entry | null; meal: Meal }
     | { kind: 'details'; food: Food }
     | { kind: 'form'; food: Food | null; preset: Partial<Food>; meal?: Meal }
+    | { kind: 'recipe'; food: Food | null; preset: Partial<Food>; meal?: Meal }
     | { kind: 'scan'; meal?: Meal }
 
   let view = $state<View | null>(null)
@@ -121,8 +126,9 @@
     {#if list.length}
       <ul class="list">
         {#each list as e (e.id)}
-          <li>
+          <li class:cooked={e.homemade}>
             <button class="item" type="button" onclick={() => (view = { kind: 'entry', entry: e, meal: e.meal })}>
+              {#if e.homemade}<span class="badge" data-testid="cooked-badge"><Topf label={TE.cooked} /></span>{/if}
               <span class="grow">
                 <span class="title">{e.name}</span>
                 {#if e.amount}<span class="sub">{fmt(e.amount)} {e.unit || 'g'}</span>{/if}
@@ -154,6 +160,7 @@
     <button class="btn secondary grow" type="button" onclick={() => (view = { kind: 'scan' })}>{TE.scan}</button>
     <button class="btn secondary grow" type="button" onclick={() => (view = { kind: 'form', food: null, preset: { name: query.trim() } })}>{TE.newFood}</button>
   </div>
+  <button class="btn cook" type="button" onclick={() => (view = { kind: 'recipe', food: null, preset: { name: query.trim() } })}><Topf /> {TE.newRecipe}</button>
 </section>
 
 <section class="card stack" aria-labelledby="ern-ziel">
@@ -192,6 +199,7 @@
       {#each foods.own as f (f.id)}
         <li>
           <button class="item" type="button" onclick={() => (view = { kind: 'details', food: f })}>
+            {#if isRecipe(f)}<Topf label={TE.cooked} />{/if}
             <span class="grow">
               <span class="title">{f.name}</span>
               {#if f.brand}<span class="sub">{f.brand}</span>{/if}
@@ -215,6 +223,7 @@
     onscan={() => (view = { kind: 'scan', meal })}
     onbarcode={(c) => byBarcode(c, meal)}
     onnewfood={(name) => (view = { kind: 'form', food: null, preset: { name }, meal })}
+    onrecipe={(name) => (view = { kind: 'recipe', food: null, preset: { name }, meal })}
     onclose={() => (view = null)}
   />
 {:else if view?.kind === 'entry'}
@@ -223,7 +232,7 @@
   {@const d = view.food}
   <FoodDetails
     food={d}
-    onedit={() => (view = { kind: 'form', food: d, preset: {} })}
+    onedit={() => (view = isRecipe(d) ? { kind: 'recipe', food: d, preset: {} } : { kind: 'form', food: d, preset: {} })}
     oncopy={() => copyFood(d)}
     ontrack={() => (view = { kind: 'entry', food: d, meal: 'snack' })}
     onclose={() => (view = null)}
@@ -240,10 +249,25 @@
     }}
     onclose={() => (view = null)}
   />
+{:else if view?.kind === 'recipe'}
+  {@const meal = view.meal}
+  <RecipeForm
+    food={view.food}
+    preset={view.preset}
+    track={!!meal}
+    onsaved={(f) => {
+      void search?.run()
+      // beim Hinzufügen gleich die Portion eintragen
+      if (meal) setTimeout(() => (view = { kind: 'entry', food: f, meal }))
+    }}
+    onclose={() => (view = null)}
+  />
 {:else if view?.kind === 'scan'}
   {@const meal = view.meal}
   <Scanner ondetect={(code) => byBarcode(code, meal)} onclose={() => (view = null)} />
 {/if}
+
+<Lob />
 
 <style>
   .daynav { margin-bottom: var(--gap); }
@@ -253,4 +277,9 @@
   .group legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
   .toggle { display: flex; gap: 10px; align-items: center; min-height: 44px; }
   .toggle input { width: 22px; height: 22px; accent-color: var(--c-ernaehrung); }
+  /* Selbstgekochtes im Tagesprotokoll: Topf-Abzeichen und warmer Akzent links */
+  li.cooked { position: relative; }
+  li.cooked::before { content: ''; position: absolute; left: -10px; top: 10px; bottom: 10px; width: 3px; border-radius: var(--radius-bar); background: var(--c-ernaehrung); }
+  .badge { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--c-ernaehrung) 18%, transparent); }
+  .cook { gap: 8px; background: color-mix(in srgb, var(--c-ernaehrung) 16%, var(--fill)); color: var(--fg); border-color: color-mix(in srgb, var(--c-ernaehrung) 60%, transparent); }
 </style>

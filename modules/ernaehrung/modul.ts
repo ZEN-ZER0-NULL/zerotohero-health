@@ -20,14 +20,21 @@ export default {
   provides: [
     { key: 'ernaehrung.kcal', label: 'Gegessen', unit: 'kcal' },
     { key: 'ernaehrung.wasser_ml', label: 'Getrunken', unit: 'ml' },
+    // Mahlzeiten des Tages mit mindestens einem selbst gekochten Eintrag (Entscheidung 45)
+    { key: 'ernaehrung.selbstgekocht', label: 'Selbst gekocht', unit: 'Mahlzeiten' },
   ],
   reads: ['core.gewicht_kg', 'bewegung.verbrauch_kcal'],
-  // Tage in Folge mit getrackten Kalorien, egal ob über oder unter dem Budget; kein Puffer
-  streak: { label: 'Kalorien getrackt', key: 'ernaehrung.kcal', period: 'day' },
+  // Tage in Folge mit getrackten Kalorien, egal ob über oder unter dem Budget; kein Puffer.
+  // Koch-Serie: Tage in Folge mit mindestens einer selbst gekochten Mahlzeit (Entscheidung 45).
+  streak: [
+    { label: 'Kalorien getrackt', key: 'ernaehrung.kcal', period: 'day' },
+    { id: 'kochen', label: 'Selbst gekocht', key: 'ernaehrung.selbstgekocht', period: 'day' },
+  ],
   report: [
     { label: 'Getrackte Tage', key: 'ernaehrung.kcal', agg: 'days' },
     { label: 'Gegessen im Schnitt der getrackten Tage', key: 'ernaehrung.kcal', agg: 'avg', unit: 'kcal' },
     { label: 'Getrunken im Schnitt', key: 'ernaehrung.wasser_ml', agg: 'avg', unit: 'ml' },
+    { label: 'Tage mit Selbstgekochtem', key: 'ernaehrung.selbstgekocht', agg: 'days' },
   ],
   // Erinnerungen per Push, standardmäßig aus; nur wenn am Tag noch nichts eingetragen ist
   reminders: [

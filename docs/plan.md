@@ -175,7 +175,7 @@ Das Modul ist ein Tracker, kein Trainingsplaner: Es hält fest, was du gemacht h
 
 ### Freies Erfassen
 
-Bewegung funktioniert wie Ernährung: Man trägt ein, was man gemacht hat, die App wertet aus. Es gibt keine Anleitungen und keine Abläufe (Entscheidung 44).
+Bewegung funktioniert wie Ernährung: Man trägt ein, was man gemacht hat, die App wertet aus. Es gibt keine Anleitungen und keine Abläufe (Entscheidung 46).
 
 - Training mit Übung, Dauer und Intensität aus einer Liste eintragen; bei Kraftübungen optional Sätze und Wiederholungen oder Haltedauer, bei Übungen mit Dauer optional Strecke und mittlere Leistung (Watt).
 - Vorlagen für den Einstieg, etwa „Rudergerät 20 min“: Ein Tipp füllt das Formular vor, alles bleibt änderbar. Sie sind eine Abkürzung, keine Empfehlung.
@@ -198,7 +198,7 @@ Bewegung funktioniert wie Ernährung: Man trägt ein, was man gemacht hat, die A
 
 | Funktion | Grund |
 | --- | --- |
-| feste Routine nach dem Otago-Programm | das Modul plant nicht und leitet nicht an (Entscheidung 44) |
+| feste Routine nach dem Otago-Programm | das Modul plant nicht und leitet nicht an (Entscheidung 46) |
 | Kugelhantel-Block | gestrichen |
 | animierte Figuren | gestrichen |
 | Töne und Ansagen | Sprachansagen gestrichen; ein einfacher Piepton beim Wechsel bleibt (Web-Apps können auf dem iPhone nicht vibrieren) |
@@ -254,7 +254,7 @@ Gebaut wird in sechs Etappen; jede endet mit einem lauffähigen Stand und grüne
 1. **Gerüst:** neues Repo, AGPL-3.0, Docker, CI, leeres Modul-Register, Kennzahlen-Tabelle. Ergebnis: leere App mit Anmeldung.
 2. **Kern:** Konten und Einladungen, Einrichtung, Profil mit Modulwahl pro Nutzer, Gewichtsverlauf, Dashboard-Rahmen, Export und Löschen, nächtliche Backups.
 3. **Ernährung:** Umzug aus NutriFree: Suche, Barcode, Open Food Facts, USDA, eigene Lebensmittel, Einträge, Wasser, Plan-Check, Fasten. Ergebnis: erster Stand für den täglichen Eigengebrauch.
-4. **Bewegung:** Übungskatalog, freies Erfassen, eigene Abläufe mit Timer und Piepton, Verbrauch als Kennzahl fürs Kalorienbudget. (Abläufe später durch Vorlagen und Live-Stoppuhr ersetzt, Entscheidung 44.)
+4. **Bewegung:** Übungskatalog, freies Erfassen, eigene Abläufe mit Timer und Piepton, Verbrauch als Kennzahl fürs Kalorienbudget. (Abläufe später durch Vorlagen und Live-Stoppuhr ersetzt, Entscheidung 46.)
 5. **Motivation und Alltag:** Streaks mit Joker-Tag, Kalender, Wochenbericht, Urlaubsmodus, Push-Erinnerungen. Ergebnis: Version 1.0; NutriFree und STRIKES werden archiviert.
 6. **Ergänzungen:** (BLS-Import ist mit Etappe 3 vorgezogen, Entscheidung 31.)
 

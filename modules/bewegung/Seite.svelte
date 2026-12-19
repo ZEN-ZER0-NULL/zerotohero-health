@@ -1,6 +1,6 @@
 <script lang="ts">
   // Seite des Moduls Bewegung: Training tracken (frei, mit Vorlagen oder live mit Stoppuhr), Übungen,
-  // Wochenziel, Einstellungen. Keine Anleitungen und keine Abläufe mehr (Entscheidung 44).
+  // Wochenziel, Einstellungen. Keine Anleitungen und keine Abläufe mehr (Entscheidung 46).
   import { onMount } from 'svelte'
   import { TB } from './texte'
   import Wochenziel from './Wochenziel.svelte'

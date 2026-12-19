@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Live-Stoppuhr: läuft offen, so lange man will (Entscheidung 44). Ringe füllen sich bei 5, 10, 15,
+  // Live-Stoppuhr: läuft offen, so lange man will (Entscheidung 46). Ringe füllen sich bei 5, 10, 15,
   // 25, 40 und 60 min; ist einer voll, kommt der nächste dazu. Alle 5 min ein Anfeuer-Moment im Stil
   // eines Spielautomaten: Vorfreude kurz davor, Lichter, Glitzern, hochzählende Zahl, ein Balken,
   // der sich füllt, Münzen bei Etappen, rein optisch, ohne Zufall, Einsatz oder Gewinn.

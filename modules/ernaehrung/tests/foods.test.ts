@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { fit, isValidBarcode, parseNumber, rankResults, scale, searchFilter, type Food } from '../foods'
+import { fit, isValidBarcode, parseNumber, per100FromPortion, rankResults, scale, searchFilter, type Food } from '../foods'
 
 const food = (over: Partial<Food>): Food => ({
   id: 'x', user: '', name: 'Haferflocken', brand: '', barcode: '', source: 'usda', unit: 'g', serving_g: 0, serving_label: '',
@@ -9,6 +9,18 @@ const food = (over: Partial<Food>): Food => ({
 describe('Nährwerte', () => {
   it('rechnet auf die Menge um', () => {
     expect(scale({ kcal: 370, protein: 13.5, fat: 7, carbs: 59, sugar: 1, fiber: 10, salt: 0.02 }, 40)).toEqual({ kcal: 148, protein: 5.4, fat: 2.8, carbs: 23.6, sugar: 0.4, fiber: 4, salt: 0 })
+  })
+  it('rechnet Werte je Portion auf je 100 g um', () => {
+    // 400 g Suppe mit 362 kcal = 90,5 kcal je 100 g
+    expect(per100FromPortion({ kcal: 362, protein: 18, fat: 6, carbs: 52, sugar: 4, fiber: 14, salt: 1.6 }, 400)).toEqual({ kcal: 90.5, protein: 4.5, fat: 1.5, carbs: 13, sugar: 1, fiber: 3.5, salt: 0.4 })
+    // 30 g Portion: zwei Nachkommastellen, zurückgerechnet wieder der Ausgangswert
+    const p = per100FromPortion({ kcal: 111, protein: 4 }, 30)
+    expect(p.kcal).toBe(370)
+    expect(p.protein).toBe(13.33)
+    expect(scale(p, 30).protein).toBe(4)
+  })
+  it('ohne Portionsgröße keine Umrechnung', () => {
+    expect(per100FromPortion({ kcal: 200 }, 0).kcal).toBe(0)
   })
   it('liest Zahlen mit Komma', () => {
     expect(parseNumber('3,5')).toBe(3.5)
