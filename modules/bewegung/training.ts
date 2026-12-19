@@ -18,6 +18,10 @@ export interface Entry {
   reps?: number
   seconds?: number
   kcal?: number
+  /** Strecke in Metern, optional (z. B. vom Display des Ergometers) */
+  distance_m?: number
+  /** mittlere Leistung in Watt, optional */
+  watts?: number
 }
 
 /**
@@ -57,4 +61,18 @@ export function volume(e: Pick<Entry, 'measure' | 'sets' | 'reps' | 'seconds'>):
   if (e.measure === 'reps' && e.sets && e.reps) return `${e.sets} × ${e.reps}`
   if (e.measure === 'hold' && e.sets && e.seconds) return `${e.sets} × ${e.seconds} s`
   return ''
+}
+
+/** Strecke und Leistung für die Anzeige, z. B. „5,2 km · 120 W“, leer ohne Angaben. */
+export function extras(e: Pick<Entry, 'distance_m' | 'watts'>): string {
+  const km = e.distance_m ? (e.distance_m / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' km' : ''
+  const w = e.watts ? `${e.watts} W` : ''
+  return [km, w].filter(Boolean).join(' · ')
+}
+
+/** Kilometer aus dem Formular in ganze Meter; leer = 0. null bei ungültiger Eingabe (0 bis 1000 km). */
+export function kmToMeters(km: number | null | undefined): number | null {
+  if (km === null || km === undefined || Number.isNaN(km)) return 0
+  if (km < 0 || km > 1000) return null
+  return Math.round(km * 1000)
 }

@@ -42,7 +42,7 @@ Die erste Version besteht aus dem Kern und zwei Modulen. Es gibt noch keine Best
 | --- | --- | --- |
 | Kern | Konten, Rollen, Einladungen, Einrichtung, Gewichtsverlauf, Kalender, Wochenbericht, Urlaubsmodus, Modul-Register, Dashboard, Export und Löschen | neu, teils aus NutriFree |
 | Modul Ernährung | Kalorien, Makros, Barcode, Wasser, Plan-Check, Fasten (optional) | NutriFree |
-| Modul Bewegung | Übungskatalog, eigene Abläufe mit Timer, freies Erfassen, Streaks | Timer-Idee aus STRIKES, sonst neu |
+| Modul Bewegung | Übungskatalog, freies Erfassen mit Vorlagen, Live-Stoppuhr, Streaks | Timer-Idee aus STRIKES, sonst neu |
 
 ## Module und Datenaustausch
 
@@ -173,15 +173,20 @@ Das Modul ist ein Tracker, kein Trainingsplaner: Es hält fest, was du gemacht h
 - Kraftübungen werden mit Sätzen und Wiederholungen oder Haltedauer erfasst, Ausdauer mit Dauer und Intensität.
 - Keine Evidenzprüfung pro Übung, weil die App nichts empfiehlt.
 
-### Eigene Abläufe mit Timer
-
-1. Du stellst einen Ablauf aus dem Katalog zusammen: Übungen, Wiederholungen oder Dauer, Pausen.
-2. Start drücken: Der Timer führt durch alle Übungen und zeigt die aktuelle Übung, Wiederholungen oder Restzeit und die nächste Übung. Ein kurzer Piepton meldet jeden Wechsel, damit man nicht auf den Bildschirm schauen muss; standardmäßig an, abschaltbar.
-3. Am Ende „Alles gemacht“: Vorher lässt sich korrigieren, was ausgelassen oder anders gemacht wurde, dann wird das Training eingetragen.
-
 ### Freies Erfassen
 
-Aktivitäten außerhalb eines Ablaufs (Spaziergang, Radfahren, Studio) werden schlicht mit Aktivität, Dauer und Intensität aus einer Liste eingetragen.
+Bewegung funktioniert wie Ernährung: Man trägt ein, was man gemacht hat, die App wertet aus. Es gibt keine Anleitungen und keine Abläufe (Entscheidung 44).
+
+- Training mit Übung, Dauer und Intensität aus einer Liste eintragen; bei Kraftübungen optional Sätze und Wiederholungen oder Haltedauer, bei Übungen mit Dauer optional Strecke und mittlere Leistung (Watt).
+- Vorlagen für den Einstieg, etwa „Rudergerät 20 min“: Ein Tipp füllt das Formular vor, alles bleibt änderbar. Sie sind eine Abkürzung, keine Empfehlung.
+
+### Live-Stoppuhr
+
+1. Für Training mit Zeit (Ergometer, Rudern, Laufen …): Übung wählen, die Uhr startet. Es gibt kein Ziel; sie läuft, so lange man will. Start, Pause, Stopp.
+2. Ringe füllen sich bei 5, 10, 15, 25, 40 und 60 Minuten; ist einer voll, kommt der nächste dazu. Nach 60 Minuten läuft die Uhr weiter.
+3. Alle 5 Minuten feuert die App an: eine Karte mit kurzem Effekt (wie beim Öffnen einer Kiste), Ton und Vibration, wo der Browser sie kann, und ein Spruch, der jedes Mal wechselt. Die Karte verschwindet nach 7 Sekunden von selbst. Rein optisch, ohne Zufall und ohne Belohnung in der App. Ton abschaltbar.
+4. Bei Stopp: Minuten prüfen, Stufe wählen, optional Strecke und Watt nachtragen, dann landet das Training im Protokoll.
+5. Die Zeit läuft über Zeitstempel: Sperrbildschirm, Tab-Wechsel oder Neuladen verlieren keine Zeit.
 
 ### Ziel, Streak und Verbrauch
 
@@ -192,7 +197,7 @@ Aktivitäten außerhalb eines Ablaufs (Spaziergang, Radfahren, Studio) werden sc
 
 | Funktion | Grund |
 | --- | --- |
-| feste Routine nach dem Otago-Programm | das Modul plant nicht; die Routine kann man sich als eigenen Ablauf nachbauen |
+| feste Routine nach dem Otago-Programm | das Modul plant nicht und leitet nicht an (Entscheidung 44) |
 | Kugelhantel-Block | gestrichen |
 | animierte Figuren | gestrichen |
 | Töne und Ansagen | Sprachansagen gestrichen; ein einfacher Piepton beim Wechsel bleibt (Web-Apps können auf dem iPhone nicht vibrieren) |
@@ -248,7 +253,7 @@ Gebaut wird in sechs Etappen; jede endet mit einem lauffähigen Stand und grüne
 1. **Gerüst:** neues Repo, AGPL-3.0, Docker, CI, leeres Modul-Register, Kennzahlen-Tabelle. Ergebnis: leere App mit Anmeldung.
 2. **Kern:** Konten und Einladungen, Einrichtung, Profil mit Modulwahl pro Nutzer, Gewichtsverlauf, Dashboard-Rahmen, Export und Löschen, nächtliche Backups.
 3. **Ernährung:** Umzug aus NutriFree: Suche, Barcode, Open Food Facts, USDA, eigene Lebensmittel, Einträge, Wasser, Plan-Check, Fasten. Ergebnis: erster Stand für den täglichen Eigengebrauch.
-4. **Bewegung:** Übungskatalog, freies Erfassen, eigene Abläufe mit Timer und Piepton, Verbrauch als Kennzahl fürs Kalorienbudget.
+4. **Bewegung:** Übungskatalog, freies Erfassen, eigene Abläufe mit Timer und Piepton, Verbrauch als Kennzahl fürs Kalorienbudget. (Abläufe später durch Vorlagen und Live-Stoppuhr ersetzt, Entscheidung 44.)
 5. **Motivation und Alltag:** Streaks mit Joker-Tag, Kalender, Wochenbericht, Urlaubsmodus, Push-Erinnerungen. Ergebnis: Version 1.0; NutriFree und STRIKES werden archiviert.
 6. **Ergänzungen:** (BLS-Import ist mit Etappe 3 vorgezogen, Entscheidung 31.)
 

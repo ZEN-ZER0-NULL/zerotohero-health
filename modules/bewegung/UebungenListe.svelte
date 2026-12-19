@@ -1,12 +1,12 @@
 <script lang="ts">
   // Übungen suchen: Katalog und eigene Übungen. Eigene lassen sich bearbeiten.
-  import { activity, intensitiesOf, searchExercises, type Exercise } from './katalog'
+  import { activity, intensitiesOf, searchExercises, type Exercise, type Measure } from './katalog'
   import { allExercises } from './uebungen.svelte'
   import { TB } from './texte'
 
-  let { onpick, onnew }: { onpick: (e: Exercise) => void; onnew?: (name: string) => void } = $props()
+  let { onpick, onnew, only }: { onpick: (e: Exercise) => void; onnew?: (name: string) => void; only?: Measure } = $props()
   let query = $state('')
-  const hits = $derived(searchExercises(allExercises(), query))
+  const hits = $derived(searchExercises(allExercises().filter((e) => !only || e.measure === only), query))
   const met = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 1 })
 </script>
 

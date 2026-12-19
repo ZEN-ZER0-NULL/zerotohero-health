@@ -4,19 +4,25 @@
   import { takeFocusDate } from '../../web/src/lib/nav.svelte'
   import TrainingForm from './TrainingForm.svelte'
   import { training, weightOn } from './training.svelte'
-  import { daySum, volume, weekTrainings, type Entry } from './training'
+  import { daySum, extras, volume, weekTrainings, type Entry } from './training'
+  import { VORLAGEN, type Vorlage } from './vorlagen'
+  import { allExercises } from './uebungen.svelte'
   import { einstellungen } from './einstellungen.svelte'
   import { TB } from './texte'
 
   // Tag aus dem Kalender des Kerns, sonst heute
   let day = $state(takeFocusDate() || localDate())
-  let form = $state<{ entry: Entry | null } | null>(null)
+  let form = $state<{ entry: Entry | null; preset?: Vorlage } | null>(null)
 
   const today = localDate()
   const list = $derived(training.entries.filter((e) => e.date === day))
   const sum = $derived(daySum(training.entries, day))
   const week = $derived(weekTrainings(training.entries, day))
   const goal = $derived(einstellungen.settings?.weekly_goal ?? 0)
+  const vorlagen = VORLAGEN.flatMap((v) => {
+    const ex = allExercises().find((e) => e.id === v.exercise)
+    return ex ? [{ v, label: TB.templateLabel(ex.name, v.minutes) }] : []
+  })
 </script>
 
 <div class="stack">
@@ -33,7 +39,7 @@
           <button class="item" type="button" onclick={() => (form = { entry: e })}>
             <span class="grow">
               <span class="title">{e.name}</span>
-              <span class="small muted">{TB.entryLine(TB.intensity[e.intensity], volume(e), e.minutes)}</span>
+              <span class="small muted">{TB.entryLine(TB.intensity[e.intensity], volume(e), e.minutes, extras(e))}</span>
             </span>
             {#if e.kcal}<span class="small">{TB.kcalShort(Math.round(e.kcal))}</span>{/if}
           </button>
@@ -49,11 +55,21 @@
 
   <button class="btn big" type="button" onclick={() => (form = { entry: null })}>{TB.addTraining}</button>
 
+  <div class="stack" role="group" aria-labelledby="bew-vorlagen">
+    <p class="small" id="bew-vorlagen"><strong>{TB.templatesTitle}</strong></p>
+    <div class="chips">
+      {#each vorlagen as t (t.v.exercise)}
+        <button type="button" class="chip" onclick={() => (form = { entry: null, preset: t.v })}>{t.label}</button>
+      {/each}
+    </div>
+    <p class="small muted">{TB.templatesHint}</p>
+  </div>
+
   <p data-testid="training-week">{goal ? TB.weekStatus(week, goal) : TB.weekStatusNoGoal(week)}</p>
   <p class="small muted">{TB.weekCountHint}</p>
 </div>
 
-{#if form}<TrainingForm entry={form.entry} date={day} onclose={() => (form = null)} />{/if}
+{#if form}<TrainingForm entry={form.entry} preset={form.preset ?? null} date={day} onclose={() => (form = null)} />{/if}
 
 <style>
   .nav p { margin: 0; font-weight: 600; }

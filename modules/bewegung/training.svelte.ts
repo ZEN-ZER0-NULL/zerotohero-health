@@ -37,7 +37,7 @@ export type EntryInput = Omit<Entry, 'id' | 'user' | 'kcal'>
 /** Speichert ein Training; den Verbrauch rechnet das Gerät mit dem Gewicht dieses Tages. */
 export async function saveEntry(data: EntryInput, existing?: Entry): Promise<void> {
   const kcal = burnedKcal(data.met, weightOn(data.date), data.minutes) ?? 0
-  const row = { sets: 0, reps: 0, seconds: 0, exercise: '', ...data, kcal }
+  const row = { sets: 0, reps: 0, seconds: 0, distance_m: 0, watts: 0, exercise: '', ...data, kcal }
   if (existing) await engine.update(C, existing.id, row)
   else await engine.create(C, { user: auth.user!.id, ...row })
   await refresh()

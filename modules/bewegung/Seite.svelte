@@ -1,5 +1,6 @@
 <script lang="ts">
-  // Seite des Moduls Bewegung: Trainings, Abläufe mit Timer, Übungen, Wochenziel, Einstellungen.
+  // Seite des Moduls Bewegung: Training tracken (frei, mit Vorlagen oder live mit Stoppuhr), Übungen,
+  // Wochenziel, Einstellungen. Keine Anleitungen und keine Abläufe mehr (Entscheidung 44).
   import { onMount } from 'svelte'
   import { TB } from './texte'
   import Wochenziel from './Wochenziel.svelte'
@@ -7,40 +8,38 @@
   import UebungForm from './UebungForm.svelte'
   import TrainingTag from './TrainingTag.svelte'
   import { loadTraining, afterSync as trainingAfterSync } from './training.svelte'
-  import RoutinenListe from './RoutinenListe.svelte'
-  import RoutineForm from './RoutineForm.svelte'
-  import RoutineTimer from './RoutineTimer.svelte'
-  import { loadRoutinen, readRun, writeRun, afterSync as routinenAfterSync, type Routine, type Run } from './routinen.svelte'
-  import { start } from './timer'
+  import LiveStart from './LiveStart.svelte'
+  import LiveTimer from './LiveTimer.svelte'
+  import { readLive, writeLive } from './live.svelte'
+  import { startLive, type Live } from './stoppuhr'
   import type { Exercise } from './katalog'
   import { afterSync, einstellungen, loadEinstellungen, saveEinstellungen } from './einstellungen.svelte'
   import { loadUebungen, afterSync as uebungenAfterSync } from './uebungen.svelte'
   import { syncState } from '../../web/src/lib/sync.svelte'
 
   let form = $state<{ exercise: Exercise | null; preset: string } | null>(null)
-  let routineForm = $state<{ routine: Routine | null } | null>(null)
-  // laufender Timer, auch nach dem Neuladen
-  let run = $state<Run | null>(readRun())
+  // laufende Stoppuhr, auch nach dem Neuladen; das Fenster kann zu sein, die Uhr läuft weiter
+  const saved = readLive()
+  let live = $state<Live | null>(saved)
+  let liveOpen = $state(!!saved)
 
-  function startRoutine(r: Routine) {
-    const now = Date.now()
-    const next: Run = { routine: { id: r.id, name: r.name, items: $state.snapshot(r.items) }, state: start(now), started: now }
-    writeRun(next)
-    run = next
+  function begin(e: Exercise) {
+    const l = startLive(e, Date.now())
+    writeLive(l)
+    live = l
+    liveOpen = true
   }
 
   onMount(() => {
     void loadEinstellungen()
     void loadUebungen()
     void loadTraining()
-    void loadRoutinen()
   })
   $effect(() => {
     if (!syncState.syncing) {
       void afterSync()
       void uebungenAfterSync()
       void trainingAfterSync()
-      void routinenAfterSync()
     }
   })
 </script>
@@ -53,10 +52,10 @@
   <TrainingTag />
 </section>
 
-<section class="card stack" aria-labelledby="bew-ablaeufe">
-  <h2 id="bew-ablaeufe">{TB.routinesTitle}</h2>
-  <p class="small muted">{TB.routinesHint}</p>
-  <RoutinenListe onstart={startRoutine} onedit={(r) => (routineForm = { routine: r })} onnew={() => (routineForm = { routine: null })} />
+<section class="card stack" aria-labelledby="bew-live">
+  <h2 id="bew-live">{TB.liveTitle}</h2>
+  <p class="small muted">{TB.liveHint}</p>
+  <LiveStart {live} onstart={begin} onopen={() => (liveOpen = true)} />
 </section>
 
 <section class="card stack" aria-labelledby="bew-uebungen">
@@ -78,8 +77,7 @@
   </label>
 </section>
 
-{#if routineForm}<RoutineForm routine={routineForm.routine} onclose={() => (routineForm = null)} />{/if}
-{#if run}<RoutineTimer {run} onclose={() => (run = null)} />{/if}
+{#if live && liveOpen}<LiveTimer {live} onchange={(l) => (live = l)} onclose={() => (liveOpen = false)} />{/if}
 {#if form}<UebungForm exercise={form.exercise} preset={form.preset} onclose={() => (form = null)} />{/if}
 
 <style>

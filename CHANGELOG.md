@@ -5,6 +5,7 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 ## Unveröffentlicht
 
 ### Geändert
+- Bewegung: Training tracken statt anleiten. Die Abläufe mit geführtem Timer sind weg. Neu sind Vorlagen zum schnellen Eintragen und eine Live-Stoppuhr für Ergometer, Rudern und Co.: Sie läuft offen, Ringe füllen sich bis zur Stunde, alle 5 Minuten gibt es einen Anfeuer-Moment mit wechselndem Spruch. Am Ende lassen sich Strecke und Watt nachtragen.
 - Ernährung: Die Einrichtung fragt keine Unverträglichkeiten mehr ab. Sie stehen auf der Seite Ernährung und filtern dort weiter die Suche.
 - Neues Design: fast schwarzer Grund mit satten Farben je Bereich, große Zahlen und ein Kachelraster unter „Heute“. Dazu eine Wochenleiste mit den getrackten Tagen und ein Knopf „Eintragen“, der direkt zum Bereich führt. Die Kopfzeile zeigt nur Datum und Abgleich.
 - Neues Logo: ein Herz aus sieben Balken, einer je Wochentag.

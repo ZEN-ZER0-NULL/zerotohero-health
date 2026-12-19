@@ -1,5 +1,6 @@
 <script lang="ts">
-  // Training eintragen oder bearbeiten: Übung wählen, dann Intensität, Umfang und Dauer.
+  // Training eintragen oder bearbeiten: Übung wählen (oder aus einer Vorlage), dann Intensität, Umfang,
+  // Dauer und bei Übungen mit Dauer optional Strecke und Watt.
   // Code und MET-Wert kommen aus der Übung (Compendium), der Verbrauch aus training.svelte.ts.
   import { untrack } from 'svelte'
   import Sheet from '../../web/src/components/Sheet.svelte'
@@ -7,20 +8,26 @@
   import { activity, defaultIntensity, intensitiesOf, type Exercise, type Intensity } from './katalog'
   import { allExercises } from './uebungen.svelte'
   import { removeEntry, saveEntry, weightOn } from './training.svelte'
-  import { burnedKcal, type Entry } from './training'
+  import { burnedKcal, kmToMeters, type Entry } from './training'
+  import type { Vorlage } from './vorlagen'
   import { TB } from './texte'
 
-  let { entry = null, date, onclose }: { entry?: Entry | null; date: string; onclose: () => void } = $props()
+  let { entry = null, preset = null, date, onclose }: { entry?: Entry | null; preset?: Vorlage | null; date: string; onclose: () => void } = $props()
 
   const src = untrack(() => entry)
-  let exercise = $state<Exercise | null>(src ? (allExercises().find((x) => x.id === src.exercise) ?? null) : null)
-  let picking = $state(!src)
+  // Vorlage: Übung, Stufe und Minuten vorausfüllen (vorlagen.ts)
+  const pre = untrack(() => preset)
+  const preEx = pre ? (allExercises().find((x) => x.id === pre.exercise) ?? null) : null
+  let exercise = $state<Exercise | null>(src ? (allExercises().find((x) => x.id === src.exercise) ?? null) : preEx)
+  let picking = $state(!src && !preEx)
   let day = $state(src?.date ?? untrack(() => date))
-  let intensity = $state<Intensity>(src?.intensity ?? 'moderate')
+  let intensity = $state<Intensity>(src?.intensity ?? pre?.intensity ?? 'moderate')
   let sets = $state<number | null>(src?.sets || null)
   let reps = $state<number | null>(src?.reps || null)
   let seconds = $state<number | null>(src?.seconds || null)
-  let minutes = $state<number | null>(src?.minutes ?? null)
+  let minutes = $state<number | null>(src?.minutes ?? (preEx ? pre!.minutes : null))
+  let km = $state<number | null>(src?.distance_m ? src.distance_m / 1000 : null)
+  let watts = $state<number | null>(src?.watts || null)
   let error = $state('')
 
   const measure = $derived(exercise?.measure ?? src?.measure ?? 'duration')
@@ -44,6 +51,8 @@
     if (!act) return
     if (!minutes || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) return void (error = TB.errMinutes)
     if (!whole(sets) || !whole(reps) || !whole(seconds)) return void (error = TB.errVolume)
+    const meters = measure === 'duration' ? kmToMeters(km) : 0
+    if (meters === null || !whole(watts) || (watts ?? 0) > 2000) return void (error = TB.errExtras)
     await saveEntry(
       {
         date: day,
@@ -57,6 +66,8 @@
         sets: measure === 'duration' ? 0 : (sets ?? 0),
         reps: measure === 'reps' ? (reps ?? 0) : 0,
         seconds: measure === 'hold' ? (seconds ?? 0) : 0,
+        distance_m: meters,
+        watts: measure === 'duration' ? (watts ?? 0) : 0,
       },
       src ?? undefined,
     )
@@ -107,6 +118,13 @@
         <input type="number" inputmode="numeric" min="1" max="1440" bind:value={minutes} />
       </label>
       {#if measure !== 'duration'}<p class="small muted">{TB.minutesHint}</p>{/if}
+      {#if measure === 'duration'}
+        <div class="row">
+          <label class="field grow"><span>{TB.distance}</span><input type="number" inputmode="decimal" min="0" max="1000" step="0.01" bind:value={km} /></label>
+          <label class="field grow"><span>{TB.watts}</span><input type="number" inputmode="numeric" min="0" max="2000" bind:value={watts} /></label>
+        </div>
+        <p class="small muted">{TB.extrasHint}</p>
+      {/if}
       {#if estimate !== null}
         <p data-testid="entry-estimate">{TB.estimate(estimate)}</p>
         <p class="small muted">{TB.estimateHint}</p>

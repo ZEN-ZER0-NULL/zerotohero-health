@@ -31,7 +31,7 @@
 | --- | --- | :---: |
 | **Kern** | Konten mit Rollen und Einladungen, Einrichtung mit Profil und Modulwahl, Gewichtsverlauf, Dashboard „Heute“, Export und Löschen aller Daten, nächtliche Backups | ✅ |
 | **Ernährung** | Kalorien tracken mit Suche, Barcode und eigenen Lebensmitteln (Open Food Facts, USDA, BLS), Tagesbudget nach Ziel und Tempo, Makros, Plan-Check gegen den echten Gewichtsverlauf, Wasser, Fasten (optional) | ✅ |
-| **Bewegung** | Übungskatalog mit MET-Werten aus dem Compendium 2024, eigene Übungen, Training frei erfassen, eigene Abläufe mit Timer und Piepton, Wochenziel. Der geschätzte Verbrauch erhöht das Budget in Ernährung anteilig | ✅ |
+| **Bewegung** | Übungskatalog mit MET-Werten aus dem Compendium 2024, eigene Übungen, Training frei tracken mit Vorlagen, Live-Stoppuhr mit Ringen und Anfeuern alle 5 Minuten, Wochenziel. Der geschätzte Verbrauch erhöht das Budget in Ernährung anteilig | ✅ |
 | **Motivation und Alltag** | Streaks mit Joker, Kalender, Wochenbericht, Urlaubsmodus, Erinnerungen per Push | ✅ |
 
 ✅ nutzbar · 🔜 geplant
