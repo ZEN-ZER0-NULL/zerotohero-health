@@ -4,6 +4,8 @@
   import { NUTRIENTS, fmt, isCatalog, type Food } from './foods'
   import { TE } from './texte'
   import NutriScore from './NutriScore.svelte'
+  import Topf from './Topf.svelte'
+  import { isRecipe, rawWeight } from './recipe'
 
   let { food, onedit, oncopy, ontrack, onclose }: { food: Food; onedit: () => void; oncopy: () => void; ontrack?: () => void; onclose: () => void } = $props()
 </script>
@@ -15,6 +17,21 @@
       {#if food.barcode} · {food.barcode}{/if}
     </p>
     {#if food.nutriscore}<p><NutriScore grade={food.nutriscore} /></p>{/if}
+    {#if isRecipe(food) && food.recipe}
+      <p class="cooked"><Topf /> <strong>{TE.cooked}</strong></p>
+      <section aria-label={TE.recipeIngredients}>
+        <h3>{TE.recipeIngredients}</h3>
+        <ul class="list small">
+          {#each food.recipe.items as it, i (i)}
+            <li class="ing"><span>{it.name}</span><span class="muted">{fmt(it.amount)} {it.unit}</span></li>
+          {/each}
+        </ul>
+        <p class="small muted">
+          {TE.recipeRaw(fmt(rawWeight(food.recipe.items), 0), fmt(food.recipe.items.reduce((s, it) => s + (it.kcal * it.amount) / 100, 0), 0))}{#if food.recipe.cooked_g}, {TE.recipeCookedWeight(fmt(food.recipe.cooked_g, 0))}{/if}
+        </p>
+        {#if !food.recipe.cooked_g}<p class="small muted">{TE.recipeNotWeighed}</p>{/if}
+      </section>
+    {/if}
     <table class="nutr" aria-label={TE.per100(food.unit)}>
       <caption class="small muted">{TE.per100(food.unit)}</caption>
       <tbody>
@@ -38,6 +55,9 @@
 </Sheet>
 
 <style>
+  h3 { margin: 0 0 4px; font-size: 1rem; }
+  .cooked { display: flex; gap: 8px; align-items: center; margin: 0; color: var(--c-ernaehrung); }
+  .ing { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
   .nutr { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .nutr caption { text-align: left; margin-bottom: 6px; }
   .nutr th { text-align: left; font-weight: 400; color: var(--fg-2); padding: 8px 0; }

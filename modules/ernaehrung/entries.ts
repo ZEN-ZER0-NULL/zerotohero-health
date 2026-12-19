@@ -1,5 +1,6 @@
 // Einträge: reine Rechenfunktionen ohne Svelte und ohne Netz (Unit-Tests in tests/entries.test.ts).
 import { NUTRIENTS, round, scale, type Food, type Nutrients } from './foods'
+import { isRecipe } from './recipe'
 
 export const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'] as const
 export type Meal = (typeof MEALS)[number]
@@ -15,6 +16,8 @@ export interface Entry extends Nutrients {
   meal: Meal
   amount: number
   unit: 'g' | 'ml' | ''
+  /** selbst gekocht (aus einem Rezept oder von Hand markiert) */
+  homemade?: boolean
   changed?: number
 }
 
@@ -29,6 +32,7 @@ export function entryFromFood(food: Food, amount: number, meal: Meal, date: stri
     meal,
     amount,
     unit: food.unit === 'ml' ? 'ml' : 'g',
+    homemade: isRecipe(food),
     ...scale(food, amount),
   }
 }
@@ -36,7 +40,7 @@ export function entryFromFood(food: Food, amount: number, meal: Meal, date: stri
 /** Schnelleintrag nur mit kcal (ohne Lebensmittel). */
 export function quickEntry(name: string, kcal: number, meal: Meal, date: string): EntryInput {
   const zero = Object.fromEntries(NUTRIENTS.map((n) => [n, 0])) as unknown as Nutrients
-  return { ...zero, kcal: Math.round(kcal), food: '', name: name.trim(), date, meal, amount: 0, unit: '' }
+  return { ...zero, kcal: Math.round(kcal), food: '', name: name.trim(), date, meal, amount: 0, unit: '', homemade: false }
 }
 
 /** Summen eines Tages (kcal ganzzahlig, sonst eine Stelle). */
@@ -65,6 +69,7 @@ export function copyTo(entries: Entry[], date: string, meal?: Meal): EntryInput[
     meal: meal || e.meal,
     amount: e.amount,
     unit: e.unit,
+    homemade: !!e.homemade,
     ...(Object.fromEntries(NUTRIENTS.map((n) => [n, e[n]])) as unknown as Nutrients),
   }))
 }
