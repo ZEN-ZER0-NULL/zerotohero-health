@@ -14,8 +14,18 @@ export function neededKeys(): string[] {
   return [...keys]
 }
 
-export async function loadCoreMetrics(refresh: boolean): Promise<void> {
-  const out: Record<string, MetricPoint[]> = {}
-  for (const k of neededKeys()) out[k] = await readCoreMetric(k, { refresh })
-  coreMetrics.points = out
+let queue: Promise<void> = Promise.resolve()
+
+/**
+ * Kennzahlen neu lesen. Aufrufe laufen nacheinander: Ein früher gestarteter Lauf, der noch vom
+ * Gerät liest, darf das Ergebnis eines späteren Abgleichs nicht mit altem Stand überschreiben.
+ */
+export function loadCoreMetrics(refresh: boolean): Promise<void> {
+  const run = queue.then(async () => {
+    const out: Record<string, MetricPoint[]> = {}
+    for (const k of neededKeys()) out[k] = await readCoreMetric(k, { refresh })
+    coreMetrics.points = out
+  })
+  queue = run.catch(() => {})
+  return run
 }
