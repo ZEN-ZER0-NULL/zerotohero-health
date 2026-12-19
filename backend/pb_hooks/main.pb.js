@@ -172,6 +172,15 @@ routerAdd("GET", "/api/core/export", (e) => {
 }, $apis.requireAuth("users"))
 
 // ---------------------------------------------------------------------------
+// Zurücksetzen: alle eigenen Daten löschen, Konto behalten (Entscheidung 51). Gleiche Tabellen
+// wie beim Export. Danach beginnt die App mit der Einrichtung.
+// ---------------------------------------------------------------------------
+routerAdd("POST", "/api/core/reset", (e) => {
+  const deleted = require(`${__hooks}/lib/core.js`).resetUser(e.app, e.auth)
+  return e.json(200, { deleted })
+}, $apis.requireAuth("users"))
+
+// ---------------------------------------------------------------------------
 // Datensicherung: optional Upload auf S3 über ZTH_BACKUP_S3_* (bei jedem Start übernommen).
 // Ohne ZTH_BACKUP_S3_BUCKET bleibt die Einstellung, wie sie ist (auch aus /_/).
 // ---------------------------------------------------------------------------

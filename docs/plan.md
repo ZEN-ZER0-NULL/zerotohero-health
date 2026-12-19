@@ -109,7 +109,7 @@ Begründung:
 ### Datensicherung
 
 - Nächtliche automatische Backups der ganzen Instanz, standardmäßig an. PocketBase bringt das mit, optional mit Upload auf einen externen S3-Speicher.
-- Export aller eigenen Daten und Löschen des Kontos pro Nutzer (DSGVO Art. 17 und 20).
+- Export aller eigenen Daten, Zurücksetzen aller Daten (Konto bleibt) und Löschen des Kontos pro Nutzer (DSGVO Art. 17 und 20).
 - Deutlicher Hinweis im Admin-Bereich: Mindestens eine Kopie gehört außerhalb des Home-Servers.
 
 ### Aus NutriFree in den Kern

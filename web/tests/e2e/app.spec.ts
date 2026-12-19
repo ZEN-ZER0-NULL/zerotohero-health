@@ -353,6 +353,45 @@ test('Alle Daten herunterladen, dann Konto löschen', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('E-Mail oder Passwort stimmt nicht.')
 })
 
+test('Alle Daten zurücksetzen: Konto bleibt, Einrichtung beginnt neu, keine alten Daten', async ({ page }) => {
+  const email = await register(page)
+  await nav(page, 'Konto').click()
+  const data = page.getByRole('region', { name: 'Deine Daten' })
+  const exportJson = async () => {
+    const [download] = await Promise.all([page.waitForEvent('download'), data.getByRole('button', { name: 'Alle Daten herunterladen' }).click()])
+    return JSON.parse(await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8'))
+  }
+  const before = await exportJson()
+  expect(before.tables.core_weights).toHaveLength(1)
+
+  await data.getByRole('button', { name: 'Alle Daten zurücksetzen' }).click()
+  await expect(data.getByText(/Dein Konto, deine E-Mail und dein Passwort bleiben\./)).toBeVisible()
+  const final = data.getByRole('button', { name: 'Alle Daten endgültig löschen' })
+  await expect(final).toBeDisabled()
+  await data.getByLabel('Zum Bestätigen deine E-Mail eingeben').fill('falsch@example.test')
+  await expect(final).toBeDisabled()
+  // Abbrechen löscht nichts
+  await data.getByRole('button', { name: 'Abbrechen' }).click()
+  await expect(final).toBeHidden()
+
+  await data.getByRole('button', { name: 'Alle Daten zurücksetzen' }).click()
+  await data.getByLabel('Zum Bestätigen deine E-Mail eingeben').fill(email)
+  await final.click()
+
+  // weiter angemeldet, Einrichtung von vorn
+  await setup(page)
+  await expect(page.getByTestId('dashboard-empty')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('sync-status')).toHaveText('Synchron')
+
+  // nur die Daten der neuen Einrichtung
+  await nav(page, 'Konto').click()
+  const after = await exportJson()
+  expect(after.account.email).toBe(email)
+  expect(after.account.id).toBe(before.account.id)
+  expect(after.tables.core_weights).toHaveLength(1)
+  expect(after.tables.core_weights[0].id).not.toBe(before.tables.core_weights[0].id)
+})
+
 test('Modulwahl: Ernährung wählen, Sicherheitsfragen beantworten, im Profil wieder abwählen', async ({ page }) => {
   const email = `e2e-${Date.now()}-m@example.test`
   await page.goto('/')
