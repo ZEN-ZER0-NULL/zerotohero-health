@@ -1,5 +1,5 @@
 // Kennzahlen für Kalender und Wochenbericht des Kerns, gemeinsam geladen (erst Gerät, dann Server).
-import { readCoreMetric, type MetricPoint } from './metrics.svelte'
+import { pullCoreMetrics, readLocalCoreMetrics, type MetricPoint } from './metrics.svelte'
 import { active } from './modules.svelte'
 import { reportLines } from './registry'
 
@@ -14,18 +14,26 @@ export function neededKeys(): string[] {
   return [...keys]
 }
 
-let queue: Promise<void> = Promise.resolve()
+let reads: Promise<void> = Promise.resolve()
 
 /**
- * Kennzahlen neu lesen. Aufrufe laufen nacheinander: Ein früher gestarteter Lauf, der noch vom
- * Gerät liest, darf das Ergebnis eines späteren Abgleichs nicht mit altem Stand überschreiben.
+ * Stand des Geräts übernehmen. Lesevorgänge laufen nacheinander in der Reihenfolge ihres Starts:
+ * Ein früher gestartetes Lesen darf das Ergebnis eines späteren nicht mit altem Stand überschreiben.
  */
-export function loadCoreMetrics(refresh: boolean): Promise<void> {
-  const run = queue.then(async () => {
-    const out: Record<string, MetricPoint[]> = {}
-    for (const k of neededKeys()) out[k] = await readCoreMetric(k, { refresh })
-    coreMetrics.points = out
+function readLocal(): Promise<void> {
+  const run = reads.then(async () => {
+    coreMetrics.points = await readLocalCoreMetrics(neededKeys())
   })
-  queue = run.catch(() => {})
+  reads = run.catch(() => {})
   return run
+}
+
+/**
+ * Kennzahlen neu lesen; mit refresh vorher alle in einer Anfrage vom Server holen.
+ * Das Holen liegt außerhalb der Reihe: Ein langsamer Abgleich hält das Lesen vom Gerät nicht auf,
+ * sonst bliebe ein alter Stand stehen, bis die Antwort des Servers da ist.
+ */
+export async function loadCoreMetrics(refresh: boolean): Promise<void> {
+  if (refresh) await pullCoreMetrics(neededKeys())
+  return readLocal()
 }

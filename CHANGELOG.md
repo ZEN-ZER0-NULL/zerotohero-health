@@ -16,6 +16,9 @@ Alle wichtigen Änderungen an Zero to Hero Health. Die Versionsnummern folgen [S
 - Neues Design: fast schwarzer Grund mit satten Farben je Bereich, große Zahlen und ein Kachelraster unter „Heute“. Dazu eine Wochenleiste mit den getrackten Tagen und ein Knopf „Eintragen“, der direkt zum Bereich führt. Die Kopfzeile zeigt nur Datum und Abgleich.
 - Neues Logo: ein Herz aus sieben Balken, einer je Wochentag.
 
+### Behoben
+- Wochenbericht und Kalender: Nach dem Öffnen blieb manchmal ein alter Teilstand der Kennzahlen stehen, bis der Abgleich mit dem Server fertig war. Die Kennzahlen kommen jetzt in einer Anfrage, und das Lesen vom Gerät wartet nicht mehr auf den Server.
+
 ## 1.0.0 – 2026-12-14
 
 Erste Version für den Alltag. Grundlage sind die Etappen 1 bis 5 aus [`docs/etappen.md`](docs/etappen.md).

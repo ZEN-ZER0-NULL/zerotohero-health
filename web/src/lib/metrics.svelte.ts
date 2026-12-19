@@ -53,3 +53,27 @@ export async function readCoreMetric(key: string, opts: { refresh?: boolean } = 
   }
   return local(user, key)
 }
+
+/**
+ * Mehrere Kennzahlen für den Kern in einer Anfrage vom Server holen und auf dem Gerät ablegen.
+ * Eine Anfrage statt einer je Schlüssel: Kalender und Wochenbericht brauchen alle zugleich.
+ */
+export async function pullCoreMetrics(keys: string[]): Promise<void> {
+  const user = auth.user?.id
+  const ks = [...new Set(keys.map((k) => k.replace(/[^a-z0-9_.]/g, '')))].filter(Boolean)
+  if (!user || !ks.length) return
+  const set = new Set(ks)
+  await engine.pull(C, `user = "${user}" && (${ks.map((k) => `key = "${k}"`).join(' || ')})`, (r) => r.user === user && set.has(r.key as string))
+}
+
+/** Stand auf dem Gerät für mehrere Kennzahlen, je Schlüssel nach Datum aufsteigend. */
+export async function readLocalCoreMetrics(keys: string[]): Promise<Record<string, MetricPoint[]>> {
+  const user = auth.user?.id
+  const out: Record<string, MetricPoint[]> = Object.fromEntries(keys.map((k) => [k, [] as MetricPoint[]]))
+  if (!user) return out
+  for (const m of (await engine.list(C)) as unknown as { user: string; key: string; date: string; value: number }[]) {
+    if (m.user === user && out[m.key]) out[m.key].push({ date: m.date, value: m.value })
+  }
+  for (const k of keys) out[k].sort((a, b) => (a.date < b.date ? -1 : 1))
+  return out
+}
