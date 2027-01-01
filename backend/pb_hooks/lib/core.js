@@ -183,6 +183,23 @@ function exportUser(app, user) {
   return tables
 }
 
+/**
+ * Alle Daten zurücksetzen, Konto behalten: löscht die Zeilen der Person aus jeder Tabelle
+ * mit Feld `user` (Kern und Module, auch Profil, Erinnerungen und Push-Abos), in einer Transaktion.
+ * Das Konto selbst (E-Mail, Passwort, Name, Rolle) bleibt. Gibt die Anzahl je Tabelle zurück.
+ */
+function resetUser(app, user) {
+  const counts = {}
+  app.runInTransaction((tx) => {
+    for (const c of userTables(tx)) {
+      const rows = tx.findRecordsByFilter(c.name, "user = {:u}", "", 0, 0, { u: user.id })
+      for (const r of rows) tx.delete(r)
+      counts[c.name] = rows.length
+    }
+  })
+  return counts
+}
+
 // ---------------------------------------------------------------------------
 // Datensicherung
 // ---------------------------------------------------------------------------
@@ -258,4 +275,4 @@ function checkSetting(record) {
   if (!ok) throw new BadRequestError("Name und Kontakt sind Text mit höchstens 200 Zeichen.", { value: new ValidationError("invalid", "Ungültige Angaben.") })
 }
 
-module.exports = { operatorInfo, checkSetting, checkVacation, applyBackupEnv, backupStatus, userTables, exportUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, setMetric, mirrorWeight, CORE_METRICS }
+module.exports = { operatorInfo, checkSetting, checkVacation, applyBackupEnv, backupStatus, userTables, exportUser, resetUser, profileProblems, checkProfile, openSignup, findInvite, adminCount, INVITE_DAYS, checkMetric, moduleEnabled, setMetric, mirrorWeight, CORE_METRICS }
