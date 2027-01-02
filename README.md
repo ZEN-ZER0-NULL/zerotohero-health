@@ -3,15 +3,24 @@
 </p>
 
 <p align="center">
-  <a href="#selbst-hosten"><img src="https://img.shields.io/badge/Selbst-hosten-cba6f7?style=for-the-badge&labelColor=1a1a1a" alt="Selbst hosten"></a>
+  <a href="#selbst-hosten"><img src="https://img.shields.io/badge/Selbst-hosten-a070d0?style=for-the-badge&labelColor=0e0e0e" alt="Selbst hosten"></a>
+</p>
+
+<p align="center">
+  <a href="#die-module"><b>Module</b></a> ·
+  <a href="#so-sieht-es-aus"><b>Screenshots</b></a> ·
+  <a href="#selbst-hosten"><b>Selbst hosten</b></a> ·
+  <a href="#datensicherung"><b>Datensicherung</b></a> ·
+  <a href="#mitmachen"><b>Mitmachen</b></a> ·
+  <a href="#lizenz"><b>Lizenz</b></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/ZEN-ZER0-NULL/zerotohero-health/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/ZEN-ZER0-NULL/zerotohero-health/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="Tests"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0-a6e3a1?labelColor=2a2a2a" alt="Version 1.0.0"></a>
-  <img src="https://img.shields.io/badge/Etappe_5_von_6-fertig-a6e3a1?labelColor=2a2a2a" alt="Etappe 5 von 6 fertig">
-  <img src="https://img.shields.io/badge/kostenlos-ohne_Abo_und_Tracking-cba6f7?labelColor=2a2a2a" alt="Kostenlos, ohne Abo und Tracking">
-  <img src="https://img.shields.io/badge/Lizenz-AGPL--3.0-a0a0a0?labelColor=2a2a2a" alt="Lizenz: AGPL-3.0">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0-6fdcb0?labelColor=0e0e0e" alt="Version 1.0.0"></a>
+  <img src="https://img.shields.io/badge/Etappe_5_von_6-fertig-6fdcb0?labelColor=0e0e0e" alt="Etappe 5 von 6 fertig">
+  <img src="https://img.shields.io/badge/kostenlos-ohne_Abo_und_Tracking-a070d0?labelColor=0e0e0e" alt="Kostenlos, ohne Abo und Tracking">
+  <img src="https://img.shields.io/badge/Lizenz-AGPL--3.0-6a5d82?labelColor=0e0e0e" alt="Lizenz: AGPL-3.0">
 </p>
 
 <p align="center">
@@ -166,8 +175,6 @@ Am meisten hilft gerade:
 - [ ] **Selbst hosten.** Auf anderer Hardware und hinter anderen Reverse Proxys aufsetzen und berichten.
 - [ ] **Belege prüfen.** Quellen in [`docs/berechnungen.md`](docs/berechnungen.md) gegenlesen, besonders die als Annahme oder Festlegung markierten Stellen.
 - [ ] **Ideen für Module nach Version 1.0.** Geplant sind unter anderem Rezepte, Einkaufsliste und Mikronährstoffe.
-- [x] Kern, Ernährung und Bewegung (Etappe 1 bis 4)
-- [ ] Motivation und Alltag, Version 1.0 (Etappe 5)
 
 ## Entstehung
 
@@ -180,7 +187,7 @@ Am meisten hilft gerade:
 
 Idee, Ziele und Entscheidungen kommen von **ZEN-ZER0-NULL** ([@ZEN-ZER0-NULL](https://github.com/ZEN-ZER0-NULL)), der das Projekt betreut. Code, Tests und Texte schreibt die KI, ein Mensch prüft sie und gibt sie frei. In der Git-Historie steht Claude als Co-Autor. Auch so können Fehler drinstecken. Wenn dir etwas falsch vorkommt, [öffne ein Issue](https://github.com/ZEN-ZER0-NULL/zerotohero-health/issues). Hinweise mit Quelle helfen am meisten.
 
-Vorgänger sind [NutriFree](https://github.com/ZEN-ZER0-NULL/NutriFree) (Ernährung) und [STRIKES](https://github.com/ZEN-ZER0-NULL/STRIKES-body-push) (Timer-Idee). Beide werden mit Version 1.0 archiviert.
+Vorgänger sind NutriFree (Ernährung) und STRIKES (Timer-Idee).
 
 ## Für Entwickler
 
@@ -231,3 +238,9 @@ Ordner unter `modules/` anlegen, Beschreibung in `modul.ts` schreiben, `npm run 
 | Daten aus Open Food Facts | ODbL 1.0, siehe [`docs/datenquellen.md`](docs/datenquellen.md) |
 | MET-Werte | Compendium of Physical Activities 2024, frei nutzbar mit Quellenangabe, Werte unverändert |
 | Schrift | Systemschriften, keine eingebundenen Schriftdateien |
+
+---
+
+<p align="center">
+  <sub>Ein Projekt von <a href="https://github.com/ZEN-ZER0-NULL"><b>ZEN-ZER0-NULL</b></a> · Wissen sollte kein Privileg sein.</sub>
+</p>

@@ -1,13 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
-  <!-- Banner im Design „2027“: Logo (Herz aus sieben Balken), Name, Bereichsfarben -->
-  <defs><clipPath id="herz"><path d="M256 432 C 150 360 76 292 76 200 C 76 140 120 96 176 96 C 212 96 240 114 256 146 C 272 114 300 96 336 96 C 392 96 436 140 436 200 C 436 292 362 360 256 432 Z"/></clipPath></defs>
-  <rect width="1200" height="300" fill="#0a0a0c"/>
-  <g transform="translate(60 70) scale(0.3125)">
-    <rect width="512" height="512" rx="112" fill="#141417"/>
-    <g clip-path="url(#herz)"><rect x="76.0" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="129.1" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="182.3" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="235.4" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="288.6" y="80" width="41.1" height="370" fill="#ff4d8d"/><rect x="341.7" y="80" width="41.1" height="370" fill="#2e2e37"/><rect x="394.9" y="80" width="41.1" height="370" fill="#2e2e37"/></g>
-  </g>
-  <text x="250" y="128" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="68" font-weight="800" letter-spacing="-2" fill="#f5f5f7">Zero to Hero <tspan fill="#ff4d8d">Health</tspan></text>
-  <text x="252" y="170" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="24" font-weight="500" fill="#c9c9d1">Ernährung und Bewegung tracken, auf deinem eigenen Server</text>
-  <text x="252" y="204" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="16" font-weight="600" fill="#9a9aa6">Open Source · selbst gehostet · ohne Werbung, ohne Tracking</text>
-  <text x="252" y="244" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="800" letter-spacing="1.5" fill="#9a9aa6">ERNÄHRUNG</text><rect x="252" y="254" width="176" height="8" rx="4" fill="#26262d"/><rect x="252" y="254" width="97" height="8" rx="4" fill="#ff8a3d"/><text x="452" y="244" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="800" letter-spacing="1.5" fill="#9a9aa6">BEWEGUNG</text><rect x="452" y="254" width="176" height="8" rx="4" fill="#26262d"/><rect x="452" y="254" width="118" height="8" rx="4" fill="#c6f432"/><text x="652" y="244" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="800" letter-spacing="1.5" fill="#9a9aa6">WASSER</text><rect x="652" y="254" width="176" height="8" rx="4" fill="#26262d"/><rect x="652" y="254" width="83" height="8" rx="4" fill="#3ad0ff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" role="img" aria-label="0 to Hero – Health: Ernährung und Bewegung tracken, auf deinem eigenen Server" font-family="'JetBrains Mono','Cascadia Code',Consolas,Menlo,'DejaVu Sans Mono',monospace">
+<defs>
+<linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="#f5f5f5"/><stop offset="1" stop-color="#f598b4"/></linearGradient>
+<radialGradient id="g"><stop offset=".55" stop-color="#f0628c" stop-opacity=".30"/><stop offset="1" stop-color="#f0628c" stop-opacity="0"/></radialGradient>
+<clipPath id="k"><circle cx="1010" cy="180" r="127"/></clipPath><clipPath id="h"><path d="M256 432 C 150 360 76 292 76 200 C 76 140 120 96 176 96 C 212 96 240 114 256 146 C 272 114 300 96 336 96 C 392 96 436 140 436 200 C 436 292 362 360 256 432 Z"/></clipPath>
+</defs>
+<style>@keyframes b{50%{opacity:.25}}.l{animation:b 2.4s ease-in-out infinite}.m{animation-delay:.8s}.n{animation-delay:1.5s}@media (prefers-reduced-motion:reduce){.l{animation:none}}</style>
+<rect width="1280" height="360" rx="16" fill="#0e0e0e"/>
+<circle cx="683" cy="93" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="118" cy="53" r="1.4" fill="#f598b4" opacity="0.2"/>
+<circle cx="768" cy="314" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="459" cy="35" r="0.8" fill="#f598b4" opacity="0.35"/>
+<circle cx="876" cy="51" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="1148" cy="233" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="273" cy="130" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="1213" cy="47" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="832" cy="41" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="1160" cy="84" r="1" fill="#f598b4" opacity="0.35"/>
+<circle cx="315" cy="292" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="651" cy="302" r="1.4" fill="#f598b4" opacity="0.2"/>
+<circle cx="231" cy="313" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="404" cy="206" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="148" cy="304" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="441" cy="270" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="895" cy="176" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="948" cy="201" r="1" fill="#f598b4" opacity="0.2"/>
+<circle cx="388" cy="140" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="634" cy="284" r="1" fill="#f598b4" opacity="0.35"/>
+<circle cx="939" cy="163" r="1.4" fill="#f598b4" opacity="0.2"/>
+<circle cx="261" cy="278" r="1" fill="#f598b4" opacity="0.2"/>
+<circle cx="720" cy="93" r="1" fill="#f598b4" opacity="0.35"/>
+<circle cx="100" cy="55" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="662" cy="190" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="1237" cy="270" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="160" cy="63" r="1" fill="#f598b4" opacity="0.35"/>
+<circle cx="153" cy="47" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="654" cy="311" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="602" cy="213" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="66" cy="252" r="1" fill="#f598b4" opacity="0.2"/>
+<circle cx="259" cy="268" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="608" cy="82" r="1.4" fill="#f598b4" opacity="0.2"/>
+<circle cx="834" cy="216" r="1" fill="#f598b4" opacity="0.2"/>
+<circle cx="360" cy="245" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="589" cy="86" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="590" cy="228" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="799" cy="134" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="380" cy="93" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="497" cy="22" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="393" cy="150" r="1" fill="#f598b4" opacity="0.2"/>
+<circle cx="318" cy="230" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="1179" cy="179" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="1075" cy="332" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="130" cy="249" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="823" cy="219" r="1" fill="#f598b4" opacity="0.35"/>
+<circle cx="232" cy="262" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="147" cy="113" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="922" cy="99" r="0.8" fill="#f598b4" opacity="0.35"/>
+<circle cx="1250" cy="42" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="1180" cy="93" r="1.4" fill="#f598b4" opacity="0.2"/>
+<circle cx="764" cy="330" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="445" cy="330" r="1" fill="#f598b4" opacity="0.2"/>
+<circle cx="536" cy="193" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="991" cy="78" r="0.8" fill="#f598b4" opacity="0.35"/>
+<circle cx="974" cy="261" r="1" fill="#f598b4" opacity="0.35"/>
+<circle cx="195" cy="89" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="721" cy="151" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="350" cy="280" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="1101" cy="201" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="1132" cy="29" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="206" cy="149" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="362" cy="198" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="1129" cy="273" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="476" cy="329" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="840" cy="132" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="1029" cy="198" r="1.4" fill="#f598b4" opacity="0.2"/>
+<circle cx="77" cy="159" r="1" fill="#f598b4" opacity="0.35"/>
+<circle cx="416" cy="325" r="1" fill="#f598b4" opacity="0.35"/>
+<circle cx="735" cy="202" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="229" cy="132" r="1" fill="#f598b4" opacity="0.2"/>
+<circle cx="711" cy="120" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="23" cy="261" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="193" cy="77" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="428" cy="260" r="0.8" fill="#f598b4" opacity="0.35"/>
+<circle cx="700" cy="60" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="968" cy="221" r="1.4" fill="#f598b4" opacity="0.2"/>
+<circle cx="345" cy="103" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="329" cy="318" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="319" cy="329" r="1.4" fill="#f598b4" opacity="0.35"/>
+<circle cx="737" cy="95" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="288" cy="26" r="0.8" fill="#f598b4" opacity="0.5"/>
+<circle cx="230" cy="285" r="1.4" fill="#f598b4" opacity="0.2"/>
+<circle cx="908" cy="115" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="535" cy="124" r="1" fill="#f598b4" opacity="0.5"/>
+<circle cx="512" cy="316" r="1" fill="#f598b4" opacity="0.35"/>
+<circle cx="1134" cy="230" r="0.8" fill="#f598b4" opacity="0.2"/>
+<circle cx="744" cy="250" r="1.4" fill="#f598b4" opacity="0.5"/>
+<circle cx="1078" cy="231" r="1.4" fill="#f598b4" opacity="0.2"/>
+<circle cx="1109" cy="93" r="1.4" fill="#f598b4" opacity="0.5"/>
+<g><circle cx="1010" cy="180" r="210" fill="url(#g)"/><circle cx="1010" cy="180" r="128" fill="#0a0a0a"/><g transform="translate(1010 180) scale(0.42) translate(-256 -258)"><g clip-path="url(#h)"><rect x="76.0" y="80" width="41.1" height="370" fill="#f0628c"/><rect x="129.2" y="80" width="41.1" height="370" fill="#f0628c"/><rect x="182.3" y="80" width="41.1" height="370" fill="#f0628c"/><rect x="235.4" y="80" width="41.1" height="370" fill="#f0628c"/><rect class="l" x="288.6" y="80" width="41.1" height="370" fill="#f0628c"/><rect x="341.8" y="80" width="41.1" height="370" fill="#3a3644"/><rect x="394.9" y="80" width="41.1" height="370" fill="#3a3644"/></g></g><circle cx="1010" cy="180" r="128" fill="none" stroke="#f0628c" stroke-width="2"/><circle cx="1010" cy="180" r="150" fill="none" stroke="#f0628c" stroke-opacity=".35" stroke-dasharray="3 11"/></g>
+<text x="72" y="104" font-size="20" letter-spacing="5" fill="#f0628c">ZEN // VOID · 0 TO HERO</text>
+<text x="66" y="196" font-size="94" font-weight="700" fill="url(#t)" textLength="481" lengthAdjust="spacingAndGlyphs">HEALTH</text>
+<path d="M72 224h550" stroke="#6a5d82"/>
+<text x="72" y="262" font-size="20.0" fill="#c8c8c8">Ernährung und Bewegung tracken, auf deinem eigenen Server</text>
+<text x="72" y="300" font-size="17" fill="#6fdcb0">Open Source · selbst gehostet · ohne Tracking</text>
 </svg>
